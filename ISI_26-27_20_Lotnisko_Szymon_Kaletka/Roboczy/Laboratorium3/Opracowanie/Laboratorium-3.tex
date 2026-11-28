@@ -1,0 +1,1455 @@
+\documentclass[11pt,a4paper,landscape]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,geometry,graphicx,xcolor,booktabs,array,hyperref}
+\geometry{left=18mm,right=18mm,top=14mm,bottom=14mm,footskip=8mm}
+\definecolor{morski}{HTML}{1C645F}
+\definecolor{atrament}{HTML}{172F3B}
+\hypersetup{colorlinks=true,urlcolor=morski,linkcolor=morski,
+ pdftitle={Laboratorium 3. Zintegrowany System Obsługi Lotniska},pdfauthor={Zespół projektu Airport-}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4pt}
+\renewcommand{\familydefault}{\sfdefault}
+\newcommand{\naglowek}[2]{{\small\bfseries\color{morski}#1}\par
+ {\LARGE\bfseries\color{atrament}#2}\par\smallskip\hrule\medskip}
+\newcommand{\rysunek}[1]{\par\vfill\centerline{\includegraphics[page=#1,width=.98\linewidth,height=.63\textheight,keepaspectratio]{Rysunki-Lab3.pdf}}\vfill}
+\begin{document}\raggedright
+\pdfbookmark[0]{Laboratorium 3}{okladka}
+\vspace*{12mm}
+{\Large\color{morski}Inżynieria systemów informacyjnych\par}
+\vspace{6mm}
+{\Huge\bfseries Laboratorium 3\par}
+{\LARGE Zintegrowany System Obsługi Lotniska\par}
+\vspace{4mm}
+{\large Model klas UML, model ER, przepływ danych i diagramy sekwencji\par}
+\vspace{8mm}\hrule\vspace{5mm}
+{\large\bfseries Zespół projektowy}\par
+Szymon Kaletka (kierownik projektu), Kacper Putyra, Daniel Ziobroń, Kacper Madziar, Karol Wójcik, Paweł Śmietana i Radosław Podgórski.\par
+\href{https://github.com/SzymekK-lab/Airport-/graphs/contributors}{Kontrybutorzy GitHub} — SzymekK-lab, Silkworm-creator, VkareGit, rpod22, malywojcik, Zioberus, Kanter217.\par
+\clearpage
+\naglowek{Laboratorium 3}{Zakres i sposób odczytu}
+\medskip{\large\bfseries Podstawa opracowania}\par Punktem wyjścia jest diagram 25 klas z Laboratorium 3. Rozszerzenie wprowadza obiekty wymagane przez przypadki użycia, m.in. uczestnika rezerwacji, próbę płatności, zapis wejścia, reklamację i powiadomienie. Nazwy operacji opisują proponowane kontrakty projektowe.\par
+\medskip{\large\bfseries Identyfikatory wymagań i scenariuszy}\par Laboratoria 1–3 używają wspólnych oznaczeń UC01–UC40. Dla każdego wymagania WF-001–WF-063 rozdział 06 podaje scenariusze z SRS 1.2. Oddzielna kolumna pozwala odczytać starsze dokumenty według numeracji SRS 1.1.\par
+\medskip{\large\bfseries Poziom szczegółowości}\par Rozdział 03 śledzi kilka procesów od początku do końca. Rozdział 04 przedstawia poszczególne przypadki użycia, a aneks zawiera osobny diagram dla każdej z 91 historii HU z Laboratorium 1. Identyfikatory S i I oznaczają scenariusze nazwane na potrzeby tego opracowania.\par
+\medskip{\large\bfseries Źródła edytowalne}\par W katalogu diagramy każdy rysunek ma własny plik PlantUML i wektorowe odwzorowanie SVG. Pliki UML-calosc i ER-calosc łączą widoki w jeden model. Podział na strony służy czytaniu i drukowaniu.\par
+\clearpage
+\naglowek{Laboratorium 3}{Spis treści}
+\hyperlink{klasy}{01  /  Model klas UML}\dotfill 4\par\medskip
+\hyperlink{er}{02  /  Model danych ER}\dotfill 40\par\medskip
+\hyperlink{przeplyw}{Przepływ danych i SQL}\dotfill 62\par\medskip
+\hyperlink{przekroj}{03  /  Przebiegi przekrojowe}\dotfill 66\par\medskip
+\hyperlink{przypadki}{04  /  Przypadki użycia}\dotfill 75\par\medskip
+\hyperlink{uzupelnienia}{05  /  Scenariusze uzupełniające}\dotfill 115\par\medskip
+\hyperlink{wymagania}{06  /  Powiązania ze źródłami}\dotfill 125\par\medskip
+\hyperlink{historie}{Aneks  /  Historie użytkowników}\dotfill 131\par\medskip
+\clearpage
+\pdfbookmark[0]{01  /  Model klas UML}{bm-klasy}
+\hypertarget{klasy}{}
+\naglowek{01  /  Model klas UML}{Od obiektów projektu do modelu klas}
+\medskip{\large\bfseries Konto, pasażer i rola}\par Uzytkownik ze szkicu odpowiada klasie Konto. Pasazer ma opcjonalne konto, dzięki czemu nabywca może rezerwować podróż współpasażerowi. Konto pracownika wskazuje Pracownik. Administrator jest rolą przypisaną do konta. Ten zapis obsługuje zmiany uprawnień bez zmiany tożsamości osoby.\par
+\medskip{\large\bfseries Rezerwacja, uczestnik i bilet}\par Rezerwacja ma nabywcę, jeden lot i co najmniej jednego Uczestnika. Uczestnik jest związkiem konkretnego pasażera z rezerwacją. Na tym poziomie przydziela się miejsce i wykonuje odprawę. Bilet jest wydawany po potwierdzeniu płatności.\par
+\medskip{\large\bfseries Odpowiedzialność klas}\par Klasy dziedzinowe opisują stan i operacje na tym stanie. Klasy usług koordynują przebiegi, np. Rozliczenia przetwarzają wynik operatora. Zależność przerywaną czyta się od wywołującego do dostawcy. Na diagramach sekwencji zwrot ma linię przerywaną.\par
+\medskip{\large\bfseries Interpretacja widoków}\par Przy końcu asocjacji widnieje liczba dopuszczalnych obiektów. Pełny romb wskazuje właściciela części, pusty trójkąt kieruje do nadklasy. Szare prostokąty odsyłają do klas rozwiniętych na innych stronach. Znaki + i \ensuremath{-} oznaczają widoczność publiczną i prywatną.\par
+\clearpage
+\naglowek{01  /  Model klas UML}{Podroz-UML · Struktura podróży pasażera}
+{\small\color{morski}Widok główny  ·  związki między obiektami}\par
+Nabywca rezerwacji może być jednym z kilku podróżnych. Ścieżka od uczestnika przez odprawę i kartę do wejścia na pokład pozwala ustalić, kto rzeczywiście wszedł na pokład.\par
+\rysunek{1}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/Podroz-UML.puml}{Źródło PlantUML · Podroz-UML}}
+\clearpage
+\naglowek{01  /  Model klas UML}{TYP · Typy zasobów lotniskowych}
+{\small\color{morski}Dziedziczenie  ·  wspólne planowanie zasobów}\par
+Bramka, pas startowy, stanowisko odprawy i stanowisko postojowe dziedziczą kod, stan oraz powiązanie z lotniskiem. W bazie odpowiada im jedna encja Zasob z wyróżnikiem typ.\par
+\rysunek{2}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/TYP.puml}{Źródło PlantUML · TYP}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K01 · Konta i uprawnienia}
+{\small\color{morski}K01   /   Konto  ·  Rola  ·  RolaKonta}\par
+Konta i role wspierają rejestrację oraz kontrolę dostępu. Jedna rola może należeć do wielu kont.\par
+\rysunek{3}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K01.puml}{Źródło PlantUML · K01}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K02 · Konta i uprawnienia}
+{\small\color{morski}K02   /   Sesja  ·  Konfiguracja  ·  Zdarzenie}\par
+Sesja wiąże token z kontem. Zmiany konfiguracji i wpisy dziennika zachowują dane potrzebne do audytu.\par
+\rysunek{4}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K02.puml}{Źródło PlantUML · K02}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K03 · Sieć połączeń i infrastruktura}
+{\small\color{morski}K03   /   Lotnisko  ·  LiniaLotnicza  ·  Samolot}\par
+Przewoźnik prowadzi flotę. Lotnisko występuje w dwóch rolach w planie lotu, jako port wylotu lub przylotu.\par
+\rysunek{5}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K03.puml}{Źródło PlantUML · K03}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K04 · Sieć połączeń i infrastruktura}
+{\small\color{morski}K04   /   Lot  ·  Terminal  ·  Zasob}\par
+Lot korzysta z rozkładu i floty. Terminal grupuje zasoby pasażerskie, a pas startowy może należeć bezpośrednio do lotniska.\par
+\rysunek{6}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K04.puml}{Źródło PlantUML · K04}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K05 · Sieć połączeń i infrastruktura}
+{\small\color{morski}K05   /   PrzydzialZasobu  ·  HistoriaLotu  ·  ZgodaATC}\par
+Przydział dotyczy określonego przedziału czasu. Historia lotu i zgoda ATC zachowują autora i moment decyzji.\par
+\rysunek{7}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K05.puml}{Źródło PlantUML · K05}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K06 · Rezerwacja i sprzedaż}
+{\small\color{morski}K06   /   Pasazer  ·  Kontakt  ·  Rezerwacja}\par
+Profil pasażera i kontakt mogą istnieć niezależnie od pojedynczego zakupu. PNR wskazuje jedną rezerwację.\par
+\rysunek{8}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K06.puml}{Źródło PlantUML · K06}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K07 · Rezerwacja i sprzedaż}
+{\small\color{morski}K07   /   Uczestnik  ·  Bilet  ·  Platnosc}\par
+Uczestnik wskazuje osobę w rezerwacji. Próby płatności dotyczą całej rezerwacji, a bilet jednego uczestnika.\par
+\rysunek{9}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K07.puml}{Źródło PlantUML · K07}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K08 · Odprawa i boarding}
+{\small\color{morski}K08   /   Miejsce  ·  PrzydzialMiejsca  ·  Odprawa}\par
+Ten sam numer miejsca może wystąpić na wielu lotach. Odprawa korzysta z przydziału konkretnego uczestnika i lotu.\par
+\rysunek{10}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K08.puml}{Źródło PlantUML · K08}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K09 · Odprawa i boarding}
+{\small\color{morski}K09   /   KartaPokladowa  ·  Wejscie  ·  Przeplyw}\par
+Karta umożliwia jedno zarejestrowane wejście. Dane o przepływie opisują stan strefy terminala w danej chwili.\par
+\rysunek{11}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K09.puml}{Źródło PlantUML · K09}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K10 · Bagaż i operacje naziemne}
+{\small\color{morski}K10   /   Bagaz  ·  Etykieta  ·  RuchBagazu}\par
+Bagaż wskazuje uczestnika podróży. Etykieta identyfikuje sztukę, a wpisy ruchu odtwarzają kolejne etapy jej obsługi.\par
+\rysunek{12}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K10.puml}{Źródło PlantUML · K10}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K11 · Bagaż i operacje naziemne}
+{\small\color{morski}K11   /   SprawaBagazu  ·  OperacjaNaziemna  ·  UzycieSprzetu}\par
+Sprawa bagażowa gromadzi przebieg poszukiwania. Operacja naziemna wskazuje lot i może wymagać użycia sprzętu.\par
+\rysunek{13}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K11.puml}{Źródło PlantUML · K11}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K12 · Kadry i utrzymanie}
+{\small\color{morski}K12   /   Dzial  ·  Pracownik  ·  Zmiana}\par
+Dział grupuje pracowników. Zmiana zapisuje okres pracy lub nieobecności, używany przy planowaniu przydziałów.\par
+\rysunek{14}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K12.puml}{Źródło PlantUML · K12}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K13 · Kadry i utrzymanie}
+{\small\color{morski}K13   /   Zadanie  ·  PrzydzialPracy  ·  Wyposazenie}\par
+Przydział pracy łączy pracownika z zadaniem w konkretnym okresie. Wyposażenie opisuje zasób techniczny i jego położenie.\par
+\rysunek{15}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K13.puml}{Źródło PlantUML · K13}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K14 · Kadry i utrzymanie}
+{\small\color{morski}K14   /   Usterka  ·  Przeglad}\par
+Usterka może dotyczyć wyposażenia lub zasobu lotniska. Przegląd łączy urządzenie z terminem oraz wynikiem inspekcji.\par
+\rysunek{16}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K14.puml}{Źródło PlantUML · K14}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K15 · Bezpieczeństwo i usługi}
+{\small\color{morski}K15   /   Incydent  ·  Interwencja  ·  Przepustka}\par
+Incydent może dotyczyć lotu, pasażera lub zasobu. Interwencje przechowują kolejne działania, a przepustki wyznaczają dostęp do stref.\par
+\rysunek{17}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K15.puml}{Źródło PlantUML · K15}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K16 · Bezpieczeństwo i usługi}
+{\small\color{morski}K16   /   Usluga  ·  Zamowienie  ·  Parking}\par
+Zamówienie wiąże usługę z rezerwacją podróży. Parking określa pojemność, z której korzystają rezerwacje miejsc.\par
+\rysunek{18}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K16.puml}{Źródło PlantUML · K16}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K17 · Bezpieczeństwo i usługi}
+{\small\color{morski}K17   /   RezerwacjaParkingu  ·  Reklamacja}\par
+RezerwacjaParkingu rozszerza zamówienie o miejsce parkingowe. Reklamacja może wskazywać konkretną rezerwację, lot lub bagaż.\par
+\rysunek{19}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K17.puml}{Źródło PlantUML · K17}}
+\clearpage
+\naglowek{01  /  Model klas UML}{K18 · Komunikacja i analizy}
+{\small\color{morski}K18   /   Powiadomienie  ·  Raport}\par
+Powiadomienie zachowuje adresata i stan dostawy. Raport przechowuje wybór zakresu i filtrów, z których wylicza się zestawienie.\par
+\rysunek{20}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/K18.puml}{Źródło PlantUML · K18}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A01 · Analityka}
+{\small\color{morski}A01   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{21}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A01.puml}{Źródło PlantUML · A01}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A02 · Kadry}
+{\small\color{morski}A02   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{22}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A02.puml}{Źródło PlantUML · A02}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A03 · Komunikacja}
+{\small\color{morski}A03   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{23}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A03.puml}{Źródło PlantUML · A03}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A04 · Konta}
+{\small\color{morski}A04   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{24}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A04.puml}{Źródło PlantUML · A04}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A05 · Naziemna}
+{\small\color{morski}A05   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{25}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A05.puml}{Źródło PlantUML · A05}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A06 · ObslugaBagazu}
+{\small\color{morski}A06   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{26}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A06.puml}{Źródło PlantUML · A06}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A07 · ObslugaPodrozy}
+{\small\color{morski}A07   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{27}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A07.puml}{Źródło PlantUML · A07}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A08 · ObslugaTerminala}
+{\small\color{morski}A08   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{28}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A08.puml}{Źródło PlantUML · A08}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A09 · Ochrona}
+{\small\color{morski}A09   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{29}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A09.puml}{Źródło PlantUML · A09}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A10 · PlanLotow}
+{\small\color{morski}A10   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{30}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A10.puml}{Źródło PlantUML · A10}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A11 · Rozliczenia}
+{\small\color{morski}A11   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{31}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A11.puml}{Źródło PlantUML · A11}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A12 · Sprzedaz}
+{\small\color{morski}A12   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{32}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A12.puml}{Źródło PlantUML · A12}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A13 · Terminalowy}
+{\small\color{morski}A13   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{33}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A13.puml}{Źródło PlantUML · A13}}
+\clearpage
+\naglowek{01  /  Model klas UML}{A14 · Utrzymanie}
+{\small\color{morski}A14   /   Klasa usługi aplikacyjnej}\par
+Operacje publiczne obsługują żądania aktorów lub innych usług. Strzałki wskazują klasy i interfejsy używane w przebiegach.\par
+\rysunek{34}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/A14.puml}{Źródło PlantUML · A14}}
+\clearpage
+\naglowek{01  /  Model klas UML}{API · Interfejsy zewnętrzne}
+{\small\color{morski}Granice systemu  ·  operacje wywoływane przez aplikację}\par
+Operator potwierdza lub odrzuca próbę płatności. Dostawca przekazuje komunikaty, drukarka przyjmuje kod etykiety, a monitor dostarcza stan usług.\par
+\rysunek{35}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/API.puml}{Źródło PlantUML · API}}
+\clearpage
+\pdfbookmark[0]{02  /  Model danych ER}{bm-er}
+\hypertarget{er}{}
+\naglowek{02  /  Model danych ER}{Jak czytać relacyjny model danych}
+\medskip{\large\bfseries Klucze i liczności}\par Każda encja ma klucz główny id typu UUID. FK wskazuje id encji na drugim końcu relacji. UK oznacza unikalność pojedynczego pola. Gwiazdka przy polu oznacza wartość wymaganą. Kółko dopuszcza zero, kreska oznacza jeden, a trójząb wiele rekordów.\par
+\medskip{\large\bfseries Identyfikacja i historia}\par Każdy rekord ma niezależny klucz główny, dlatego związki w ER są nieidentyfikujące. Stan bieżący służy do podejmowania decyzji, wpisy HistoriaLotu, Interwencja, Zdarzenie i RuchBagazu zachowują przebieg. Obowiązujące powiązania historyczne blokują fizyczne usuwanie rekordu.\par
+\medskip{\large\bfseries Własność danych}\par M1 zarządza lotami i przydziałem zasobów, M2 rezerwacjami i płatnościami, M3 odprawą i boardingiem, M4 bagażem i operacjami, M5 personelem i utrzymaniem, M6 bezpieczeństwem i usługami. CORE obsługuje konta i role. Komunikacja między modułami używa identyfikatorów oraz interfejsów właścicieli.\par
+\medskip{\large\bfseries Odczyty i zapisy}\par Współpraca aktora lub usługi z obiektem na diagramie opisuje operację logiczną. Odczyt raportowy korzysta z widoku właściciela danych. M3 może zgłosić zmianę bramki do M1 i M5. Pomiędzy modułami stan zmienia usługa odpowiedzialna za dany obiekt.\par
+\clearpage
+\naglowek{02  /  Model danych ER}{Podroz-ER · Klucze łączące etapy podróży}
+{\small\color{morski}Widok główny  ·  notacja Crow’s Foot}\par
+Widok orientacyjny pokazuje przebieg od lotu i rezerwacji do odprawy, bagażu i wejścia. Następne arkusze rozwijają atrybuty, klucze oraz pozostałe tabele.\par
+\rysunek{36}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/Podroz-ER.puml}{Źródło PlantUML · Podroz-ER}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER01 · Konta i uprawnienia}
+{\small\color{morski}ER01   /   Konto  ·  Rola  ·  RolaKonta}\par
+Konta i role wspierają rejestrację oraz kontrolę dostępu. Jedna rola może należeć do wielu kont.\par
+\rysunek{37}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER01.puml}{Źródło PlantUML · ER01}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER02 · Konta i uprawnienia}
+{\small\color{morski}ER02   /   Sesja  ·  Konfiguracja  ·  Zdarzenie}\par
+Sesja wiąże token z kontem. Zmiany konfiguracji i wpisy dziennika zachowują dane potrzebne do audytu.\par
+\rysunek{38}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER02.puml}{Źródło PlantUML · ER02}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER03 · Sieć połączeń i infrastruktura}
+{\small\color{morski}ER03   /   Lotnisko  ·  LiniaLotnicza  ·  Samolot}\par
+Przewoźnik prowadzi flotę. Lotnisko występuje w dwóch rolach w planie lotu, jako port wylotu lub przylotu.\par
+\rysunek{39}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER03.puml}{Źródło PlantUML · ER03}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER04 · Sieć połączeń i infrastruktura}
+{\small\color{morski}ER04   /   Lot  ·  Terminal  ·  Zasob}\par
+Lot korzysta z rozkładu i floty. Terminal grupuje zasoby pasażerskie, a pas startowy może należeć bezpośrednio do lotniska.\par
+\rysunek{40}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER04.puml}{Źródło PlantUML · ER04}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER05 · Sieć połączeń i infrastruktura}
+{\small\color{morski}ER05   /   PrzydzialZasobu  ·  HistoriaLotu  ·  ZgodaATC}\par
+Przydział dotyczy określonego przedziału czasu. Historia lotu i zgoda ATC zachowują autora i moment decyzji.\par
+\rysunek{41}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER05.puml}{Źródło PlantUML · ER05}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER06 · Rezerwacja i sprzedaż}
+{\small\color{morski}ER06   /   Pasazer  ·  Kontakt  ·  Rezerwacja}\par
+Profil pasażera i kontakt mogą istnieć niezależnie od pojedynczego zakupu. PNR wskazuje jedną rezerwację.\par
+\rysunek{42}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER06.puml}{Źródło PlantUML · ER06}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER07 · Rezerwacja i sprzedaż}
+{\small\color{morski}ER07   /   Uczestnik  ·  Bilet  ·  Platnosc}\par
+Uczestnik wskazuje osobę w rezerwacji. Próby płatności dotyczą całej rezerwacji, a bilet jednego uczestnika.\par
+\rysunek{43}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER07.puml}{Źródło PlantUML · ER07}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER08 · Odprawa i boarding}
+{\small\color{morski}ER08   /   Miejsce  ·  PrzydzialMiejsca  ·  Odprawa}\par
+Ten sam numer miejsca może wystąpić na wielu lotach. Odprawa korzysta z przydziału konkretnego uczestnika i lotu.\par
+\rysunek{44}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER08.puml}{Źródło PlantUML · ER08}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER09 · Odprawa i boarding}
+{\small\color{morski}ER09   /   KartaPokladowa  ·  Wejscie  ·  Przeplyw}\par
+Karta umożliwia jedno zarejestrowane wejście. Dane o przepływie opisują stan strefy terminala w danej chwili.\par
+\rysunek{45}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER09.puml}{Źródło PlantUML · ER09}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER10 · Bagaż i operacje naziemne}
+{\small\color{morski}ER10   /   Bagaz  ·  Etykieta  ·  RuchBagazu}\par
+Bagaż wskazuje uczestnika podróży. Etykieta identyfikuje sztukę, a wpisy ruchu odtwarzają kolejne etapy jej obsługi.\par
+\rysunek{46}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER10.puml}{Źródło PlantUML · ER10}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER11 · Bagaż i operacje naziemne}
+{\small\color{morski}ER11   /   SprawaBagazu  ·  OperacjaNaziemna  ·  UzycieSprzetu}\par
+Sprawa bagażowa gromadzi przebieg poszukiwania. Operacja naziemna wskazuje lot i może wymagać użycia sprzętu.\par
+\rysunek{47}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER11.puml}{Źródło PlantUML · ER11}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER12 · Kadry i utrzymanie}
+{\small\color{morski}ER12   /   Dzial  ·  Pracownik  ·  Zmiana}\par
+Dział grupuje pracowników. Zmiana zapisuje okres pracy lub nieobecności, używany przy planowaniu przydziałów.\par
+\rysunek{48}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER12.puml}{Źródło PlantUML · ER12}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER13 · Kadry i utrzymanie}
+{\small\color{morski}ER13   /   Zadanie  ·  PrzydzialPracy  ·  Wyposazenie}\par
+Przydział pracy łączy pracownika z zadaniem w konkretnym okresie. Wyposażenie opisuje zasób techniczny i jego położenie.\par
+\rysunek{49}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER13.puml}{Źródło PlantUML · ER13}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER14 · Kadry i utrzymanie}
+{\small\color{morski}ER14   /   Usterka  ·  Przeglad}\par
+Usterka może dotyczyć wyposażenia lub zasobu lotniska. Przegląd łączy urządzenie z terminem oraz wynikiem inspekcji.\par
+\rysunek{50}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER14.puml}{Źródło PlantUML · ER14}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER15 · Bezpieczeństwo i usługi}
+{\small\color{morski}ER15   /   Incydent  ·  Interwencja  ·  Przepustka}\par
+Incydent może dotyczyć lotu, pasażera lub zasobu. Interwencje przechowują kolejne działania, a przepustki wyznaczają dostęp do stref.\par
+\rysunek{51}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER15.puml}{Źródło PlantUML · ER15}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER16 · Bezpieczeństwo i usługi}
+{\small\color{morski}ER16   /   Usluga  ·  Zamowienie  ·  Parking}\par
+Zamówienie wiąże usługę z rezerwacją podróży. Parking określa pojemność, z której korzystają rezerwacje miejsc.\par
+\rysunek{52}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER16.puml}{Źródło PlantUML · ER16}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER17 · Bezpieczeństwo i usługi}
+{\small\color{morski}ER17   /   RezerwacjaParkingu  ·  Reklamacja}\par
+RezerwacjaParkingu rozszerza zamówienie o miejsce parkingowe. Reklamacja może wskazywać konkretną rezerwację, lot lub bagaż.\par
+\rysunek{53}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER17.puml}{Źródło PlantUML · ER17}}
+\clearpage
+\naglowek{02  /  Model danych ER}{ER18 · Komunikacja i analizy}
+{\small\color{morski}ER18   /   Powiadomienie  ·  Raport}\par
+Powiadomienie zachowuje adresata i stan dostawy. Raport przechowuje wybór zakresu i filtrów, z których wylicza się zestawienie.\par
+\rysunek{54}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER18.puml}{Źródło PlantUML · ER18}}
+\clearpage
+\naglowek{02  /  Model danych ER}{Reguły spójności sprzedaży i odprawy}
+\medskip{\large\bfseries R01. Tożsamość i uczestnictwo}\par Unikalne są znormalizowany e-mail, PNR, numer biletu, identyfikator transakcji, token QR i kod etykiety. UNIQUE(rezerwacjaId, pasazerId) wyklucza ponowne dodanie tej samej osoby. Rezerwację oraz co najmniej jednego uczestnika zapisuje się wspólnie.\par
+\medskip{\large\bfseries R02. Pula miejsc}\par Utworzenie rezerwacji blokuje pulę lotu i porównuje liczbę aktywnych uczestników z pojemnością samolotu. UNIQUE(samolotId, numer) identyfikuje miejsce w samolocie. Dla aktywnych przydziałów obowiązują UNIQUE(lotId, miejsceId) i UNIQUE(uczestnikId). Zwolnienie usuwa przydział z aktywnej puli.\par
+\medskip{\large\bfseries R03. Zgodność lotu i podróżnego}\par Lot przydziału miejsca musi zgadzać się z lotem rezerwacji uczestnika. Samolot miejsca musi być przypisany do tego lotu. Odprawa i jej przydział muszą wskazywać tego samego uczestnika. Bagaż z podaną odprawą dziedziczy lot przez tego samego uczestnika.\par
+\medskip{\large\bfseries R04. Płatność i boarding}\par Kwoty przechowuje się dziesiętnie z walutą. Potwierdzenie transakcji weryfikuje kwotę i walutę. Zaksięgowanie, wystawienie biletów i potwierdzenie rezerwacji są atomowe. Jedna ukończona odprawa daje jedną kartę. Wejście wymaga aktywnej karty i właściwego lotu oraz bramki. Jej zużycie i zapis wejścia stanowią jedną transakcję.\par
+\clearpage
+\naglowek{02  /  Model danych ER}{Reguły zasobów, uprawnień i historii}
+\medskip{\large\bfseries R05. Przedziały czasu}\par Daty spełniają od \textless{} do. Aktywne przydziały tego samego zasobu lub samolotu nie mogą się nakładać. Dla PostgreSQL można zastosować ograniczenie wykluczające nakładanie przedziałów [od, do). Ten sam warunek obowiązuje przy rezerwacji miejsca parkingowego.\par
+\medskip{\large\bfseries R06. Kadry i dostęp}\par UNIQUE(kontoId, rolaId) dotyczy RolaKonta. Każde konto pracownicze ma przynajmniej jedną rolę. Przydział pracy mieści się w okresie dostępności, uwzględnia nieobecność i kwalifikacje. Aktywne sesje tracą ważność po wylogowaniu lub dezaktywacji konta.\par
+\medskip{\large\bfseries R07. Stan i audyt}\par Zmiany lotu i incydentu zapisują poprzedni lub wynikowy stan wraz z czasem i autorem. Zmiana bieżącego stanu i zapis historii są jedną operacją. Zdarzenie identyfikuje konto lub proces. Kontrola dostępu wyprzedza każdą operację chronioną.\par
+\medskip{\large\bfseries R08. Powtórzenia i dane źródłowe}\par UNIQUE(odbiorcaId, kluczZdarzenia) zabezpiecza zlecenie wysyłki. Ponowienie wydruku zachowuje kod bagażu. Raport sumuje tylko zaksięgowane wpływy i zwroty, osobno dla każdej waluty. Anulowanie i wygaśnięcie rezerwacji zwalniają pulę lotu i aktywne miejsca.\par
+\clearpage
+\pdfbookmark[0]{Przepływ danych i SQL}{bm-przeplyw}
+\hypertarget{przeplyw}{}
+\naglowek{Przepływ danych i SQL}{Przeplyw-system · Od żądania do zapisu}
+{\small\color{morski}Przykład rezerwacji · UC07 · WF-008, WF-011}\par
+Strzałki wskazują kierunek przekazania danych. Panel wysyła dane podróżnych i identyfikator lotu. CORE potwierdza dostęp, a usługa Sprzedaz sprawdza pulę miejsc. Rezerwację i jej uczestników zapisuje w jednej transakcji. PNR wraca do panelu po zatwierdzeniu zapisu.\par
+\rysunek{55}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/Przeplyw-system.puml}{Źródło PlantUML · Przeplyw-system}}
+\clearpage
+\naglowek{Przepływ danych i SQL}{Przeplyw-moduly · Wymiana danych między modułami}
+{\small\color{morski}Moduł wysyłający \ensuremath{\rightarrow} odbiorca · wybrane dane operacyjne}\par
+Strzałki opisują przepływ informacji biznesowej przez interfejsy usług. Wszystkie moduły korzystają ze wspólnej bazy PostgreSQL. Zmianę stanu zapisuje właściciel danych. Panel dyrektora zestawia odczyty z sześciu modułów.\par
+\rysunek{56}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/Przeplyw-moduly.puml}{Źródło PlantUML · Przeplyw-moduly}}
+\clearpage
+\naglowek{Przepływ danych i SQL}{Jak klasy łączą się z tabelami}
+\medskip{\large\bfseries Lot, rezerwacja i podróżni}\par M1 udostępnia identyfikator lotu. M2 zapisuje Rezerwacja.lotId \ensuremath{\rightarrow} Lot.id oraz po jednym Uczestnik.rezerwacjaId \ensuremath{\rightarrow} Rezerwacja.id dla każdego podróżnego. Rezerwacja.nabywcaId wskazuje kupującego, a Uczestnik.pasazerId osobę podróżującą. Jedna osoba może kupić bilet dla kilku innych osób.\par
+\medskip{\large\bfseries Płatność i bilet}\par Rozliczenia zapisują próbę płatności dla całej rezerwacji (Platnosc.rezerwacjaId). Po potwierdzeniu operatora aktualizują rezerwację i wydają bilet każdemu uczestnikowi. Unikalny Bilet.uczestnikId chroni przed podwójnym wystawieniem biletu po ponowieniu komunikatu.\par
+\medskip{\large\bfseries Odprawa, bagaż i boarding}\par M3 wiąże odprawę z uczestnikiem i przydziałem miejsca. KartaPokladowa.odprawaId wskazuje odprawę, a Wejscie.kartaId zużytą kartę. M4 przechowuje oddzielny rekord Bagaz dla każdej sztuki. Bagaz.uczestnikId wskazuje podróżnego także przed zakończeniem odprawy.\par
+\medskip{\large\bfseries Przykład odczytu}\par Dla jednego PNR raport zwraca po jednym wierszu na uczestnika. Po rezerwacji pola biletu, karty i wejścia mogą być puste. Po skanie karty pojawia się czas wejścia. Osobne zliczanie bagażu zachowuje liczbę wierszy również wtedy, gdy pasażer nadał kilka sztuk.\par
+\clearpage
+\naglowek{Przepływ danych i SQL}{SQL · Stan podróży według PNR}
+Zapytanie odczytowe PostgreSQL. Parametr \$1 oznacza PNR przekazany przez aplikację. JOIN wybiera podróżnych rezerwacji, a LEFT JOIN zachowuje ich w wyniku na każdym etapie podróży.
+\par\begingroup\small\begin{verbatim}
+SELECT u.id AS uczestnik, l.numer AS lot, r.pnr,
+       p.imie, p.nazwisko, b.numer AS bilet,
+       o.status AS odprawa, k.numer AS karta, w.czas AS wejscie,
+       (SELECT count(*) FROM "Bagaz" g
+        WHERE g."uczestnikId" = u.id) AS sztuki_bagazu
+FROM "Rezerwacja" r
+JOIN "Lot" l           ON l.id = r."lotId"
+JOIN "Uczestnik" u     ON u."rezerwacjaId" = r.id
+JOIN "Pasazer" p       ON p.id = u."pasazerId"
+LEFT JOIN "Bilet" b          ON b."uczestnikId" = u.id
+LEFT JOIN "Odprawa" o        ON o."uczestnikId" = u.id
+LEFT JOIN "KartaPokladowa" k ON k."odprawaId" = o.id
+LEFT JOIN "Wejscie" w        ON w."kartaId" = k.id
+WHERE r.pnr = $1
+ORDER BY p.nazwisko, p.imie, u.id;
+\end{verbatim}\endgroup
+\clearpage
+\pdfbookmark[0]{03  /  Przebiegi przekrojowe}{bm-przekroj}
+\hypertarget{przekroj}{}
+\naglowek{03  /  Przebiegi przekrojowe}{PU-01 · Rezerwacja i płatność}
+{\small\color{morski}PU-01   /   Pasażer   ·   UC06, UC07, UC10}\par
+Płatność potwierdza zakup po utworzeniu rezerwacji. Niepowodzenie pozostawia ją nieopłaconą.\par
+\rysunek{57}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/PU-01.puml}{Źródło PlantUML · PU-01}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{PU-02 · Odprawa online i karta pokładowa}
+{\small\color{morski}PU-02   /   Pasażer   ·   UC09, UC11, UC12}\par
+Wybór miejsca, zakończenie odprawy i pobranie karty dotyczą tego samego uczestnika rezerwacji.\par
+\rysunek{58}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/PU-02.puml}{Źródło PlantUML · PU-02}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{PU-03 · Odprawa stanowiskowa z bagażem}
+{\small\color{morski}PU-03   /   Pracownik odprawy   ·   UC14, UC15, UC16, UC17}\par
+Pracownik weryfikuje dokument. Przyjęcie bagażu jest możliwe po spełnieniu warunków odprawy.\par
+\rysunek{59}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/PU-03.puml}{Źródło PlantUML · PU-03}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{PU-04 · Zmiana statusu lotu i powiadomienie}
+{\small\color{morski}PU-04   /   Kontroler ruchu lotniczego   ·   UC21, UC35}\par
+Zapis statusu oraz wysyłka są rozdzielone. Przejściowy błąd dostawcy uruchamia ponowienie.\par
+\rysunek{60}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/PU-04.puml}{Źródło PlantUML · PU-04}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{PU-05 · Obsługa incydentu bezpieczeństwa}
+{\small\color{morski}PU-05   /   Pracownik bezpieczeństwa   ·   UC31, UC35}\par
+Dyżurny klasyfikuje zdarzenie, wyznacza prowadzącego i prowadzi dziennik podjętych działań.\par
+\rysunek{61}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/PU-05.puml}{Źródło PlantUML · PU-05}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{I01 · Podróż pasażera i obsługa lotu}
+{\small\color{morski}I01   /   Specyfikacja integracji, rozdziały 5 i 7}\par
+Od utworzenia lotu do zamknięcia operacji kolejne zespoły korzystają ze wspólnych identyfikatorów. Uczestnicy wykonują kroki w granicach swoich ról.\par
+\rysunek{62}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/I01.puml}{Źródło PlantUML · I01}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{I02 · Odwołanie lotu}
+{\small\color{morski}I02   /   Specyfikacja integracji, rozdziały 5 i 7}\par
+M1 odwołuje lot. Właściciele rezerwacji i odpraw zatrzymują sprzedaż oraz obsługę na podstawie nowego statusu.\par
+\rysunek{63}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/I02.puml}{Źródło PlantUML · I02}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{I03 · Niedostępność bramki}
+{\small\color{morski}I03   /   Specyfikacja integracji, rozdziały 5 i 7}\par
+Technik zgłasza awarię. M5 odpowiada za stan techniczny, M1 za nowy przydział, a M3 za informację w terminalu.\par
+\rysunek{64}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/I03.puml}{Źródło PlantUML · I03}}
+\clearpage
+\naglowek{03  /  Przebiegi przekrojowe}{I04 · Zgłoszenie zagubionego bagażu}
+{\small\color{morski}I04   /   Specyfikacja integracji, rozdziały 5 i 7}\par
+Sprawa pozostaje w module bagażowym. Powiązanie z rezerwacją określa pasażera, który otrzyma informację.\par
+\rysunek{65}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/I04.puml}{Źródło PlantUML · I04}}
+\clearpage
+\pdfbookmark[0]{04  /  Przypadki użycia}{bm-przypadki}
+\hypertarget{przypadki}{}
+\naglowek{04  /  Przypadki użycia}{UC01 · Rejestracja pasażera}
+{\small\color{morski}UC01   /   Pasażer   ·   WF-001}\par
+Adres e-mail identyfikuje konto. Profil podróżnego powstaje razem z kontem i rolą pasażera.\par
+\rysunek{66}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC01.puml}{Źródło PlantUML · UC01}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC02 · Logowanie i wylogowanie}
+{\small\color{morski}UC02   /   Pasażer i wszystkie role pracownicze   ·   WF-002, WF-003, WF-035}\par
+Role wszystkich dziewięciu grup użytkowników podlegają temu samemu mechanizmowi uwierzytelnienia.\par
+\rysunek{67}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC02.puml}{Źródło PlantUML · UC02}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC03 · Zarządzanie kontami oraz rolami}
+{\small\color{morski}UC03   /   Administrator systemu   ·   WF-005, WF-035, WF-063}\par
+Administrator może utworzyć, odczytać, zmienić lub dezaktywować konto oraz nadać rolę.\par
+\rysunek{68}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC03.puml}{Źródło PlantUML · UC03}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC04 · Konfiguracja systemu}
+{\small\color{morski}UC04   /   Administrator systemu   ·   WF-048}\par
+Zmiana konfiguracji pozostawia ślad pozwalający ustalić wykonawcę operacji.\par
+\rysunek{69}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC04.puml}{Źródło PlantUML · UC04}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC05 · Przeglądanie dziennika zdarzeń}
+{\small\color{morski}UC05   /   Administrator systemu   ·   WF-036, WF-039}\par
+Administrator filtruje wpisy według daty, typu i użytkownika. Po wybraniu wpisu widzi jego szczegóły.\par
+\rysunek{70}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC05.puml}{Źródło PlantUML · UC05}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC06 · Wyszukiwanie lotów i przeglądanie szczegółów}
+{\small\color{morski}UC06   /   Pasażer   ·   WF-006, WF-007}\par
+Wynik wyszukiwania uwzględnia trasę, dzień wylotu i liczbę podróżnych.\par
+\rysunek{71}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC06.puml}{Źródło PlantUML · UC06}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC07 · Utworzenie rezerwacji}
+{\small\color{morski}UC07   /   Pasażer   ·   WF-008, WF-011}\par
+Jedna rezerwacja grupuje uczestników jednego lotu. PNR identyfikuje rezerwację także przed płatnością.\par
+\rysunek{72}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC07.puml}{Źródło PlantUML · UC07}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC08 · Przeglądanie i anulowanie rezerwacji}
+{\small\color{morski}UC08   /   Pasażer   ·   WF-010, WF-054}\par
+Pasażer ma dostęp do własnej rezerwacji. Anulowanie uruchamia zwolnienie przydziałów i rozliczenie zgodnie z taryfą.\par
+\rysunek{73}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC08.puml}{Źródło PlantUML · UC08}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC09 · Wybór miejsca}
+{\small\color{morski}UC09   /   Pasażer   ·   WF-009, WF-011}\par
+Miejsce jest przydzielane w obrębie konkretnego lotu. Dwie równoczesne próby rozstrzyga zapis atomowy.\par
+\rysunek{74}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC09.puml}{Źródło PlantUML · UC09}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC10 · Obsługa płatności}
+{\small\color{morski}UC10   /   Pasażer, Zewnętrzny system płatności   ·   WF-012, WF-013, WF-014}\par
+Operator płatności jest symulowany. Identyfikator transakcji pozwala rozpoznać powtórne potwierdzenie.\par
+\rysunek{75}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC10.puml}{Źródło PlantUML · UC10}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC11 · Odprawa online}
+{\small\color{morski}UC11   /   Pasażer   ·   WF-015, WF-017, WF-009}\par
+Pasażer odprawia wybranych podróżnych. Osobna karta z kodem QR powstaje po udanej odprawie każdego z nich.\par
+\rysunek{76}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC11.puml}{Źródło PlantUML · UC11}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC12 · Pobranie karty pokładowej}
+{\small\color{morski}UC12   /   Pasażer   ·   WF-017, WF-055}\par
+Pasażer otrzymuje PDF karty wystawionej dla ukończonej odprawy.\par
+\rysunek{77}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC12.puml}{Źródło PlantUML · UC12}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC13 · Zamawianie usług dodatkowych i zgłaszanie bagażu}
+{\small\color{morski}UC13   /   Pasażer   ·   WF-051, WF-052}\par
+Usługa i deklaracja bagażowa są niezależnymi rozszerzeniami własnej rezerwacji.\par
+\rysunek{78}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC13.puml}{Źródło PlantUML · UC13}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC14 · Wyszukanie rezerwacji}
+{\small\color{morski}UC14   /   Pracownik odprawy   ·   WF-016, WF-018, WF-054}\par
+Pracownik odprawy odnajduje rezerwację po PNR i weryfikuje dane podróżnego przed dalszą obsługą.\par
+\rysunek{79}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC14.puml}{Źródło PlantUML · UC14}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC15 · Weryfikacja danych pasażera}
+{\small\color{morski}UC15   /   Pracownik odprawy   ·   WF-018}\par
+Pracownik porównuje okazany dokument z danymi uczestnika rezerwacji.\par
+\rysunek{80}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC15.puml}{Źródło PlantUML · UC15}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC16 · Odprawa stanowiskowa}
+{\small\color{morski}UC16   /   Pracownik odprawy   ·   WF-016, WF-018, WF-017}\par
+Stanowisko korzysta z wyszukania rezerwacji i weryfikacji osoby. Po nadaniu miejsca pracownik wydaje kartę.\par
+\rysunek{81}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC16.puml}{Źródło PlantUML · UC16}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC17 · Rejestracja bagażu i druk etykiety}
+{\small\color{morski}UC17   /   Pracownik odprawy   ·   WF-027, WF-060}\par
+Rejestracja wiąże sztukę bagażu z podróżnym i lotem. Wznowienie wydruku używa tej samej etykiety.\par
+\rysunek{82}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC17.puml}{Źródło PlantUML · UC17}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC18 · Weryfikacja wejścia na pokład}
+{\small\color{morski}UC18   /   Pracownik odprawy   ·   WF-029}\par
+Skan karty sprawdza lot i stan boardingu. Pierwsze uprawnione wejście jednocześnie zużywa kartę.\par
+\rysunek{83}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC18.puml}{Źródło PlantUML · UC18}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC19 · Obsługa zagubionego bagażu}
+{\small\color{morski}UC19   /   Pracownik odprawy   ·   WF-062, WF-028}\par
+Pracownik identyfikuje bagaż po etykiecie, odtwarza ostatni ruch i prowadzi sprawę aż do odnalezienia.\par
+\rysunek{84}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC19.puml}{Źródło PlantUML · UC19}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC20 · Przeglądanie harmonogramu lotów}
+{\small\color{morski}UC20   /   Pracownik obsługi naziemnej, Kontroler ruchu lotniczego, Pracownik terminala   ·   WF-023, WF-058}\par
+Rozkład obejmuje przyloty i odloty. Zakres szczegółów zależy od roli odbiorcy.\par
+\rysunek{85}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC20.puml}{Źródło PlantUML · UC20}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC21 · Zarządzanie danymi i statusem lotu}
+{\small\color{morski}UC21   /   Kontroler ruchu lotniczego   ·   WF-019, WF-020, WF-021, WF-022}\par
+Kontroler tworzy lot albo aktualizuje jego dane i status. Rejestr zmian zachowuje autora oraz czas.\par
+\rysunek{86}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC21.puml}{Źródło PlantUML · UC21}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC22 · Przydzielanie zasobów lotniczych}
+{\small\color{morski}UC22   /   Kontroler ruchu lotniczego   ·   WF-022, WF-024, WF-056, WF-057}\par
+Przydział pasa, stanowiska lub samolotu wymaga kontroli nakładania się przedziałów czasu.\par
+\rysunek{87}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC22.puml}{Źródło PlantUML · UC22}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC23 · Wykrywanie konfliktów operacyjnych}
+{\small\color{morski}UC23   /   Kontroler ruchu lotniczego   ·   WF-024}\par
+Dwa przydziały kolidują, gdy obejmują ten sam zasób i nakładające się przedziały.\par
+\rysunek{88}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC23.puml}{Źródło PlantUML · UC23}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC24 · Zarządzanie bramkami i stanowiskami odprawy}
+{\small\color{morski}UC24   /   Pracownik terminala   ·   WF-025, WF-026}\par
+Terminal obsługuje bramki i stanowiska odprawy. Zapis przydziału przechodzi przez właściciela zasobu.\par
+\rysunek{89}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC24.puml}{Źródło PlantUML · UC24}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC25 · Monitorowanie przepływu pasażerów}
+{\small\color{morski}UC25   /   Pracownik terminala   ·   WF-061}\par
+Liczba odpraw i wejść wraz z obserwacjami stref pomaga pracownikowi zorganizować ruch pasażerów.\par
+\rysunek{90}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC25.puml}{Źródło PlantUML · UC25}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC26 · Obsługa samolotu po lądowaniu}
+{\small\color{morski}UC26   /   Pracownik obsługi naziemnej   ·   WF-042}\par
+Po przylocie obsługa potwierdza samolot i rejestruje czas rozpoczęcia oraz zakończenia czynności.\par
+\rysunek{91}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC26.puml}{Źródło PlantUML · UC26}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC27 · Przygotowanie samolotu do kolejnego lotu}
+{\small\color{morski}UC27   /   Pracownik obsługi naziemnej   ·   WF-041}\par
+Gotowość samolotu wynika z ukończenia wymaganych zadań, takich jak tankowanie, catering i załadunek.\par
+\rysunek{92}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC27.puml}{Źródło PlantUML · UC27}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC28 · Rejestrowanie załadunku i rozładunku bagażu}
+{\small\color{morski}UC28   /   Pracownik obsługi naziemnej   ·   WF-028, WF-043}\par
+Każdy skan etykiety potwierdza właściwy lot przed zapisaniem załadunku albo rozładunku.\par
+\rysunek{93}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC28.puml}{Źródło PlantUML · UC28}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC29 · Obsługa zgłoszeń technicznych}
+{\small\color{morski}UC29   /   Pracownik techniczny   ·   WF-034}\par
+Usterka zawiera lokalizację i datę. Technik może wyłączyć urządzenie, a po naprawie zamknąć zgłoszenie.\par
+\rysunek{94}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC29.puml}{Źródło PlantUML · UC29}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC30 · Przeglądy i ewidencja wyposażenia}
+{\small\color{morski}UC30   /   Pracownik techniczny   ·   WF-045, WF-046}\par
+Ewidencja łączy lokalizację i stan urządzenia z planem oraz wynikami jego przeglądów.\par
+\rysunek{95}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC30.puml}{Źródło PlantUML · UC30}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC31 · Rejestrowanie i obsługa incydentów}
+{\small\color{morski}UC31   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047}\par
+Dyżurny rejestruje kategorię, priorytet i prowadzącego. Działania oraz kolejne statusy tworzą historię sprawy.\par
+\rysunek{96}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC31.puml}{Źródło PlantUML · UC31}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC32 · Zarządzanie personelem}
+{\small\color{morski}UC32   /   Pracownik administracji   ·   WF-030}\par
+Administracja łączy konto pracownika z działem, stanowiskiem i grafikiem.\par
+\rysunek{97}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC32.puml}{Źródło PlantUML · UC32}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC33 · Generowanie i eksport raportów}
+{\small\color{morski}UC33   /   Pracownik administracji   ·   WF-038}\par
+Pracownik wybiera typ zestawienia i przedział dat. Eksport zachowuje te same filtry.\par
+\rysunek{98}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC33.puml}{Źródło PlantUML · UC33}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC34 · Analiza finansów i rozliczeń}
+{\small\color{morski}UC34   /   Pracownik administracji   ·   WF-049}\par
+Zestawienie rozróżnia obciążenia, zwroty i nieudane próby. Przychód jest sumowany według waluty.\par
+\rysunek{99}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC34.puml}{Źródło PlantUML · UC34}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC35 · Przekazanie powiadomienia}
+{\small\color{morski}UC35   /   System lotniska i zewnętrzny system powiadomień   ·   WF-050}\par
+Zmiana lotu, anulowanie lub odprawa wyzwala przekazanie komunikatu do zewnętrznego dostawcy.\par
+\rysunek{100}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC35.puml}{Źródło PlantUML · UC35}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC36 · Złożenie reklamacji}
+{\small\color{morski}UC36   /   Pasażer   ·   WF-053}\par
+Pasażer może zgłosić problem z lotem, rezerwacją, bagażem lub usługą lotniska.\par
+\rysunek{101}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC36.puml}{Źródło PlantUML · UC36}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC37 · Przeglądanie powiadomień}
+{\small\color{morski}UC37   /   Pasażer   ·   WF-050}\par
+Skrzynka udostępnia wyłącznie wiadomości adresata i pamięta moment odczytu.\par
+\rysunek{102}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC37.puml}{Źródło PlantUML · UC37}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC38 · Przeglądanie i realizacja zadań}
+{\small\color{morski}UC38   /   Pracownik obsługi naziemnej   ·   WF-032, WF-033}\par
+Pracownik widzi własne zadania. Zgłoszenie przeszkody pozwala koordynatorowi odróżnić zadanie zablokowane od ukończonego.\par
+\rysunek{103}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC38.puml}{Źródło PlantUML · UC38}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC39 · Przydzielanie zadań pracownikom}
+{\small\color{morski}UC39   /   Pracownik administracji   ·   WF-031}\par
+Przydział wymaga zgodności zmiany, dostępności i kwalifikacji pracownika.\par
+\rysunek{104}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC39.puml}{Źródło PlantUML · UC39}}
+\clearpage
+\naglowek{04  /  Przypadki użycia}{UC40 · Obsługa reklamacji}
+{\small\color{morski}UC40   /   Pracownik administracji   ·   WF-053}\par
+Pracownik administracji wybiera reklamację, zapisuje rozstrzygnięcie i udostępnia odpowiedź pasażerowi.\par
+\rysunek{105}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UC40.puml}{Źródło PlantUML · UC40}}
+\clearpage
+\pdfbookmark[0]{05  /  Scenariusze uzupełniające}{bm-uzupelnienia}
+\hypertarget{uzupelnienia}{}
+\naglowek{05  /  Scenariusze uzupełniające}{S01 · Edycja własnego profilu}
+{\small\color{morski}S01   /   Właściciel konta   ·   WF-004}\par
+Właściciel aktualizuje wyłącznie dozwolone pola własnego profilu.\par
+\rysunek{106}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S01.puml}{Źródło PlantUML · S01}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S02 · Ewidencja linii lotniczych}
+{\small\color{morski}S02   /   Kontroler ruchu lotniczego   ·   WF-040}\par
+Kontroler wyszukuje przewoźnika i aktualizuje jego dane albo rejestruje nową linię.\par
+\rysunek{107}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S02.puml}{Źródło PlantUML · S02}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S03 · Zatwierdzenie operacji ATC}
+{\small\color{morski}S03   /   Kontroler ruchu lotniczego   ·   WF-059}\par
+Symulacja zapisuje decyzję kontrolera o operacji startu lub lądowania.\par
+\rysunek{108}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S03.puml}{Źródło PlantUML · S03}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S04 · Planowanie sprzątania}
+{\small\color{morski}S04   /   Pracownik techniczny   ·   WF-044}\par
+Technik wskazuje obszar i termin sprzątania. Wykonanie aktualizuje stan zadania.\par
+\rysunek{109}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S04.puml}{Źródło PlantUML · S04}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S05 · Monitorowanie stanu usług}
+{\small\color{morski}S05   /   Administrator systemu   ·   WF-039}\par
+Panel administratora pokazuje stan usług i błędy. Usterka usługi trafia do dziennika monitoringu.\par
+\rysunek{110}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S05.puml}{Źródło PlantUML · S05}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S06 · Historia zmian lotu}
+{\small\color{morski}S06   /   Kontroler ruchu lotniczego   ·   WF-021, WF-036}\par
+Kontroler odtwarza kolejność zmian danych lotu wraz z czasem i autorem.\par
+\rysunek{111}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S06.puml}{Źródło PlantUML · S06}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S07 · Rozpoczęcie boardingu}
+{\small\color{morski}S07   /   Pracownik terminala   ·   WF-021, WF-025, WF-029}\par
+Pracownik terminala sprawdza bramkę i zgłasza rozpoczęcie boardingu właścicielowi lotu.\par
+\rysunek{112}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S07.puml}{Źródło PlantUML · S07}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S08 · Rezerwacja parkingu}
+{\small\color{morski}S08   /   Pasażer   ·   WF-052}\par
+Pasażer wybiera usługę parkingową. Miejsce można przydzielić po sprawdzeniu dostępności w podanym okresie.\par
+\rysunek{113}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S08.puml}{Źródło PlantUML · S08}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S09 · Kontrola przepustki}
+{\small\color{morski}S09   /   Pracownik bezpieczeństwa   ·   WF-035, WF-036, WF-047}\par
+Kontrola w strefie uwzględnia osobę, zakres przepustki oraz czas jej ważności.\par
+\rysunek{114}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S09.puml}{Źródło PlantUML · S09}}
+\clearpage
+\naglowek{05  /  Scenariusze uzupełniające}{S10 · Odbiór zmian operacyjnych}
+{\small\color{morski}S10   /   Pracownik lotniska   ·   WF-050}\par
+Pracownik otrzymuje zmiany rozkładu, przydziału bramek, zgłoszenia awarii lub incydentu odpowiednio do swojej roli.\par
+\rysunek{115}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/S10.puml}{Źródło PlantUML · S10}}
+\clearpage
+\pdfbookmark[0]{06  /  Powiązania ze źródłami}{bm-wymagania}
+\hypertarget{wymagania}{}
+\naglowek{06  /  Powiązania ze źródłami}{Wymagania funkcjonalne SRS}
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.\par\medskip
+\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{18mm}p{60mm}p{43mm}p{40mm}p{82mm}@{}}\toprule
+Wymaganie & Przedmiot wymagania & SRS 1.1 (archiwum) & UC / S w SRS 1.2 & PU / HU w SRS 1.2\\\midrule
+WF-001 & Rejestracja pasażera & UC1 & UC01 & HU-PAS-01\\
+WF-002 & Logowanie & UC2 & UC02 & HU-PAS-02, HU-ODP-01\\
+WF-003 & Wylogowanie & UC56 & UC02 & —\\
+WF-004 & Zarządzanie własnym kontem & UC57 & S01 & —\\
+WF-005 & Zarządzanie rolami & UC49 & UC03 & HU-SYS-05, HU-SYS-06\\
+WF-006 & Wyszukiwanie lotów & UC3 & UC06 & HU-PAS-03\\
+WF-007 & Szczegóły lotu & UC3 & UC06 & HU-PAS-04, HU-ODP-09\\
+WF-008 & Tworzenie rezerwacji & PU-01, UC5 & UC07 & PU-01, HU-PAS-05\\
+WF-009 & Wybór miejsca & PU-02, UC11 & UC09, UC11 & PU-02, HU-PAS-07\\
+WF-010 & Anulowanie rezerwacji & UC9 & UC08 & HU-PAS-08\\
+WF-011 & Weryfikacja miejsc & PU-01, UC5 & UC07, UC09 & PU-01, HU-PAS-05, HU-PAS-07\\
+WF-012 & Inicjowanie płatności & PU-01, UC6–UC7 & UC10 & PU-01, HU-PAS-06\\
+WF-013 & Weryfikacja płatności & PU-01, UC7 & UC10 & PU-01, HU-PAS-06\\
+WF-014 & Rejestrowanie transakcji & PU-01, UC6–UC7 & UC10 & PU-01, HU-PAS-06, HU-ADM-05\\
+\bottomrule\end{tabular}\normalsize
+\clearpage
+\naglowek{06  /  Powiązania ze źródłami}{Wymagania funkcjonalne SRS}
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.\par\medskip
+\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{18mm}p{60mm}p{43mm}p{40mm}p{82mm}@{}}\toprule
+Wymaganie & Przedmiot wymagania & SRS 1.1 (archiwum) & UC / S w SRS 1.2 & PU / HU w SRS 1.2\\\midrule
+WF-015 & Odprawa online & PU-02, UC10 & UC11 & PU-02, HU-PAS-09\\
+WF-016 & Odprawa stanowiskowa & PU-03, UC27 & UC14, UC16 & PU-03, HU-ODP-02, HU-ODP-04\\
+WF-017 & Generowanie karty pokładowej & PU-02, UC12 & UC11, UC12, UC16 & PU-02, HU-PAS-10, HU-ODP-08\\
+WF-018 & Weryfikacja pasażera & PU-03, UC27 & UC14, UC15, UC16 & PU-03, HU-ODP-03\\
+WF-019 & Dodawanie lotu & UC17–UC18 & UC21 & HU-KON-03\\
+WF-020 & Edycja lotu & UC17–UC18 & UC21 & HU-KON-04\\
+WF-021 & Aktualizacja statusu lotu & PU-04, UC4, UC24–UC25 & UC21, S06, S07 & PU-04, HU-KON-06, HU-KON-10, HU-TER-08\\
+WF-022 & Przypisywanie samolotu & UC19 & UC21, UC22 & HU-KON-05\\
+WF-023 & Harmonogram lotów & UC4, UC17 & UC20 & HU-KON-02, HU-KON-07, HU-NAZ-04\\
+WF-024 & Wykrywanie konfliktów & UC19–UC21 & UC22, UC23 & HU-KON-08, HU-KON-09\\
+WF-025 & Zarządzanie bramkami & UC30–UC31 & UC24, S07 & HU-TER-02, HU-TER-03, HU-TER-04\\
+WF-026 & Zarządzanie stanowiskami odprawy & UC55 & UC24 & HU-TER-05, HU-TER-06\\
+WF-027 & Rejestrowanie bagażu & PU-03, UC28 & UC17 & PU-03, HU-ODP-05\\
+WF-028 & Status bagażu & UC34 & UC19, UC28 & HU-NAZ-06, HU-NAZ-07\\
+\bottomrule\end{tabular}\normalsize
+\clearpage
+\naglowek{06  /  Powiązania ze źródłami}{Wymagania funkcjonalne SRS}
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.\par\medskip
+\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{18mm}p{60mm}p{43mm}p{40mm}p{82mm}@{}}\toprule
+Wymaganie & Przedmiot wymagania & SRS 1.1 (archiwum) & UC / S w SRS 1.2 & PU / HU w SRS 1.2\\\midrule
+WF-029 & Wejście na pokład & UC32 & UC18, S07 & —\\
+WF-030 & Zarządzanie personelem & UC39 & UC32 & HU-ADM-08\\
+WF-031 & Przydzielanie zadań & UC40 & UC39 & HU-NAZ-02, HU-ADM-09\\
+WF-032 & Aktualizacja statusu zadania & UC40 & UC38 & HU-NAZ-03, HU-NAZ-09\\
+WF-033 & Przeglądanie zadań & UC40 & UC38 & HU-NAZ-02, HU-ADM-09\\
+WF-034 & Rejestrowanie usterek & UC42 & UC29 & HU-TEC-03, HU-TEC-04\\
+WF-035 & Kontrola dostępu & UC49 & UC02, UC03, S09 & HU-SYS-05, HU-SYS-06\\
+WF-036 & Rejestrowanie zdarzeń & UC53 & UC05, S06, S09 & HU-SYS-07, HU-KON-10\\
+WF-037 & Obsługa incydentów & PU-05, UC46–UC47 & UC31 & PU-05, HU-BEZ-03, HU-BEZ-05, HU-BEZ-10\\
+WF-038 & Generowanie raportów & UC52 & UC33 & HU-ADM-03, HU-ADM-10, HU-TEC-10, HU-BEZ-09\\
+WF-039 & Przeglądanie dziennika zdarzeń & UC53 & UC05, S05 & HU-SYS-07, HU-SYS-08, HU-SYS-10\\
+WF-040 & Zarządzanie liniami lotniczymi & UC26 & S02 & —\\
+WF-041 & Przygotowanie samolotu do lotu & UC36 & UC27 & HU-NAZ-08, HU-NAZ-10\\
+WF-042 & Obsługa samolotu po lądowaniu & UC37 & UC26 & HU-NAZ-08\\
+\bottomrule\end{tabular}\normalsize
+\clearpage
+\naglowek{06  /  Powiązania ze źródłami}{Wymagania funkcjonalne SRS}
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.\par\medskip
+\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{18mm}p{60mm}p{43mm}p{40mm}p{82mm}@{}}\toprule
+Wymaganie & Przedmiot wymagania & SRS 1.1 (archiwum) & UC / S w SRS 1.2 & PU / HU w SRS 1.2\\\midrule
+WF-043 & Załadunek i rozładunek bagażu & UC38 & UC28 & HU-NAZ-06, HU-NAZ-07\\
+WF-044 & Planowanie sprzątania & UC41 & S04 & —\\
+WF-045 & Przeprowadzanie przeglądów technicznych & UC43 & UC30 & HU-TEC-06, HU-TEC-07\\
+WF-046 & Zarządzanie wyposażeniem & UC44 & UC30 & HU-TEC-02, HU-TEC-08, HU-TEC-09\\
+WF-047 & Monitorowanie bezpieczeństwa lotniska & PU-05, UC45 & UC31, S09 & PU-05, HU-BEZ-02, HU-BEZ-07\\
+WF-048 & Zarządzanie konfiguracją systemu & UC50 & UC04 & HU-SYS-09\\
+WF-049 & Zarządzanie finansami i rozliczeniami & UC51 & UC34 & HU-ADM-05\\
+WF-050 & Wysyłanie powiadomień & PU-04, UC54 & UC35, UC37, S10 & PU-04, HU-NAZ-05, HU-TER-10, HU-TEC-05, HU-BEZ-08\\
+WF-051 & Zgłaszanie bagażu & UC14 & UC13 & —\\
+WF-052 & Zamawianie usług dodatkowych & UC15 & UC13, S08 & —\\
+WF-053 & Składanie reklamacji & UC16 & UC36, UC40 & HU-PAS-11, HU-ADM-06, HU-ADM-07\\
+WF-054 & Zarządzanie rezerwacją & UC8 & UC08, UC14 & HU-PAS-08, HU-ODP-02\\
+WF-055 & Pobieranie karty pokładowej & UC13 & UC12 & HU-PAS-10\\
+WF-056 & Przydzielanie pasa startowego & UC20 & UC22 & HU-KON-08, HU-KON-09\\
+\bottomrule\end{tabular}\normalsize
+\clearpage
+\naglowek{06  /  Powiązania ze źródłami}{Wymagania funkcjonalne SRS}
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.\par\medskip
+\small\renewcommand{\arraystretch}{1.14}\begin{tabular}{@{}p{18mm}p{60mm}p{43mm}p{40mm}p{82mm}@{}}\toprule
+Wymaganie & Przedmiot wymagania & SRS 1.1 (archiwum) & UC / S w SRS 1.2 & PU / HU w SRS 1.2\\\midrule
+WF-057 & Przydzielanie stanowiska postojowego & UC21 & UC22 & HU-KON-08, HU-KON-09\\
+WF-058 & Monitorowanie ruchu lotniczego & UC22 & UC20 & HU-KON-02, HU-KON-07\\
+WF-059 & Zatwierdzanie operacji lotniczych & UC23 & S03 & —\\
+WF-060 & Drukowanie etykiet bagażowych & UC29 & UC17 & HU-ODP-06\\
+WF-061 & Zarządzanie przepływem pasażerów & UC33 & UC25 & HU-TER-07, HU-TER-09\\
+WF-062 & Obsługa zagubionego bagażu & UC35 & UC19 & HU-ODP-10\\
+WF-063 & Zarządzanie użytkownikami & UC48 & UC03 & HU-SYS-02, HU-SYS-03, HU-SYS-04\\
+\bottomrule\end{tabular}\normalsize
+\clearpage
+\naglowek{06  /  Powiązania ze źródłami}{Źródła i notacja}
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/diagramu_przypadk\%C3\%B3w_u\%C5\%BCycia_UML}{Diagram przypadków użycia i aktorzy}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/Laboratorium_1_Specyfikacja_Wymagan_ZSOL_Kaletka_Szymon}{Historie użytkowników z Laboratorium 1}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium2/SRS_ISI_26-27_SZOL_Kaletka_Szymon.tex}{Specyfikacja SRS z Laboratorium 2}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/UML_diagram_code}{Wyjściowy model klas z Laboratorium 3}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/brudnopis/przep\%C5\%82yw\%20danych\%20/dokumnet.md}{Specyfikacja integracji modułów}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/ER_diagram_code}{Wyjściowy model danych ER}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UML-calosc.svg}{Pełny model klas UML}\par
+\href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER-calosc.svg}{Pełny model danych ER}\par
+\href{https://www.omg.org/spec/UML/2.5.1/PDF}{OMG Unified Modeling Language 2.5.1 · rozdziały 9, 11 i 17}\par
+\href{https://wolski.pro/diagramy-uml/diagram-klas/}{Michał Wolski · diagram klas}\par
+\href{https://wolski.pro/diagramy-uml/diagram-sekwencji/}{Michał Wolski · diagram sekwencji}\par
+\href{https://lucid.co/pl/diagramy/diagram-erd/poradnik}{Lucid · notacja diagramu ER}\par
+\clearpage
+\pdfbookmark[0]{Aneks  /  Historie użytkowników}{bm-historie}
+\hypertarget{historie}{}
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-01 · Założyć konto}
+{\small\color{morski}HU-PAS-01   /   Pasażer   ·   WF-001   ·   UC01}\par
+Jako pasażer chcę założyć konto, aby korzystać z usług systemu.\par
+\rysunek{116}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-01.puml}{Źródło PlantUML · HU-PAS-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-02 · Zalogować się do systemu}
+{\small\color{morski}HU-PAS-02   /   Pasażer   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pasażer chcę zalogować się do systemu, aby uzyskać dostęp do swoich rezerwacji.\par
+\rysunek{117}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-02.puml}{Źródło PlantUML · HU-PAS-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-03 · Wyszukiwać loty według miejsca wylotu, celu podróży i daty}
+{\small\color{morski}HU-PAS-03   /   Pasażer   ·   WF-006, WF-007   ·   UC06}\par
+Jako pasażer chcę wyszukiwać loty według miejsca wylotu, celu podróży i daty, aby znaleźć odpowiednie połączenie.\par
+\rysunek{118}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-03.puml}{Źródło PlantUML · HU-PAS-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-04 · Przeglądać szczegóły lotu}
+{\small\color{morski}HU-PAS-04   /   Pasażer   ·   WF-006, WF-007   ·   UC06}\par
+Jako pasażer chcę przeglądać szczegóły lotu, aby poznać jego trasę, godziny i aktualny status.\par
+\rysunek{119}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-04.puml}{Źródło PlantUML · HU-PAS-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-05 · Tworzyć rezerwację}
+{\small\color{morski}HU-PAS-05   /   Pasażer   ·   WF-008, WF-011   ·   UC07}\par
+Jako pasażer chcę tworzyć rezerwację, aby zarezerwować miejsce na wybranym locie.\par
+\rysunek{120}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-05.puml}{Źródło PlantUML · HU-PAS-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-06 · Opłacić rezerwację}
+{\small\color{morski}HU-PAS-06   /   Pasażer   ·   WF-012, WF-013, WF-014   ·   UC10}\par
+Jako pasażer chcę opłacić rezerwację, aby uzyskać jej potwierdzenie.\par
+\rysunek{121}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-06.puml}{Źródło PlantUML · HU-PAS-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-07 · Wybrać dostępne miejsce w samolocie}
+{\small\color{morski}HU-PAS-07   /   Pasażer   ·   WF-009, WF-011   ·   UC09}\par
+Jako pasażer chcę wybrać dostępne miejsce w samolocie, aby podróżować na preferowanym miejscu.\par
+\rysunek{122}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-07.puml}{Źródło PlantUML · HU-PAS-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-08 · Przeglądać i zarządzać swoimi rezerwacjami}
+{\small\color{morski}HU-PAS-08   /   Pasażer   ·   WF-010, WF-054   ·   UC08}\par
+Jako pasażer chcę przeglądać i zarządzać swoimi rezerwacjami, aby kontrolować ich status.\par
+\rysunek{123}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-08.puml}{Źródło PlantUML · HU-PAS-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-09 · Wykonać odprawę online}
+{\small\color{morski}HU-PAS-09   /   Pasażer   ·   WF-015, WF-017, WF-009   ·   UC11}\par
+Jako pasażer chcę wykonać odprawę online, aby ograniczyć czas obsługi na lotnisku.\par
+\rysunek{124}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-09.puml}{Źródło PlantUML · HU-PAS-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-10 · Pobrać kartę pokładową}
+{\small\color{morski}HU-PAS-10   /   Pasażer   ·   WF-017, WF-055   ·   UC12}\par
+Jako pasażer chcę pobrać kartę pokładową, aby przedstawić ją podczas wejścia na pokład.\par
+\rysunek{125}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-10.puml}{Źródło PlantUML · HU-PAS-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-PAS-11 · Złożyć reklamację dotyczącą usług lotniska lub obsługi rezerwacji}
+{\small\color{morski}HU-PAS-11   /   Pasażer   ·   WF-053   ·   UC36}\par
+Jako pasażer chcę złożyć reklamację dotyczącą usług lotniska lub obsługi rezerwacji, aby zgłosić problem i uzyskać odpowiedź.\par
+\rysunek{126}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-PAS-11.puml}{Źródło PlantUML · HU-PAS-11}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-01 · Zalogować się do systemu}
+{\small\color{morski}HU-ODP-01   /   Pracownik odprawy   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik odprawy chcę zalogować się do systemu, aby korzystać z funkcji stanowiska odprawy.\par
+\rysunek{127}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-01.puml}{Źródło PlantUML · HU-ODP-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-02 · Wyszukiwać rezerwacje pasażerów}
+{\small\color{morski}HU-ODP-02   /   Pracownik odprawy   ·   WF-016, WF-018, WF-054   ·   UC14}\par
+Jako pracownik odprawy chcę wyszukiwać rezerwacje pasażerów, aby szybko odnaleźć ich dane.\par
+\rysunek{128}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-02.puml}{Źródło PlantUML · HU-ODP-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-03 · Weryfikować dane pasażera}
+{\small\color{morski}HU-ODP-03   /   Pracownik odprawy   ·   WF-018   ·   UC15}\par
+Jako pracownik odprawy chcę weryfikować dane pasażera, aby potwierdzić jego uprawnienie do odprawy.\par
+\rysunek{129}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-03.puml}{Źródło PlantUML · HU-ODP-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-04 · Wykonywać odprawę stanowiskową}
+{\small\color{morski}HU-ODP-04   /   Pracownik odprawy   ·   WF-016, WF-018, WF-017   ·   UC16}\par
+Jako pracownik odprawy chcę wykonywać odprawę stanowiskową, aby obsługiwać pasażerów, którzy nie odprawili się online.\par
+\rysunek{130}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-04.puml}{Źródło PlantUML · HU-ODP-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-05 · Rejestrować bagaż pasażera}
+{\small\color{morski}HU-ODP-05   /   Pracownik odprawy   ·   WF-027, WF-060   ·   UC17}\par
+Jako pracownik odprawy chcę rejestrować bagaż pasażera, aby przekazać go do dalszej obsługi.\par
+\rysunek{131}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-05.puml}{Źródło PlantUML · HU-ODP-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-06 · Drukować etykiety bagażowe}
+{\small\color{morski}HU-ODP-06   /   Pracownik odprawy   ·   WF-027, WF-060   ·   UC17}\par
+Jako pracownik odprawy chcę drukować etykiety bagażowe, aby umożliwić identyfikację bagażu.\par
+\rysunek{132}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-06.puml}{Źródło PlantUML · HU-ODP-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-07 · Sprawdzać przydzielone miejsce pasażera}
+{\small\color{morski}HU-ODP-07   /   Pracownik odprawy   ·   WF-016, WF-018, WF-017   ·   UC16}\par
+Jako pracownik odprawy chcę sprawdzać przydzielone miejsce pasażera, aby potwierdzić dane podróży.\par
+\rysunek{133}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-07.puml}{Źródło PlantUML · HU-ODP-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-08 · Generować kartę pokładową}
+{\small\color{morski}HU-ODP-08   /   Pracownik odprawy   ·   WF-016, WF-018, WF-017   ·   UC16}\par
+Jako pracownik odprawy chcę generować kartę pokładową, aby przekazać ją pasażerowi.\par
+\rysunek{134}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-08.puml}{Źródło PlantUML · HU-ODP-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-09 · Sprawdzać status lotu}
+{\small\color{morski}HU-ODP-09   /   Pracownik odprawy   ·   WF-023, WF-058   ·   UC20}\par
+Jako pracownik odprawy chcę sprawdzać status lotu, aby informować pasażerów o zmianach.\par
+\rysunek{135}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-09.puml}{Źródło PlantUML · HU-ODP-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ODP-10 · Rejestrować problemy związane z bagażem}
+{\small\color{morski}HU-ODP-10   /   Pracownik odprawy   ·   WF-062, WF-028   ·   UC19}\par
+Jako pracownik odprawy chcę rejestrować problemy związane z bagażem, aby umożliwić ich dalszą obsługę.\par
+\rysunek{136}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ODP-10.puml}{Źródło PlantUML · HU-ODP-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-01 · Zalogować się do systemu}
+{\small\color{morski}HU-NAZ-01   /   Pracownik obsługi naziemnej   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik obsługi naziemnej chcę zalogować się do systemu, aby uzyskać dostęp do przydzielonych zadań.\par
+\rysunek{137}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-01.puml}{Źródło PlantUML · HU-NAZ-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-02 · Przeglądać listę przydzielonych zadań}
+{\small\color{morski}HU-NAZ-02   /   Pracownik obsługi naziemnej   ·   WF-032, WF-033   ·   UC38}\par
+Jako pracownik obsługi naziemnej chcę przeglądać listę przydzielonych zadań, aby znać zakres swoich obowiązków.\par
+\rysunek{138}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-02.puml}{Źródło PlantUML · HU-NAZ-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-03 · Aktualizować status wykonywanego zadania}
+{\small\color{morski}HU-NAZ-03   /   Pracownik obsługi naziemnej   ·   WF-032, WF-033   ·   UC38}\par
+Jako pracownik obsługi naziemnej chcę aktualizować status wykonywanego zadania, aby informować o postępie prac.\par
+\rysunek{139}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-03.puml}{Źródło PlantUML · HU-NAZ-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-04 · Przeglądać harmonogram przylotów i odlotów}
+{\small\color{morski}HU-NAZ-04   /   Pracownik obsługi naziemnej   ·   WF-023, WF-058   ·   UC20}\par
+Jako pracownik obsługi naziemnej chcę przeglądać harmonogram przylotów i odlotów, aby planować czynności operacyjne.\par
+\rysunek{140}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-04.puml}{Źródło PlantUML · HU-NAZ-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-05 · Otrzymywać informacje o zmianach w harmonogramie}
+{\small\color{morski}HU-NAZ-05   /   Pracownik obsługi naziemnej   ·   WF-050   ·   S10}\par
+Jako pracownik obsługi naziemnej chcę otrzymywać informacje o zmianach w harmonogramie, aby dostosować swoją pracę.\par
+\rysunek{141}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-05.puml}{Źródło PlantUML · HU-NAZ-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-06 · Rejestrować załadunek bagażu}
+{\small\color{morski}HU-NAZ-06   /   Pracownik obsługi naziemnej   ·   WF-028, WF-043   ·   UC28}\par
+Jako pracownik obsługi naziemnej chcę rejestrować załadunek bagażu, aby potwierdzić jego umieszczenie w samolocie.\par
+\rysunek{142}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-06.puml}{Źródło PlantUML · HU-NAZ-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-07 · Rejestrować rozładunek bagażu}
+{\small\color{morski}HU-NAZ-07   /   Pracownik obsługi naziemnej   ·   WF-028, WF-043   ·   UC28}\par
+Jako pracownik obsługi naziemnej chcę rejestrować rozładunek bagażu, aby aktualizować jego status.\par
+\rysunek{143}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-07.puml}{Źródło PlantUML · HU-NAZ-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-08 · Sprawdzać informacje o samolocie}
+{\small\color{morski}HU-NAZ-08   /   Pracownik obsługi naziemnej   ·   WF-042   ·   UC26}\par
+Jako pracownik obsługi naziemnej chcę sprawdzać informacje o samolocie, aby przygotować go do obsługi.\par
+\rysunek{144}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-08.puml}{Źródło PlantUML · HU-NAZ-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-09 · Zgłaszać problemy podczas realizacji zadań}
+{\small\color{morski}HU-NAZ-09   /   Pracownik obsługi naziemnej   ·   WF-032, WF-033   ·   UC38}\par
+Jako pracownik obsługi naziemnej chcę zgłaszać problemy podczas realizacji zadań, aby umożliwić ich rozwiązanie.\par
+\rysunek{145}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-09.puml}{Źródło PlantUML · HU-NAZ-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-NAZ-10 · Potwierdzać zakończenie obsługi samolotu}
+{\small\color{morski}HU-NAZ-10   /   Pracownik obsługi naziemnej   ·   WF-041   ·   UC27}\par
+Jako pracownik obsługi naziemnej chcę potwierdzać zakończenie obsługi samolotu, aby poinformować inne działy o gotowości operacyjnej.\par
+\rysunek{146}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-NAZ-10.puml}{Źródło PlantUML · HU-NAZ-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-01 · Zalogować się do systemu}
+{\small\color{morski}HU-KON-01   /   Kontroler ruchu lotniczego   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako kontroler ruchu lotniczego chcę zalogować się do systemu, aby uzyskać dostęp do informacji operacyjnych.\par
+\rysunek{147}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-01.puml}{Źródło PlantUML · HU-KON-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-02 · Przeglądać harmonogram lotów}
+{\small\color{morski}HU-KON-02   /   Kontroler ruchu lotniczego   ·   WF-023, WF-058   ·   UC20}\par
+Jako kontroler ruchu lotniczego chcę przeglądać harmonogram lotów, aby monitorować zaplanowane operacje.\par
+\rysunek{148}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-02.puml}{Źródło PlantUML · HU-KON-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-03 · Dodawać nowe loty}
+{\small\color{morski}HU-KON-03   /   Kontroler ruchu lotniczego   ·   WF-019, WF-020, WF-021, WF-022   ·   UC21}\par
+Jako kontroler ruchu lotniczego chcę dodawać nowe loty, aby aktualizować plan operacyjny lotniska.\par
+\rysunek{149}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-03.puml}{Źródło PlantUML · HU-KON-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-04 · Edytować informacje o lotach}
+{\small\color{morski}HU-KON-04   /   Kontroler ruchu lotniczego   ·   WF-019, WF-020, WF-021, WF-022   ·   UC21}\par
+Jako kontroler ruchu lotniczego chcę edytować informacje o lotach, aby uwzględniać zmiany w rozkładzie.\par
+\rysunek{150}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-04.puml}{Źródło PlantUML · HU-KON-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-05 · Przypisywać samoloty do lotów}
+{\small\color{morski}HU-KON-05   /   Kontroler ruchu lotniczego   ·   WF-022, WF-024, WF-056, WF-057   ·   UC22}\par
+Jako kontroler ruchu lotniczego chcę przypisywać samoloty do lotów, aby zapewnić prawidłowe wykorzystanie floty.\par
+\rysunek{151}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-05.puml}{Źródło PlantUML · HU-KON-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-06 · Aktualizować status lotu}
+{\small\color{morski}HU-KON-06   /   Kontroler ruchu lotniczego   ·   WF-019, WF-020, WF-021, WF-022   ·   UC21}\par
+Jako kontroler ruchu lotniczego chcę aktualizować status lotu, aby inne działy miały dostęp do aktualnych informacji.\par
+\rysunek{152}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-06.puml}{Źródło PlantUML · HU-KON-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-07 · Sprawdzać opóźnienia lotów}
+{\small\color{morski}HU-KON-07   /   Kontroler ruchu lotniczego   ·   WF-023, WF-058   ·   UC20}\par
+Jako kontroler ruchu lotniczego chcę sprawdzać opóźnienia lotów, aby reagować na zmiany operacyjne.\par
+\rysunek{153}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-07.puml}{Źródło PlantUML · HU-KON-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-08 · Sprawdzać dostępność zasobów lotniska}
+{\small\color{morski}HU-KON-08   /   Kontroler ruchu lotniczego   ·   WF-024   ·   UC23}\par
+Jako kontroler ruchu lotniczego chcę sprawdzać dostępność zasobów lotniska, aby unikać konfliktów w harmonogramie.\par
+\rysunek{154}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-08.puml}{Źródło PlantUML · HU-KON-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-09 · Otrzymywać informacje o konfliktach przypisania zasobów}
+{\small\color{morski}HU-KON-09   /   Kontroler ruchu lotniczego   ·   WF-024   ·   UC23}\par
+Jako kontroler ruchu lotniczego chcę otrzymywać informacje o konfliktach przypisania zasobów, aby móc je rozwiązać.\par
+\rysunek{155}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-09.puml}{Źródło PlantUML · HU-KON-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-KON-10 · Przeglądać historię zmian lotów}
+{\small\color{morski}HU-KON-10   /   Kontroler ruchu lotniczego   ·   WF-021, WF-036   ·   S06}\par
+Jako kontroler ruchu lotniczego chcę przeglądać historię zmian lotów, aby analizować przebieg operacji.\par
+\rysunek{156}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-KON-10.puml}{Źródło PlantUML · HU-KON-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-01 · Zalogować się do systemu}
+{\small\color{morski}HU-TER-01   /   Pracownik terminala   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik terminala chcę zalogować się do systemu, aby korzystać z modułu zarządzania terminalem.\par
+\rysunek{157}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-01.puml}{Źródło PlantUML · HU-TER-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-02 · Przeglądać dostępne bramki}
+{\small\color{morski}HU-TER-02   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę przeglądać dostępne bramki, aby sprawdzić ich aktualny status.\par
+\rysunek{158}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-02.puml}{Źródło PlantUML · HU-TER-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-03 · Przypisywać bramki do lotów}
+{\small\color{morski}HU-TER-03   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę przypisywać bramki do lotów, aby organizować wejście pasażerów na pokład.\par
+\rysunek{159}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-03.puml}{Źródło PlantUML · HU-TER-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-04 · Zmieniać status bramek}
+{\small\color{morski}HU-TER-04   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę zmieniać status bramek, aby informować o ich dostępności.\par
+\rysunek{160}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-04.puml}{Źródło PlantUML · HU-TER-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-05 · Zarządzać stanowiskami odprawy}
+{\small\color{morski}HU-TER-05   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę zarządzać stanowiskami odprawy, aby zapewnić ich właściwe wykorzystanie.\par
+\rysunek{161}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-05.puml}{Źródło PlantUML · HU-TER-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-06 · Przypisywać stanowiska odprawy do lotów}
+{\small\color{morski}HU-TER-06   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę przypisywać stanowiska odprawy do lotów, aby usprawnić obsługę pasażerów.\par
+\rysunek{162}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-06.puml}{Źródło PlantUML · HU-TER-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-07 · Monitorować przepływ pasażerów}
+{\small\color{morski}HU-TER-07   /   Pracownik terminala   ·   WF-061   ·   UC25}\par
+Jako pracownik terminala chcę monitorować przepływ pasażerów, aby zapobiegać przeciążeniu obszarów terminala.\par
+\rysunek{163}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-07.puml}{Źródło PlantUML · HU-TER-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-08 · Aktualizować informacje o rozpoczęciu boardingu}
+{\small\color{morski}HU-TER-08   /   Pracownik terminala   ·   WF-021, WF-025, WF-029   ·   S07}\par
+Jako pracownik terminala chcę aktualizować informacje o rozpoczęciu boardingu, aby udostępniać aktualne informacje.\par
+\rysunek{164}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-08.puml}{Źródło PlantUML · HU-TER-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-09 · Monitorować wykorzystanie zasobów terminala}
+{\small\color{morski}HU-TER-09   /   Pracownik terminala   ·   WF-025, WF-026   ·   UC24}\par
+Jako pracownik terminala chcę monitorować wykorzystanie zasobów terminala, aby wykrywać problemy organizacyjne.\par
+\rysunek{165}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-09.puml}{Źródło PlantUML · HU-TER-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TER-10 · Otrzymywać powiadomienia o zmianach przydziału bramek}
+{\small\color{morski}HU-TER-10   /   Pracownik terminala   ·   WF-050   ·   S10}\par
+Jako pracownik terminala chcę otrzymywać powiadomienia o zmianach przydziału bramek, aby odpowiednio reagować.\par
+\rysunek{166}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TER-10.puml}{Źródło PlantUML · HU-TER-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-01 · Zalogować się do systemu}
+{\small\color{morski}HU-TEC-01   /   Pracownik techniczny   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik techniczny chcę zalogować się do systemu, aby uzyskać dostęp do informacji technicznych.\par
+\rysunek{167}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-01.puml}{Źródło PlantUML · HU-TEC-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-02 · Przeglądać listę urządzeń i zasobów}
+{\small\color{morski}HU-TEC-02   /   Pracownik techniczny   ·   WF-045, WF-046   ·   UC30}\par
+Jako pracownik techniczny chcę przeglądać listę urządzeń i zasobów, aby monitorować ich stan.\par
+\rysunek{168}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-02.puml}{Źródło PlantUML · HU-TEC-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-03 · Rejestrować usterki}
+{\small\color{morski}HU-TEC-03   /   Pracownik techniczny   ·   WF-034   ·   UC29}\par
+Jako pracownik techniczny chcę rejestrować usterki, aby dokumentować problemy techniczne.\par
+\rysunek{169}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-03.puml}{Źródło PlantUML · HU-TEC-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-04 · Aktualizować status usterek}
+{\small\color{morski}HU-TEC-04   /   Pracownik techniczny   ·   WF-034   ·   UC29}\par
+Jako pracownik techniczny chcę aktualizować status usterek, aby informować o postępie napraw.\par
+\rysunek{170}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-04.puml}{Źródło PlantUML · HU-TEC-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-05 · Otrzymywać zgłoszenia awarii}
+{\small\color{morski}HU-TEC-05   /   Pracownik techniczny   ·   WF-050   ·   S10}\par
+Jako pracownik techniczny chcę otrzymywać zgłoszenia awarii, aby szybko podejmować działania.\par
+\rysunek{171}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-05.puml}{Źródło PlantUML · HU-TEC-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-06 · Planować przeglądy techniczne}
+{\small\color{morski}HU-TEC-06   /   Pracownik techniczny   ·   WF-045, WF-046   ·   UC30}\par
+Jako pracownik techniczny chcę planować przeglądy techniczne, aby utrzymywać urządzenia w odpowiednim stanie.\par
+\rysunek{172}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-06.puml}{Źródło PlantUML · HU-TEC-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-07 · Rejestrować wykonane przeglądy}
+{\small\color{morski}HU-TEC-07   /   Pracownik techniczny   ·   WF-045, WF-046   ·   UC30}\par
+Jako pracownik techniczny chcę rejestrować wykonane przeglądy, aby zachować historię konserwacji.\par
+\rysunek{173}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-07.puml}{Źródło PlantUML · HU-TEC-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-08 · Zarządzać informacjami o wyposażeniu}
+{\small\color{morski}HU-TEC-08   /   Pracownik techniczny   ·   WF-045, WF-046   ·   UC30}\par
+Jako pracownik techniczny chcę zarządzać informacjami o wyposażeniu, aby kontrolować stan zasobów.\par
+\rysunek{174}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-08.puml}{Źródło PlantUML · HU-TEC-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-09 · Oznaczać urządzenia jako niedostępne}
+{\small\color{morski}HU-TEC-09   /   Pracownik techniczny   ·   WF-034   ·   UC29}\par
+Jako pracownik techniczny chcę oznaczać urządzenia jako niedostępne, aby zapobiegać ich wykorzystaniu podczas awarii.\par
+\rysunek{175}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-09.puml}{Źródło PlantUML · HU-TEC-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-TEC-10 · Generować zestawienia usterek}
+{\small\color{morski}HU-TEC-10   /   Pracownik techniczny   ·   WF-038   ·   UC33}\par
+Jako pracownik techniczny chcę generować zestawienia usterek, aby analizować powtarzające się problemy.\par
+\rysunek{176}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-TEC-10.puml}{Źródło PlantUML · HU-TEC-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-01 · Zalogować się do systemu}
+{\small\color{morski}HU-BEZ-01   /   Pracownik bezpieczeństwa   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik bezpieczeństwa chcę zalogować się do systemu, aby uzyskać dostęp do modułu bezpieczeństwa.\par
+\rysunek{177}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-01.puml}{Źródło PlantUML · HU-BEZ-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-02 · Przeglądać rejestrowane zdarzenia}
+{\small\color{morski}HU-BEZ-02   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę przeglądać rejestrowane zdarzenia, aby monitorować sytuację na lotnisku.\par
+\rysunek{178}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-02.puml}{Źródło PlantUML · HU-BEZ-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-03 · Rejestrować incydenty}
+{\small\color{morski}HU-BEZ-03   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę rejestrować incydenty, aby dokumentować niebezpieczne sytuacje.\par
+\rysunek{179}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-03.puml}{Źródło PlantUML · HU-BEZ-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-04 · Przypisywać kategorię do incydentu}
+{\small\color{morski}HU-BEZ-04   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę przypisywać kategorię do incydentu, aby określić jego rodzaj i ważność.\par
+\rysunek{180}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-04.puml}{Źródło PlantUML · HU-BEZ-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-05 · Aktualizować status incydentu}
+{\small\color{morski}HU-BEZ-05   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę aktualizować status incydentu, aby informować o przebiegu jego obsługi.\par
+\rysunek{181}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-05.puml}{Źródło PlantUML · HU-BEZ-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-06 · Przypisywać incydenty do odpowiednich pracowników}
+{\small\color{morski}HU-BEZ-06   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę przypisywać incydenty do odpowiednich pracowników, aby zapewnić ich obsługę.\par
+\rysunek{182}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-06.puml}{Źródło PlantUML · HU-BEZ-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-07 · Przeglądać historię incydentów}
+{\small\color{morski}HU-BEZ-07   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę przeglądać historię incydentów, aby analizować wcześniejsze zdarzenia.\par
+\rysunek{183}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-07.puml}{Źródło PlantUML · HU-BEZ-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-08 · Otrzymywać powiadomienia o nowych incydentach}
+{\small\color{morski}HU-BEZ-08   /   Pracownik bezpieczeństwa   ·   WF-050   ·   S10}\par
+Jako pracownik bezpieczeństwa chcę otrzymywać powiadomienia o nowych incydentach, aby szybko reagować.\par
+\rysunek{184}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-08.puml}{Źródło PlantUML · HU-BEZ-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-09 · Generować raporty dotyczące incydentów}
+{\small\color{morski}HU-BEZ-09   /   Pracownik bezpieczeństwa   ·   WF-038   ·   UC33}\par
+Jako pracownik bezpieczeństwa chcę generować raporty dotyczące incydentów, aby analizować poziom bezpieczeństwa.\par
+\rysunek{185}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-09.puml}{Źródło PlantUML · HU-BEZ-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-BEZ-10 · Dokumentować działania podjęte w związku z incydentem}
+{\small\color{morski}HU-BEZ-10   /   Pracownik bezpieczeństwa   ·   WF-037, WF-047   ·   UC31}\par
+Jako pracownik bezpieczeństwa chcę dokumentować działania podjęte w związku z incydentem, aby zachować historię jego obsługi.\par
+\rysunek{186}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-BEZ-10.puml}{Źródło PlantUML · HU-BEZ-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-01 · Zalogować się do systemu}
+{\small\color{morski}HU-ADM-01   /   Pracownik administracji   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako pracownik administracji chcę zalogować się do systemu, aby korzystać z funkcji administracyjnych.\par
+\rysunek{187}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-01.puml}{Źródło PlantUML · HU-ADM-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-02 · Przeglądać dane operacyjne lotniska}
+{\small\color{morski}HU-ADM-02   /   Pracownik administracji   ·   WF-038   ·   UC33}\par
+Jako pracownik administracji chcę przeglądać dane operacyjne lotniska, aby kontrolować przebieg jego funkcjonowania.\par
+\rysunek{188}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-02.puml}{Źródło PlantUML · HU-ADM-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-03 · Generować raporty dotyczące lotów}
+{\small\color{morski}HU-ADM-03   /   Pracownik administracji   ·   WF-038   ·   UC33}\par
+Jako pracownik administracji chcę generować raporty dotyczące lotów, aby analizować działalność lotniska.\par
+\rysunek{189}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-03.puml}{Źródło PlantUML · HU-ADM-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-04 · Przeglądać zestawienia rezerwacji}
+{\small\color{morski}HU-ADM-04   /   Pracownik administracji   ·   WF-038   ·   UC33}\par
+Jako pracownik administracji chcę przeglądać zestawienia rezerwacji, aby monitorować zainteresowanie połączeniami.\par
+\rysunek{190}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-04.puml}{Źródło PlantUML · HU-ADM-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-05 · Analizować informacje o płatnościach}
+{\small\color{morski}HU-ADM-05   /   Pracownik administracji   ·   WF-049   ·   UC34}\par
+Jako pracownik administracji chcę analizować informacje o płatnościach, aby kontrolować rozliczenia.\par
+\rysunek{191}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-05.puml}{Źródło PlantUML · HU-ADM-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-06 · Przeglądać reklamacje pasażerów}
+{\small\color{morski}HU-ADM-06   /   Pracownik administracji   ·   WF-053   ·   UC40}\par
+Jako pracownik administracji chcę przeglądać reklamacje pasażerów, aby kontrolować proces ich obsługi.\par
+\rysunek{192}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-06.puml}{Źródło PlantUML · HU-ADM-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-07 · Aktualizować status reklamacji}
+{\small\color{morski}HU-ADM-07   /   Pracownik administracji   ·   WF-053   ·   UC40}\par
+Jako pracownik administracji chcę aktualizować status reklamacji, aby informować o postępie jej rozpatrywania.\par
+\rysunek{193}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-07.puml}{Źródło PlantUML · HU-ADM-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-08 · Zarządzać danymi personelu}
+{\small\color{morski}HU-ADM-08   /   Pracownik administracji   ·   WF-030   ·   UC32}\par
+Jako pracownik administracji chcę zarządzać danymi personelu, aby utrzymywać aktualną ewidencję pracowników.\par
+\rysunek{194}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-08.puml}{Źródło PlantUML · HU-ADM-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-09 · Przeglądać zestawienia zadań pracowników}
+{\small\color{morski}HU-ADM-09   /   Pracownik administracji   ·   WF-031   ·   UC39}\par
+Jako pracownik administracji chcę przeglądać zestawienia zadań pracowników, aby kontrolować ich realizację.\par
+\rysunek{195}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-09.puml}{Źródło PlantUML · HU-ADM-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-ADM-10 · Eksportować raporty}
+{\small\color{morski}HU-ADM-10   /   Pracownik administracji   ·   WF-038   ·   UC33}\par
+Jako pracownik administracji chcę eksportować raporty, aby wykorzystywać dane poza systemem.\par
+\rysunek{196}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-ADM-10.puml}{Źródło PlantUML · HU-ADM-10}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-01 · Zalogować się do panelu administracyjnego}
+{\small\color{morski}HU-SYS-01   /   Administrator systemu   ·   WF-002, WF-003, WF-035   ·   UC02}\par
+Jako administrator systemu chcę zalogować się do panelu administracyjnego, aby zarządzać systemem.\par
+\rysunek{197}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-01.puml}{Źródło PlantUML · HU-SYS-01}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-02 · Tworzyć konta użytkowników}
+{\small\color{morski}HU-SYS-02   /   Administrator systemu   ·   WF-005, WF-035, WF-063   ·   UC03}\par
+Jako administrator systemu chcę tworzyć konta użytkowników, aby umożliwiać im korzystanie z systemu.\par
+\rysunek{198}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-02.puml}{Źródło PlantUML · HU-SYS-02}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-03 · Edytować dane użytkowników}
+{\small\color{morski}HU-SYS-03   /   Administrator systemu   ·   WF-005, WF-035, WF-063   ·   UC03}\par
+Jako administrator systemu chcę edytować dane użytkowników, aby utrzymywać aktualność informacji.\par
+\rysunek{199}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-03.puml}{Źródło PlantUML · HU-SYS-03}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-04 · Dezaktywować konta}
+{\small\color{morski}HU-SYS-04   /   Administrator systemu   ·   WF-005, WF-035, WF-063   ·   UC03}\par
+Jako administrator systemu chcę dezaktywować konta, aby blokować dostęp osobom nieuprawnionym.\par
+\rysunek{200}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-04.puml}{Źródło PlantUML · HU-SYS-04}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-05 · Przypisywać role użytkownikom}
+{\small\color{morski}HU-SYS-05   /   Administrator systemu   ·   WF-005, WF-035, WF-063   ·   UC03}\par
+Jako administrator systemu chcę przypisywać role użytkownikom, aby określać zakres ich uprawnień.\par
+\rysunek{201}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-05.puml}{Źródło PlantUML · HU-SYS-05}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-06 · Modyfikować uprawnienia}
+{\small\color{morski}HU-SYS-06   /   Administrator systemu   ·   WF-005, WF-035, WF-063   ·   UC03}\par
+Jako administrator systemu chcę modyfikować uprawnienia, aby dostosowywać dostęp do funkcji systemu.\par
+\rysunek{202}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-06.puml}{Źródło PlantUML · HU-SYS-06}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-07 · Przeglądać dzienniki zdarzeń}
+{\small\color{morski}HU-SYS-07   /   Administrator systemu   ·   WF-036, WF-039   ·   UC05}\par
+Jako administrator systemu chcę przeglądać dzienniki zdarzeń, aby kontrolować aktywność użytkowników.\par
+\rysunek{203}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-07.puml}{Źródło PlantUML · HU-SYS-07}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-08 · Monitorować błędy systemowe}
+{\small\color{morski}HU-SYS-08   /   Administrator systemu   ·   WF-036, WF-039   ·   UC05}\par
+Jako administrator systemu chcę monitorować błędy systemowe, aby identyfikować problemy techniczne.\par
+\rysunek{204}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-08.puml}{Źródło PlantUML · HU-SYS-08}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-09 · Konfigurować parametry systemu}
+{\small\color{morski}HU-SYS-09   /   Administrator systemu   ·   WF-048   ·   UC04}\par
+Jako administrator systemu chcę konfigurować parametry systemu, aby dostosowywać jego działanie.\par
+\rysunek{205}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-09.puml}{Źródło PlantUML · HU-SYS-09}}
+\clearpage
+\naglowek{Aneks  /  Historie użytkowników}{HU-SYS-10 · Monitorować stan usług systemowych}
+{\small\color{morski}HU-SYS-10   /   Administrator systemu   ·   WF-039   ·   S05}\par
+Jako administrator systemu chcę monitorować stan usług systemowych, aby wykrywać problemy z ich dostępnością.\par
+\rysunek{206}
+{\small \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/HU-SYS-10.puml}{Źródło PlantUML · HU-SYS-10}}
+\end{document}

@@ -1,8 +1,12 @@
 # Laboratorium 3. Zintegrowany System Obsługi Lotniska
 
-Modele struktury, danych i zachowania systemu. Repozytorium źródłowe w wersji `153c1301c44c`.
+Modele struktury, danych i zachowania systemu. Repozytorium źródłowe w wersji `2a60ca52cdfd`.
 
-[Sprawozdanie PDF](Laboratorium-3.pdf) · [Pełny diagram UML](diagramy/UML-calosc.svg) · [Pełny diagram ER](diagramy/ER-calosc.svg)
+[Sprawozdanie PDF](Laboratorium-3.pdf) · [Źródło LaTeX](Laboratorium-3.tex) · [Rysunki dla pdfLaTeX](Rysunki-Lab3.pdf) · [Pełny diagram UML](diagramy/UML-calosc.svg) · [Pełny diagram ER](diagramy/ER-calosc.svg)
+
+**Zespół projektowy** — Szymon Kaletka (kierownik projektu), Kacper Putyra, Daniel Ziobroń, Kacper Madziar, Karol Wójcik, Paweł Śmietana i Radosław Podgórski.
+
+[Konta kontrybutorów](https://github.com/SzymekK-lab/Airport-/graphs/contributors) — SzymekK-lab, Silkworm-creator, VkareGit, rpod22, malywojcik, Zioberus, Kanter217.
 
 ## Laboratorium 3
 
@@ -12,13 +16,13 @@ Modele struktury, danych i zachowania systemu. Repozytorium źródłowe w wersji
 
 Punktem wyjścia jest diagram 25 klas z Laboratorium 3. Rozszerzenie wprowadza obiekty wymagane przez przypadki użycia, m.in. uczestnika rezerwacji, próbę płatności, zapis wejścia, reklamację i powiadomienie. Nazwy operacji opisują proponowane kontrakty projektowe.
 
-#### Dwie numeracje przypadków użycia
+#### Identyfikatory wymagań i scenariuszy
 
-UC01–UC40 pochodzą z diagramu PlantUML z Laboratorium 1. SRS przy wymaganiach WF-001–WF-063 cytuje własne oznaczenia UC i pięć przebiegów PU. Tabela w rozdziale 06 zachowuje odsyłacze z SRS oraz wskazuje odpowiadające im diagramy według treści.
+Laboratoria 1–3 używają wspólnych oznaczeń UC01–UC40. Dla każdego wymagania WF-001–WF-063 rozdział 06 podaje scenariusze z SRS 1.2. Oddzielna kolumna pozwala odczytać starsze dokumenty według numeracji SRS 1.1.
 
 #### Poziom szczegółowości
 
-Rozdział 03 śledzi kilka procesów od początku do końca. Rozdział 04 przedstawia poszczególne przypadki użycia, a aneks zawiera osobny diagram dla każdej z 91 faktycznie wypisanych historii HU. Identyfikatory S i I oznaczają scenariusze nazwane na potrzeby tego opracowania.
+Rozdział 03 śledzi kilka procesów od początku do końca. Rozdział 04 przedstawia poszczególne przypadki użycia, a aneks zawiera osobny diagram dla każdej z 91 historii HU z Laboratorium 1. Identyfikatory S i I oznaczają scenariusze nazwane na potrzeby tego opracowania.
 
 #### Źródła edytowalne
 
@@ -28,11 +32,12 @@ W katalogu diagramy każdy rysunek ma własny plik PlantUML i wektorowe odwzorow
 
 - [01  /  Model klas UML](#rozdzial-01) (s. 4)
 - [02  /  Model danych ER](#rozdzial-02) (s. 40)
-- [03  /  Przebiegi przekrojowe](#rozdzial-03) (s. 62)
-- [04  /  Przypadki użycia](#rozdzial-04) (s. 71)
-- [05  /  Scenariusze uzupełniające](#rozdzial-05) (s. 111)
-- [06  /  Powiązania ze źródłami](#rozdzial-06) (s. 121)
-- [Aneks  /  Historie użytkowników](#rozdzial-aneks) (s. 127)
+- [Przepływ danych i SQL](#przeplyw) (s. 62)
+- [03  /  Przebiegi przekrojowe](#rozdzial-03) (s. 66)
+- [04  /  Przypadki użycia](#rozdzial-04) (s. 75)
+- [05  /  Scenariusze uzupełniające](#rozdzial-05) (s. 115)
+- [06  /  Powiązania ze źródłami](#rozdzial-06) (s. 125)
+- [Aneks  /  Historie użytkowników](#rozdzial-aneks) (s. 131)
 
 <a id="rozdzial-01"></a>
 
@@ -654,6 +659,72 @@ Zmiany lotu i incydentu zapisują poprzedni lub wynikowy stan wraz z czasem i au
 
 UNIQUE(odbiorcaId, kluczZdarzenia) zabezpiecza zlecenie wysyłki. Ponowienie wydruku zachowuje kod bagażu. Raport sumuje tylko zaksięgowane wpływy i zwroty, osobno dla każdej waluty. Anulowanie i wygaśnięcie rezerwacji zwalniają pulę lotu i aktywne miejsca.
 
+<a id="przeplyw"></a>
+
+## Przepływ danych i SQL
+
+### Przeplyw-system · Od żądania do zapisu
+
+Przykład rezerwacji · UC07 · WF-008, WF-011
+
+Strzałki wskazują kierunek przekazania danych. Panel wysyła dane podróżnych i identyfikator lotu. CORE potwierdza dostęp, a usługa Sprzedaz sprawdza pulę miejsc. Rezerwację i jej uczestników zapisuje w jednej transakcji. PNR wraca do panelu po zatwierdzeniu zapisu.
+
+![Od żądania do zapisu](diagramy/Przeplyw-system.svg)
+
+[Źródło PlantUML](diagramy/Przeplyw-system.puml)
+
+### Przeplyw-moduly · Wymiana danych między modułami
+
+Moduł wysyłający → odbiorca · wybrane dane operacyjne
+
+Strzałki opisują przepływ informacji biznesowej przez interfejsy usług. Wszystkie moduły korzystają ze wspólnej bazy PostgreSQL. Zmianę stanu zapisuje właściciel danych. Panel dyrektora zestawia odczyty z sześciu modułów.
+
+![Wymiana danych między modułami](diagramy/Przeplyw-moduly.svg)
+
+[Źródło PlantUML](diagramy/Przeplyw-moduly.puml)
+
+### Jak klasy łączą się z tabelami
+
+#### Lot, rezerwacja i podróżni
+
+M1 udostępnia identyfikator lotu. M2 zapisuje Rezerwacja.lotId → Lot.id oraz po jednym Uczestnik.rezerwacjaId → Rezerwacja.id dla każdego podróżnego. Rezerwacja.nabywcaId wskazuje kupującego, a Uczestnik.pasazerId osobę podróżującą. Jedna osoba może kupić bilet dla kilku innych osób.
+
+#### Płatność i bilet
+
+Rozliczenia zapisują próbę płatności dla całej rezerwacji (Platnosc.rezerwacjaId). Po potwierdzeniu operatora aktualizują rezerwację i wydają bilet każdemu uczestnikowi. Unikalny Bilet.uczestnikId chroni przed podwójnym wystawieniem biletu po ponowieniu komunikatu.
+
+#### Odprawa, bagaż i boarding
+
+M3 wiąże odprawę z uczestnikiem i przydziałem miejsca. KartaPokladowa.odprawaId wskazuje odprawę, a Wejscie.kartaId zużytą kartę. M4 przechowuje oddzielny rekord Bagaz dla każdej sztuki. Bagaz.uczestnikId wskazuje podróżnego także przed zakończeniem odprawy.
+
+#### Przykład odczytu
+
+Dla jednego PNR raport zwraca po jednym wierszu na uczestnika. Po rezerwacji pola biletu, karty i wejścia mogą być puste. Po skanie karty pojawia się czas wejścia. Osobne zliczanie bagażu zachowuje liczbę wierszy również wtedy, gdy pasażer nadał kilka sztuk.
+
+### SQL · Stan podróży według PNR
+
+Zapytanie odczytowe PostgreSQL. Parametr $1 oznacza PNR przekazany przez aplikację. JOIN wybiera podróżnych rezerwacji, a LEFT JOIN zachowuje ich w wyniku na każdym etapie podróży.
+
+```sql
+SELECT u.id AS uczestnik, l.numer AS lot, r.pnr,
+       p.imie, p.nazwisko, b.numer AS bilet,
+       o.status AS odprawa, k.numer AS karta, w.czas AS wejscie,
+       (SELECT count(*) FROM "Bagaz" g
+        WHERE g."uczestnikId" = u.id) AS sztuki_bagazu
+FROM "Rezerwacja" r
+JOIN "Lot" l           ON l.id = r."lotId"
+JOIN "Uczestnik" u     ON u."rezerwacjaId" = r.id
+JOIN "Pasazer" p       ON p.id = u."pasazerId"
+LEFT JOIN "Bilet" b          ON b."uczestnikId" = u.id
+LEFT JOIN "Odprawa" o        ON o."uczestnikId" = u.id
+LEFT JOIN "KartaPokladowa" k ON k."odprawaId" = o.id
+LEFT JOIN "Wejscie" w        ON w."kartaId" = k.id
+WHERE r.pnr = $1
+ORDER BY p.nazwisko, p.imie, u.id;
+```
+
+[Plik SQL](Stan-podrozy.sql)
+
 <a id="rozdzial-03"></a>
 
 ## 03  /  Przebiegi przekrojowe
@@ -1262,111 +1333,114 @@ Pracownik otrzymuje zmiany rozkładu, przydziału bramek, zgłoszenia awarii lub
 
 ### Wymagania funkcjonalne SRS
 
-Kolumny 3 i 4 zachowują odrębną numerację obu dokumentów. Relacje dobrano według znaczenia funkcji.
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.
 
-| Wymaganie | Przedmiot wymagania | Oznaczenia źródłowe SRS | Diagramy w opracowaniu |
-|---|---|---|---|
-| WF-001 | Rejestracja pasażera | UC1 | UC01 |
-| WF-002 | Logowanie | UC2 | UC02 |
-| WF-003 | Wylogowanie | UC56 | UC02 |
-| WF-004 | Zarządzanie własnym kontem | UC57 | S01 |
-| WF-005 | Zarządzanie rolami | UC49 | UC03 |
-| WF-006 | Wyszukiwanie lotów | UC3 | UC06 |
-| WF-007 | Szczegóły lotu | UC3 | UC06 |
-| WF-008 | Tworzenie rezerwacji | PU-01, UC5 | UC07 |
-| WF-009 | Wybór miejsca | PU-02, UC11 | UC09, UC11 |
-| WF-010 | Anulowanie rezerwacji | UC9 | UC08 |
-| WF-011 | Weryfikacja miejsc | PU-01, UC5 | UC07, UC09 |
-| WF-012 | Inicjowanie płatności | PU-01, UC6–UC7 | UC10 |
-| WF-013 | Weryfikacja płatności | PU-01, UC7 | UC10 |
-| WF-014 | Rejestrowanie transakcji | PU-01, UC6–UC7 | UC10 |
-
-### Wymagania funkcjonalne SRS
-
-Kolumny 3 i 4 zachowują odrębną numerację obu dokumentów. Relacje dobrano według znaczenia funkcji.
-
-| Wymaganie | Przedmiot wymagania | Oznaczenia źródłowe SRS | Diagramy w opracowaniu |
-|---|---|---|---|
-| WF-015 | Odprawa online | PU-02, UC10 | UC11 |
-| WF-016 | Odprawa stanowiskowa | PU-03, UC27 | UC14, UC16 |
-| WF-017 | Generowanie karty pokładowej | PU-02, UC12 | UC11, UC12, UC16 |
-| WF-018 | Weryfikacja pasażera | PU-03, UC27 | UC14, UC15, UC16 |
-| WF-019 | Dodawanie lotu | UC17–UC18 | UC21 |
-| WF-020 | Edycja lotu | UC17–UC18 | UC21 |
-| WF-021 | Aktualizacja statusu lotu | PU-04, UC4, UC24–UC25 | UC21, S06, S07 |
-| WF-022 | Przypisywanie samolotu | UC19 | UC21, UC22 |
-| WF-023 | Harmonogram lotów | UC4, UC17 | UC20 |
-| WF-024 | Wykrywanie konfliktów | UC19–UC21 | UC22, UC23 |
-| WF-025 | Zarządzanie bramkami | UC30–UC31 | UC24, S07 |
-| WF-026 | Zarządzanie stanowiskami odprawy | UC55 | UC24 |
-| WF-027 | Rejestrowanie bagażu | PU-03, UC28 | UC17 |
-| WF-028 | Status bagażu | UC34 | UC19, UC28 |
+| Wymaganie | Przedmiot wymagania | SRS 1.1 (archiwum) | UC / S w SRS 1.2 | PU / HU w SRS 1.2 |
+|---|---|---|---|---|
+| WF-001 | Rejestracja pasażera | UC1 | UC01 | HU-PAS-01 |
+| WF-002 | Logowanie | UC2 | UC02 | HU-PAS-02, HU-ODP-01 |
+| WF-003 | Wylogowanie | UC56 | UC02 | — |
+| WF-004 | Zarządzanie własnym kontem | UC57 | S01 | — |
+| WF-005 | Zarządzanie rolami | UC49 | UC03 | HU-SYS-05, HU-SYS-06 |
+| WF-006 | Wyszukiwanie lotów | UC3 | UC06 | HU-PAS-03 |
+| WF-007 | Szczegóły lotu | UC3 | UC06 | HU-PAS-04, HU-ODP-09 |
+| WF-008 | Tworzenie rezerwacji | PU-01, UC5 | UC07 | PU-01, HU-PAS-05 |
+| WF-009 | Wybór miejsca | PU-02, UC11 | UC09, UC11 | PU-02, HU-PAS-07 |
+| WF-010 | Anulowanie rezerwacji | UC9 | UC08 | HU-PAS-08 |
+| WF-011 | Weryfikacja miejsc | PU-01, UC5 | UC07, UC09 | PU-01, HU-PAS-05, HU-PAS-07 |
+| WF-012 | Inicjowanie płatności | PU-01, UC6–UC7 | UC10 | PU-01, HU-PAS-06 |
+| WF-013 | Weryfikacja płatności | PU-01, UC7 | UC10 | PU-01, HU-PAS-06 |
+| WF-014 | Rejestrowanie transakcji | PU-01, UC6–UC7 | UC10 | PU-01, HU-PAS-06, HU-ADM-05 |
 
 ### Wymagania funkcjonalne SRS
 
-Kolumny 3 i 4 zachowują odrębną numerację obu dokumentów. Relacje dobrano według znaczenia funkcji.
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.
 
-| Wymaganie | Przedmiot wymagania | Oznaczenia źródłowe SRS | Diagramy w opracowaniu |
-|---|---|---|---|
-| WF-029 | Wejście na pokład | UC32 | UC18, S07 |
-| WF-030 | Zarządzanie personelem | UC39 | UC32 |
-| WF-031 | Przydzielanie zadań | UC40 | UC39 |
-| WF-032 | Aktualizacja statusu zadania | UC40 | UC38 |
-| WF-033 | Przeglądanie zadań | UC40 | UC38 |
-| WF-034 | Rejestrowanie usterek | UC42 | UC29 |
-| WF-035 | Kontrola dostępu | UC49 | UC02, UC03, S09 |
-| WF-036 | Rejestrowanie zdarzeń | UC53 | UC05, S06, S09 |
-| WF-037 | Obsługa incydentów | PU-05, UC46–UC47 | UC31 |
-| WF-038 | Generowanie raportów | UC52 | UC33 |
-| WF-039 | Przeglądanie dziennika zdarzeń | UC53 | UC05, S05 |
-| WF-040 | Zarządzanie liniami lotniczymi | UC26 | S02 |
-| WF-041 | Przygotowanie samolotu do lotu | UC36 | UC27 |
-| WF-042 | Obsługa samolotu po lądowaniu | UC37 | UC26 |
-
-### Wymagania funkcjonalne SRS
-
-Kolumny 3 i 4 zachowują odrębną numerację obu dokumentów. Relacje dobrano według znaczenia funkcji.
-
-| Wymaganie | Przedmiot wymagania | Oznaczenia źródłowe SRS | Diagramy w opracowaniu |
-|---|---|---|---|
-| WF-043 | Załadunek i rozładunek bagażu | UC38 | UC28 |
-| WF-044 | Planowanie sprzątania | UC41 | S04 |
-| WF-045 | Przeprowadzanie przeglądów technicznych | UC43 | UC30 |
-| WF-046 | Zarządzanie wyposażeniem | UC44 | UC30 |
-| WF-047 | Monitorowanie bezpieczeństwa lotniska | PU-05, UC45 | UC31, S09 |
-| WF-048 | Zarządzanie konfiguracją systemu | UC50 | UC04 |
-| WF-049 | Zarządzanie finansami i rozliczeniami | UC51 | UC34 |
-| WF-050 | Wysyłanie powiadomień | PU-04, UC54 | UC35, UC37, S10 |
-| WF-051 | Zgłaszanie bagażu | UC14 | UC13 |
-| WF-052 | Zamawianie usług dodatkowych | UC15 | UC13, S08 |
-| WF-053 | Składanie reklamacji | UC16 | UC36, UC40 |
-| WF-054 | Zarządzanie rezerwacją | UC8 | UC08, UC14 |
-| WF-055 | Pobieranie karty pokładowej | UC13 | UC12 |
-| WF-056 | Przydzielanie pasa startowego | UC20 | UC22 |
+| Wymaganie | Przedmiot wymagania | SRS 1.1 (archiwum) | UC / S w SRS 1.2 | PU / HU w SRS 1.2 |
+|---|---|---|---|---|
+| WF-015 | Odprawa online | PU-02, UC10 | UC11 | PU-02, HU-PAS-09 |
+| WF-016 | Odprawa stanowiskowa | PU-03, UC27 | UC14, UC16 | PU-03, HU-ODP-02, HU-ODP-04 |
+| WF-017 | Generowanie karty pokładowej | PU-02, UC12 | UC11, UC12, UC16 | PU-02, HU-PAS-10, HU-ODP-08 |
+| WF-018 | Weryfikacja pasażera | PU-03, UC27 | UC14, UC15, UC16 | PU-03, HU-ODP-03 |
+| WF-019 | Dodawanie lotu | UC17–UC18 | UC21 | HU-KON-03 |
+| WF-020 | Edycja lotu | UC17–UC18 | UC21 | HU-KON-04 |
+| WF-021 | Aktualizacja statusu lotu | PU-04, UC4, UC24–UC25 | UC21, S06, S07 | PU-04, HU-KON-06, HU-KON-10, HU-TER-08 |
+| WF-022 | Przypisywanie samolotu | UC19 | UC21, UC22 | HU-KON-05 |
+| WF-023 | Harmonogram lotów | UC4, UC17 | UC20 | HU-KON-02, HU-KON-07, HU-NAZ-04 |
+| WF-024 | Wykrywanie konfliktów | UC19–UC21 | UC22, UC23 | HU-KON-08, HU-KON-09 |
+| WF-025 | Zarządzanie bramkami | UC30–UC31 | UC24, S07 | HU-TER-02, HU-TER-03, HU-TER-04 |
+| WF-026 | Zarządzanie stanowiskami odprawy | UC55 | UC24 | HU-TER-05, HU-TER-06 |
+| WF-027 | Rejestrowanie bagażu | PU-03, UC28 | UC17 | PU-03, HU-ODP-05 |
+| WF-028 | Status bagażu | UC34 | UC19, UC28 | HU-NAZ-06, HU-NAZ-07 |
 
 ### Wymagania funkcjonalne SRS
 
-Kolumny 3 i 4 zachowują odrębną numerację obu dokumentów. Relacje dobrano według znaczenia funkcji.
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.
 
-| Wymaganie | Przedmiot wymagania | Oznaczenia źródłowe SRS | Diagramy w opracowaniu |
-|---|---|---|---|
-| WF-057 | Przydzielanie stanowiska postojowego | UC21 | UC22 |
-| WF-058 | Monitorowanie ruchu lotniczego | UC22 | UC20 |
-| WF-059 | Zatwierdzanie operacji lotniczych | UC23 | S03 |
-| WF-060 | Drukowanie etykiet bagażowych | UC29 | UC17 |
-| WF-061 | Zarządzanie przepływem pasażerów | UC33 | UC25 |
-| WF-062 | Obsługa zagubionego bagażu | UC35 | UC19 |
-| WF-063 | Zarządzanie użytkownikami | UC48 | UC03 |
+| Wymaganie | Przedmiot wymagania | SRS 1.1 (archiwum) | UC / S w SRS 1.2 | PU / HU w SRS 1.2 |
+|---|---|---|---|---|
+| WF-029 | Wejście na pokład | UC32 | UC18, S07 | — |
+| WF-030 | Zarządzanie personelem | UC39 | UC32 | HU-ADM-08 |
+| WF-031 | Przydzielanie zadań | UC40 | UC39 | HU-NAZ-02, HU-ADM-09 |
+| WF-032 | Aktualizacja statusu zadania | UC40 | UC38 | HU-NAZ-03, HU-NAZ-09 |
+| WF-033 | Przeglądanie zadań | UC40 | UC38 | HU-NAZ-02, HU-ADM-09 |
+| WF-034 | Rejestrowanie usterek | UC42 | UC29 | HU-TEC-03, HU-TEC-04 |
+| WF-035 | Kontrola dostępu | UC49 | UC02, UC03, S09 | HU-SYS-05, HU-SYS-06 |
+| WF-036 | Rejestrowanie zdarzeń | UC53 | UC05, S06, S09 | HU-SYS-07, HU-KON-10 |
+| WF-037 | Obsługa incydentów | PU-05, UC46–UC47 | UC31 | PU-05, HU-BEZ-03, HU-BEZ-05, HU-BEZ-10 |
+| WF-038 | Generowanie raportów | UC52 | UC33 | HU-ADM-03, HU-ADM-10, HU-TEC-10, HU-BEZ-09 |
+| WF-039 | Przeglądanie dziennika zdarzeń | UC53 | UC05, S05 | HU-SYS-07, HU-SYS-08, HU-SYS-10 |
+| WF-040 | Zarządzanie liniami lotniczymi | UC26 | S02 | — |
+| WF-041 | Przygotowanie samolotu do lotu | UC36 | UC27 | HU-NAZ-08, HU-NAZ-10 |
+| WF-042 | Obsługa samolotu po lądowaniu | UC37 | UC26 | HU-NAZ-08 |
+
+### Wymagania funkcjonalne SRS
+
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.
+
+| Wymaganie | Przedmiot wymagania | SRS 1.1 (archiwum) | UC / S w SRS 1.2 | PU / HU w SRS 1.2 |
+|---|---|---|---|---|
+| WF-043 | Załadunek i rozładunek bagażu | UC38 | UC28 | HU-NAZ-06, HU-NAZ-07 |
+| WF-044 | Planowanie sprzątania | UC41 | S04 | — |
+| WF-045 | Przeprowadzanie przeglądów technicznych | UC43 | UC30 | HU-TEC-06, HU-TEC-07 |
+| WF-046 | Zarządzanie wyposażeniem | UC44 | UC30 | HU-TEC-02, HU-TEC-08, HU-TEC-09 |
+| WF-047 | Monitorowanie bezpieczeństwa lotniska | PU-05, UC45 | UC31, S09 | PU-05, HU-BEZ-02, HU-BEZ-07 |
+| WF-048 | Zarządzanie konfiguracją systemu | UC50 | UC04 | HU-SYS-09 |
+| WF-049 | Zarządzanie finansami i rozliczeniami | UC51 | UC34 | HU-ADM-05 |
+| WF-050 | Wysyłanie powiadomień | PU-04, UC54 | UC35, UC37, S10 | PU-04, HU-NAZ-05, HU-TER-10, HU-TEC-05, HU-BEZ-08 |
+| WF-051 | Zgłaszanie bagażu | UC14 | UC13 | — |
+| WF-052 | Zamawianie usług dodatkowych | UC15 | UC13, S08 | — |
+| WF-053 | Składanie reklamacji | UC16 | UC36, UC40 | HU-PAS-11, HU-ADM-06, HU-ADM-07 |
+| WF-054 | Zarządzanie rezerwacją | UC8 | UC08, UC14 | HU-PAS-08, HU-ODP-02 |
+| WF-055 | Pobieranie karty pokładowej | UC13 | UC12 | HU-PAS-10 |
+| WF-056 | Przydzielanie pasa startowego | UC20 | UC22 | HU-KON-08, HU-KON-09 |
+
+### Wymagania funkcjonalne SRS
+
+Odszukaj wymaganie według WF. Dwie ostatnie kolumny wskazują identyfikatory diagramów z bieżącej specyfikacji.
+
+| Wymaganie | Przedmiot wymagania | SRS 1.1 (archiwum) | UC / S w SRS 1.2 | PU / HU w SRS 1.2 |
+|---|---|---|---|---|
+| WF-057 | Przydzielanie stanowiska postojowego | UC21 | UC22 | HU-KON-08, HU-KON-09 |
+| WF-058 | Monitorowanie ruchu lotniczego | UC22 | UC20 | HU-KON-02, HU-KON-07 |
+| WF-059 | Zatwierdzanie operacji lotniczych | UC23 | S03 | — |
+| WF-060 | Drukowanie etykiet bagażowych | UC29 | UC17 | HU-ODP-06 |
+| WF-061 | Zarządzanie przepływem pasażerów | UC33 | UC25 | HU-TER-07, HU-TER-09 |
+| WF-062 | Obsługa zagubionego bagażu | UC35 | UC19 | HU-ODP-10 |
+| WF-063 | Zarządzanie użytkownikami | UC48 | UC03 | HU-SYS-02, HU-SYS-03, HU-SYS-04 |
 
 ### Źródła i notacja
 
-Repozytorium SzymekK-lab/Airport-  ·  gałąź main  ·  wersja 153c1301c44c
+Repozytorium SzymekK-lab/Airport-  ·  gałąź main  ·  wersja 2a60ca52cdfd
 
-- [Diagram przypadków użycia i aktorzy](https://github.com/SzymekK-lab/Airport-/blob/153c1301c44caa7e7cdb2a46e579b84736ce536b/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/diagramu_przypadk%C3%B3w_u%C5%BCycia_UML)
-- [Historie użytkowników z Laboratorium 1](https://github.com/SzymekK-lab/Airport-/blob/153c1301c44caa7e7cdb2a46e579b84736ce536b/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/Laboratorium_1_Specyfikacja_Wymagan_ZSOL_Kaletka_Szymon)
-- [Specyfikacja SRS z Laboratorium 2](https://github.com/SzymekK-lab/Airport-/blob/153c1301c44caa7e7cdb2a46e579b84736ce536b/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium2/SRS_ISI_26-27_SZOL_Kaletka_Szymon.tex)
-- [Wyjściowy model klas z Laboratorium 3](https://github.com/SzymekK-lab/Airport-/blob/153c1301c44caa7e7cdb2a46e579b84736ce536b/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/DiagramUML)
-- [Specyfikacja integracji modułów](https://github.com/SzymekK-lab/Airport-/blob/153c1301c44caa7e7cdb2a46e579b84736ce536b/ISI_26-27_20_Lotnisko_Szymon_Kaletka/brudnopis/przep%C5%82yw%20danych%20/dokumnet.md)
+- [Diagram przypadków użycia i aktorzy](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/diagramu_przypadk%C3%B3w_u%C5%BCycia_UML)
+- [Historie użytkowników z Laboratorium 1](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1/Laboratorium_1_Specyfikacja_Wymagan_ZSOL_Kaletka_Szymon)
+- [Specyfikacja SRS z Laboratorium 2](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium2/SRS_ISI_26-27_SZOL_Kaletka_Szymon.tex)
+- [Wyjściowy model klas z Laboratorium 3](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/UML_diagram_code)
+- [Specyfikacja integracji modułów](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/brudnopis/przep%C5%82yw%20danych%20/dokumnet.md)
+- [Wyjściowy model danych ER](https://github.com/SzymekK-lab/Airport-/blob/2a60ca52cdfd8f3d3e63e8d15519309c32c8551c/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/ER_diagram_code)
+- [Pełny model klas UML](https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/UML-calosc.svg)
+- [Pełny model danych ER](https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/diagramy/ER-calosc.svg)
 - [OMG Unified Modeling Language 2.5.1 · rozdziały 9, 11 i 17](https://www.omg.org/spec/UML/2.5.1/PDF)
 - [Michał Wolski · diagram klas](https://wolski.pro/diagramy-uml/diagram-klas/)
 - [Michał Wolski · diagram sekwencji](https://wolski.pro/diagramy-uml/diagram-sekwencji/)

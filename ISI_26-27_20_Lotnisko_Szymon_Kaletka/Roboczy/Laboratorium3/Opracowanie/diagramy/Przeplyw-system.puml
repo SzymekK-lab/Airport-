@@ -1,0 +1,27 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam ArrowColor #345E70
+skinparam rectangleBackgroundColor #E6F4F1
+actor "Pasażer lub pracownik" as osoba
+rectangle "Panel WWW\nReact" as panel
+rectangle "Kontroler REST\nDTO: PNR, lot, uczestnik" as api
+rectangle "CORE\nSesja i role" as core
+rectangle "Usługa właściciela danych\nnp. Sprzedaz.rezerwuj()" as usluga
+rectangle "Klasy dziedzinowe i repozytorium\nRezerwacja, Uczestnik" as model
+database "PostgreSQL\nPK, FK, UNIQUE" as db
+osoba -right-> panel : dane formularza
+panel -down-> api : żądanie HTTPS
+api -right-> core : weryfikacja sesji i uprawnień
+api -down-> usluga : polecenie po walidacji
+usluga -down-> model : sprawdzenie reguł i zapis
+model -right-> db : SQL w transakcji
+note right of usluga
+Po zatwierdzeniu transakcji
+kontroler zwraca PNR i status.
+Przy braku miejsc zwraca odmowę.
+end note
+@enduml

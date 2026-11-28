@@ -1,0 +1,24 @@
+@startuml
+top to bottom direction
+skinparam backgroundColor white
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 15
+skinparam ArrowColor #345E70
+skinparam rectangleBackgroundColor #E6F4F1
+rectangle "M1 · Loty i ATC\nLot, Zasob" as M1
+rectangle "M2 · Sprzedaż\nRezerwacja, Uczestnik" as M2
+rectangle "M3 · Terminal\nOdprawa, KartaPokladowa" as M3
+rectangle "M4 · Obsługa naziemna\nBagaz, RuchBagazu" as M4
+rectangle "M5 · Personel i infrastruktura\nUsterka, PrzydzialPracy" as M5
+rectangle "M6 · Bezpieczeństwo i usługi\nIncydent, Reklamacja" as M6
+M1 -right-> M2 : lot i dostępność
+M2 -down-> M3 : uczestnik,\nstatus rezerwacji
+M3 -left-> M4 : odprawa i dane nadania
+M4 -down-> M5 : zapotrzebowanie\nna obsługę
+M5 -[hidden]right-> M6
+M3 -down-> M6 : zdarzenie w terminalu
+M1 -[norank]-> M3 : lot i bramka
+M4 -[norank]-> M6 : zdarzenie bagażowe
+M5 -[norank]-> M1 : niedostępność zasobu
+@enduml
