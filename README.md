@@ -1,5 +1,6 @@
 # ✈️ Airport Management System
 
+
 ### Kompleksowy system zarządzania portem lotniczym
 
 ![Status](https://img.shields.io/badge/Status-In%20Development-orange)
@@ -692,6 +693,10 @@ Rezultatem projektu ma być jeden spójny, rozbudowany system informatyczny, kt�
 System powinien umożliwiać zarówno samodzielną obsługę podróży przez pasażera, jak i zarządzanie wszystkimi najważniejszymi procesami wewnętrznymi lotniska.
 
 **Naszym celem nie jest stworzenie kilku niezależnych formularzy, lecz zintegrowanego środowiska, w którym poszczególne działy lotniska współpracują ze sobą i wymieniają dane w ramach jednego systemu.**
+
+
+
+
 
 
 
