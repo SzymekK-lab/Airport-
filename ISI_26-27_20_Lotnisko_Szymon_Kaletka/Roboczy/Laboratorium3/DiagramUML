@@ -1,7 +1,12 @@
-
-classDiagram
-direction TB
-
+@startuml DiagramKlas_ZSOL
+' Diagram klas – Zintegrowany System Obsługi Lotniska (Laboratorium 3)
+skinparam classAttributeIconSize 0
+skinparam shadowing false
+skinparam linetype polyline
+skinparam defaultFontName Arial
+hide empty members
+title Diagram klas UML – Zintegrowany System Obsługi Lotniska
+ 
 class Uzytkownik {
   +int id
   +String imie
@@ -13,7 +18,7 @@ class Uzytkownik {
   +wylogujSie()
   +aktualizujProfil()
 }
-
+ 
 class Pasazer {
   +String numerPaszportu
   +String narodowosc
@@ -22,7 +27,7 @@ class Pasazer {
   +zarezerwujLot()
   +anulujRezerwacje()
 }
-
+ 
 class Pracownik {
   +String numerPracownika
   +String stanowisko
@@ -30,20 +35,20 @@ class Pracownik {
   +sprawdzGrafik()
   +wykonajZadanie()
 }
-
+ 
 class Administrator {
   +zarzadzajUzytkownikami()
   +zarzadzajLotami()
   +generujRaporty()
 }
-
+ 
 class LiniaLotnicza {
   +int id
   +String nazwa
   +String kodIATA
   +String kraj
 }
-
+ 
 class Samolot {
   +int id
   +String numerRejestracyjny
@@ -52,7 +57,7 @@ class Samolot {
   +String stanTechniczny
   +sprawdzDostepnosc()
 }
-
+ 
 class Lotnisko {
   +int id
   +String nazwa
@@ -60,7 +65,7 @@ class Lotnisko {
   +String miasto
   +String kraj
 }
-
+ 
 class Lot {
   +int id
   +String numerLotu
@@ -72,26 +77,26 @@ class Lot {
   +zmienStatus()
   +odwolajLot()
 }
-
+ 
 class Terminal {
   +int id
   +String nazwa
 }
-
+ 
 class Bramka {
   +int id
   +String numerBramki
   +String status
   +przydzielLot()
 }
-
+ 
 class PasStartowy {
   +int id
   +String numerPasa
   +String status
   +sprawdzDostepnosc()
 }
-
+ 
 class Rezerwacja {
   +int id
   +String numerRezerwacji
@@ -101,14 +106,14 @@ class Rezerwacja {
   +utworzRezerwacje()
   +anulujRezerwacje()
 }
-
+ 
 class Bilet {
   +int id
   +String numerBiletu
   +String klasaPodrozy
   +float cena
 }
-
+ 
 class Platnosc {
   +int id
   +float kwota
@@ -118,30 +123,28 @@ class Platnosc {
   +zrealizujPlatnosc()
   +zwrocPlatnosc()
 }
-
+ 
 class Odprawa {
   +int id
   +DateTime dataOdprawy
   +String status
   +wykonajOdprawe()
 }
-
+ 
 class Miejsce {
   +int id
   +String numerMiejsca
   +String klasa
-  +boolean dostepne
-  +zarezerwujMiejsce()
-  +zwolnijMiejsce()
+  +czyWolneWLocie(Lot lot) : boolean
 }
-
+ 
 class KartaPokladowa {
   +int id
   +String numerKarty
   +String kodQR
   +generujKarte()
 }
-
+ 
 class Bagaz {
   +int id
   +String numerEtykiety
@@ -150,13 +153,13 @@ class Bagaz {
   +zarejestrujBagaz()
   +sledzBagaz()
 }
-
+ 
 class Dzial {
   +int id
   +String nazwa
   +String opis
 }
-
+ 
 class GrafikPracy {
   +int id
   +Date dataPracy
@@ -164,7 +167,7 @@ class GrafikPracy {
   +DateTime godzinaRozpoczecia
   +DateTime godzinaZakonczenia
 }
-
+ 
 class Zadanie {
   +int id
   +String nazwa
@@ -174,7 +177,7 @@ class Zadanie {
   +przydzielZadanie()
   +zakonczZadanie()
 }
-
+ 
 class Incydent {
   +int id
   +String rodzaj
@@ -184,21 +187,21 @@ class Incydent {
   +zglosIncydent()
   +zmienStatus()
 }
-
+ 
 class Interwencja {
   +int id
   +String rodzaj
   +DateTime data
   +String wynik
 }
-
+ 
 class Parking {
   +int id
   +String nazwa
   +int liczbaMiejsc
   +String lokalizacja
 }
-
+ 
 class RezerwacjaParkingu {
   +int id
   +String numerRezerwacji
@@ -208,43 +211,55 @@ class RezerwacjaParkingu {
   +zarezerwujParking()
   +anulujRezerwacje()
 }
-
+ 
 Uzytkownik <|-- Pasazer
 Uzytkownik <|-- Pracownik
 Uzytkownik <|-- Administrator
-
+ 
 LiniaLotnicza "1" --> "0..*" Samolot : posiada
 LiniaLotnicza "1" --> "0..*" Lot : realizuje
 Samolot "1" --> "0..*" Lot : wykonuje
-
-Lotnisko "1" --> "0..*" Lot : obsluguje
+ 
+Lot "0..*" --> "1" Lotnisko : lotnisko wylotu
+Lot "0..*" --> "1" Lotnisko : lotnisko przylotu
 Lotnisko "1" *-- "1..*" Terminal : posiada
 Terminal "1" *-- "0..*" Bramka : zawiera
 Lotnisko "1" *-- "1..*" PasStartowy : posiada
-
+ 
 Lot "0..*" --> "0..1" Bramka : korzysta
 Lot "0..*" --> "0..1" PasStartowy : wykorzystuje
-
+ 
 Pasazer "1" --> "0..*" Rezerwacja : tworzy
 Rezerwacja "1" *-- "1..*" Bilet : zawiera
 Rezerwacja "1" --> "0..*" Platnosc : obejmuje
 Bilet "0..*" --> "1" Lot : dotyczy
 Bilet "0..*" --> "1" Pasazer : wystawiony dla
-
+ 
 Bilet "1" --> "0..1" Odprawa : podlega
 Odprawa "0..*" --> "1" Miejsce : przydziela
+Samolot "1" *-- "1..*" Miejsce : konfiguracja kabiny
 Odprawa "1" *-- "1" KartaPokladowa : generuje
-
+ 
 Pasazer "1" --> "0..*" Bagaz : nadaje
 Bilet "1" --> "0..*" Bagaz : przypisany
-
+ 
 Dzial "1" --> "0..*" Pracownik : zatrudnia
 Pracownik "1" --> "0..*" GrafikPracy : posiada
 Pracownik "0..*" --> "0..*" Zadanie : wykonuje
-
+ 
 Lotnisko "1" --> "0..*" Incydent : rejestruje
 Incydent "1" *-- "0..*" Interwencja : wymaga
 Pracownik "0..*" --> "0..*" Interwencja : uczestniczy
-
+ 
 Pasazer "1" --> "0..*" RezerwacjaParkingu : tworzy
 Parking "1" --> "0..*" RezerwacjaParkingu : obejmuje
+ 
+note bottom of Miejsce
+  Miejsce należy do konkretnego samolotu.
+  W danym locie może być przydzielone
+  tylko jednej odprawie (Lot z Biletu + Miejsce
+  są unikalne), dlatego zajętość nie jest
+  polem klasy, tylko wynika z odpraw.
+end note
+ 
+@enduml
