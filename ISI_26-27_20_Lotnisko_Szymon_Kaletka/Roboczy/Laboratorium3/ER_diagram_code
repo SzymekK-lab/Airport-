@@ -1,0 +1,350 @@
+@startuml diagram_ER_ZSOL
+
+skinparam linetype polyline
+skinparam shadowing false
+skinparam defaultFontName Arial
+skinparam defaultFontSize 11
+skinparam nodesep 45
+skinparam ranksep 60
+skinparam class {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+hide circle
+
+title Diagram ER – Zintegrowany System Obsługi Lotniska (zgodny z diagramem klas UML)
+
+' ==========================================================================
+package "Użytkownicy i personel" #FFFFFF {
+  entity "Uzytkownik" as Uzytkownik {
+    * id : INTEGER <<PK>>
+    --
+    * imie : VARCHAR(50)
+    * nazwisko : VARCHAR(80)
+    * email : VARCHAR(255) <<UK>>
+    * haslo : VARCHAR(255) (skrót hasła)
+    telefon : VARCHAR(20)
+  }
+
+  entity "Pasazer" as Pasazer {
+    * id : INTEGER <<PK>> <<FK>>
+    --
+    * numerPaszportu : VARCHAR(20) <<UK>>
+    * narodowosc : VARCHAR(50)
+    * dataUrodzenia : DATE
+  }
+
+  entity "Pracownik" as Pracownik {
+    * id : INTEGER <<PK>> <<FK>>
+    --
+    * idDzialu : INTEGER <<FK>>
+    * numerPracownika : VARCHAR(20) <<UK>>
+    * stanowisko : VARCHAR(80)
+    * dataZatrudnienia : DATE
+  }
+
+  entity "Administrator" as Administrator {
+    * id : INTEGER <<PK>> <<FK>>
+  }
+
+  entity "Dzial" as Dzial {
+    * id : INTEGER <<PK>>
+    --
+    * nazwa : VARCHAR(80) <<UK>>
+    opis : VARCHAR(255)
+  }
+
+  entity "GrafikPracy" as GrafikPracy {
+    * id : INTEGER <<PK>>
+    --
+    * idPracownika : INTEGER <<FK>>
+    * dataPracy : DATE
+    * zmiana : VARCHAR(20)
+    * godzinaRozpoczecia : TIMESTAMP
+    * godzinaZakonczenia : TIMESTAMP
+  }
+
+  entity "Zadanie" as Zadanie {
+    * id : INTEGER <<PK>>
+    --
+    * nazwa : VARCHAR(100)
+    opis : TEXT
+    * status : VARCHAR(20)
+    * termin : DATE
+  }
+
+  entity "PracownikZadanie" as PracownikZadanie {
+    * idPracownika : INTEGER <<PK>> <<FK>>
+    * idZadania : INTEGER <<PK>> <<FK>>
+  }
+}
+
+' ==========================================================================
+package "Lotnisko i operacje lotnicze" #FFFFFF {
+  entity "Lotnisko" as Lotnisko {
+    * id : INTEGER <<PK>>
+    --
+    * nazwa : VARCHAR(150)
+    * kodIATA : CHAR(3) <<UK>>
+    * miasto : VARCHAR(100)
+    * kraj : VARCHAR(100)
+  }
+
+  entity "Terminal" as Terminal {
+    * id : INTEGER <<PK>>
+    --
+    * idLotniska : INTEGER <<FK>>
+    * nazwa : VARCHAR(50)
+  }
+
+  entity "Bramka" as Bramka {
+    * id : INTEGER <<PK>>
+    --
+    * idTerminalu : INTEGER <<FK>>
+    * numerBramki : VARCHAR(10)
+    * status : VARCHAR(20)
+  }
+
+  entity "PasStartowy" as PasStartowy {
+    * id : INTEGER <<PK>>
+    --
+    * idLotniska : INTEGER <<FK>>
+    * numerPasa : VARCHAR(10)
+    * status : VARCHAR(20)
+  }
+
+  entity "LiniaLotnicza" as LiniaLotnicza {
+    * id : INTEGER <<PK>>
+    --
+    * nazwa : VARCHAR(150)
+    * kodIATA : CHAR(2) <<UK>>
+    * kraj : VARCHAR(100)
+  }
+
+  entity "Samolot" as Samolot {
+    * id : INTEGER <<PK>>
+    --
+    * idLiniiLotniczej : INTEGER <<FK>>
+    * numerRejestracyjny : VARCHAR(10) <<UK>>
+    * model : VARCHAR(50)
+    * liczbaMiejsc : SMALLINT
+    * stanTechniczny : VARCHAR(30)
+  }
+
+  entity "Lot" as Lot {
+    * id : INTEGER <<PK>>
+    --
+    * idLiniiLotniczej : INTEGER <<FK>>
+    * idSamolotu : INTEGER <<FK>>
+    * idLotniskaWylotu : INTEGER <<FK>>
+    * idLotniskaPrzylotu : INTEGER <<FK>>
+    idBramki : INTEGER <<FK>>
+    idPasaStartowego : INTEGER <<FK>>
+    * numerLotu : VARCHAR(10)
+    * dataWylotu : TIMESTAMP
+    * dataPrzylotu : TIMESTAMP
+    * status : VARCHAR(20)
+    * kierunek : VARCHAR(10)
+  }
+
+  entity "Miejsce" as Miejsce {
+    * id : INTEGER <<PK>>
+    --
+    * idSamolotu : INTEGER <<FK>>
+    * numerMiejsca : VARCHAR(4)
+    * klasa : VARCHAR(20)
+  }
+
+  entity "Incydent" as Incydent {
+    * id : INTEGER <<PK>>
+    --
+    * idLotniska : INTEGER <<FK>>
+    * rodzaj : VARCHAR(50)
+    * opis : TEXT
+    * priorytet : VARCHAR(10)
+    * status : VARCHAR(20)
+  }
+
+  entity "Interwencja" as Interwencja {
+    * id : INTEGER <<PK>>
+    --
+    * idIncydentu : INTEGER <<FK>>
+    * rodzaj : VARCHAR(50)
+    * data : TIMESTAMP
+    wynik : TEXT
+  }
+
+  entity "PracownikInterwencja" as PracownikInterwencja {
+    * idPracownika : INTEGER <<PK>> <<FK>>
+    * idInterwencji : INTEGER <<PK>> <<FK>>
+  }
+}
+
+' ==========================================================================
+package "Rezerwacje, odprawa i bagaż" #FFFFFF {
+  entity "Rezerwacja" as Rezerwacja {
+    * id : INTEGER <<PK>>
+    --
+    * idPasazera : INTEGER <<FK>>
+    * numerRezerwacji : VARCHAR(10) <<UK>>
+    * dataRezerwacji : DATE
+    * status : VARCHAR(20)
+    * cenaCalkowita : NUMERIC(10,2)
+  }
+
+  entity "Bilet" as Bilet {
+    * id : INTEGER <<PK>>
+    --
+    * idRezerwacji : INTEGER <<FK>>
+    * idLotu : INTEGER <<FK>>
+    * idPasazera : INTEGER <<FK>>
+    * numerBiletu : VARCHAR(20) <<UK>>
+    * klasaPodrozy : VARCHAR(20)
+    * cena : NUMERIC(10,2)
+  }
+
+  entity "Platnosc" as Platnosc {
+    * id : INTEGER <<PK>>
+    --
+    * idRezerwacji : INTEGER <<FK>>
+    * kwota : NUMERIC(10,2)
+    * metodaPlatnosci : VARCHAR(20)
+    * status : VARCHAR(20)
+    * dataPlatnosci : TIMESTAMP
+  }
+
+  entity "Odprawa" as Odprawa {
+    * id : INTEGER <<PK>>
+    --
+    * idBiletu : INTEGER <<FK>> <<UK>>
+    * idMiejsca : INTEGER <<FK>>
+    * dataOdprawy : TIMESTAMP
+    * status : VARCHAR(20)
+  }
+
+  entity "KartaPokladowa" as KartaPokladowa {
+    * id : INTEGER <<PK>>
+    --
+    * idOdprawy : INTEGER <<FK>> <<UK>>
+    * numerKarty : VARCHAR(20) <<UK>>
+    * kodQR : VARCHAR(255) <<UK>>
+  }
+
+  entity "Bagaz" as Bagaz {
+    * id : INTEGER <<PK>>
+    --
+    * idPasazera : INTEGER <<FK>>
+    * idBiletu : INTEGER <<FK>>
+    * numerEtykiety : VARCHAR(10) <<UK>>
+    * waga : NUMERIC(5,2)
+    * status : VARCHAR(20)
+  }
+
+  entity "Parking" as Parking {
+    * id : INTEGER <<PK>>
+    --
+    * nazwa : VARCHAR(80) <<UK>>
+    * liczbaMiejsc : INTEGER
+    * lokalizacja : VARCHAR(150)
+  }
+
+  entity "RezerwacjaParkingu" as RezerwacjaParkingu {
+    * id : INTEGER <<PK>>
+    --
+    * idPasazera : INTEGER <<FK>>
+    * idParkingu : INTEGER <<FK>>
+    * numerRezerwacji : VARCHAR(10) <<UK>>
+    * dataOd : TIMESTAMP
+    * dataDo : TIMESTAMP
+    * status : VARCHAR(20)
+  }
+}
+
+' ==========================================================================
+'  ZWIĄZKI – liczności przeniesione z diagramu klas
+' ==========================================================================
+' dziedziczenie (tabela nadrzędna + podklasy, wspólny klucz)
+Uzytkownik ||--o| Pasazer : jest
+Uzytkownik ||--o| Pracownik : jest
+Uzytkownik ||--o| Administrator : jest
+
+' personel
+Dzial ||--o{ Pracownik : zatrudnia
+Pracownik ||--o{ GrafikPracy : posiada
+Pracownik ||--o{ PracownikZadanie : wykonuje
+Zadanie ||--o{ PracownikZadanie : wykonywane przez
+
+' lotnisko i infrastruktura
+Lotnisko ||--|{ Terminal : posiada
+Terminal ||--o{ Bramka : zawiera
+Lotnisko ||--|{ PasStartowy : posiada
+
+' loty
+LiniaLotnicza ||--o{ Samolot : posiada
+LiniaLotnicza ||--o{ Lot : realizuje
+Samolot ||--o{ Lot : wykonuje
+Lotnisko ||--o{ Lot : lotnisko wylotu
+Lotnisko ||--o{ Lot : lotnisko przylotu
+Bramka |o--o{ Lot : korzysta
+PasStartowy |o--o{ Lot : wykorzystuje
+Samolot ||--|{ Miejsce : konfiguracja kabiny
+
+' rezerwacje i płatności
+Pasazer ||--o{ Rezerwacja : tworzy
+Rezerwacja ||--|{ Bilet : zawiera
+Rezerwacja ||--o{ Platnosc : obejmuje
+Lot ||--o{ Bilet : dotyczy
+Pasazer ||--o{ Bilet : wystawiony dla
+
+' odprawa
+Bilet ||--o| Odprawa : podlega
+Miejsce ||--o{ Odprawa : przydziela
+Odprawa ||--|| KartaPokladowa : generuje
+
+' bagaż
+Pasazer ||--o{ Bagaz : nadaje
+Bilet ||--o{ Bagaz : przypisany
+
+' bezpieczeństwo
+Lotnisko ||--o{ Incydent : rejestruje
+Incydent ||--o{ Interwencja : wymaga
+Pracownik ||--o{ PracownikInterwencja : uczestniczy
+Interwencja ||--o{ PracownikInterwencja : z udziałem
+
+' parking
+Pasazer ||--o{ RezerwacjaParkingu : tworzy
+Parking ||--o{ RezerwacjaParkingu : obejmuje
+
+' ==========================================================================
+legend right
+  <b>Ograniczenia integralności i spójności danych</b>
+  O1  Lot: idLotniskaWylotu <> idLotniskaPrzylotu;
+      dataPrzylotu > dataWylotu; UK(numerLotu, dataWylotu)
+  O2  Lot: samolot należy do linii realizującej lot
+      (Samolot.idLiniiLotniczej = Lot.idLiniiLotniczej)
+  O3  Lot: bramka i pas należą do lotniska wylotu
+  O4  Miejsce: UK(idSamolotu, numerMiejsca)
+  O5  Odprawa: miejsce należy do samolotu lotu z biletu;
+      w jednym locie miejsce przydzielone tylko jednej odprawie
+      (para Bilet.idLotu + idMiejsca unikalna – wyzwalacz)
+  O6  Odprawa: UK(idBiletu) – bilet podlega co najwyżej 1 odprawie;
+      tylko dla rezerwacji opłaconej
+  O7  KartaPokladowa: UK(idOdprawy), UK(numerKarty), UK(kodQR)
+  O8  Bilet: idRezerwacji, idLotu, idPasazera NOT NULL
+  O9  Bagaz: idPasazera = Bilet.idPasazera; waga > 0
+  O10 Platnosc: kwota > 0; Rezerwacja: cenaCalkowita >= 0
+  O11 Bramka: UK(idTerminalu, numerBramki);
+      PasStartowy: UK(idLotniska, numerPasa)
+  O12 GrafikPracy: godzinaZakonczenia > godzinaRozpoczecia
+  O13 RezerwacjaParkingu: dataDo > dataOd
+  O14 Podklasa: Pasazer.id / Pracownik.id / Administrator.id
+      = Uzytkownik.id (ON DELETE CASCADE)
+  O15 Pozostałe klucze obce: ON DELETE RESTRICT
+  O16 Pola status / kierunek / klasa: CHECK (wartość z listy)
+endlegend
+@enduml
