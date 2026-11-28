@@ -693,6 +693,8 @@ System powinien umożliwiać zarówno samodzielną obsługę podróży przez pas
 
 **Naszym celem nie jest stworzenie kilku niezależnych formularzy, lecz zintegrowanego środowiska, w którym poszczególne działy lotniska współpracują ze sobą i wymieniają dane w ramach jednego systemu.**
 
+
+
 ---
 
 *Projekt realizowany zespołowo przez 7 osób. Każdy członek zespołu odpowiada za określony obszar funkcjonalny, a kierownik projektu nadzoruje całość przedsięwzięcia.*
