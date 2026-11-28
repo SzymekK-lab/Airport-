@@ -37,64 +37,64 @@ actor "Zewnętrzny system\npowiadomień" as Notification
 rectangle "Zintegrowany System Obsługi Lotniska" as System {
 
   package "Konta i dostęp" {
-    usecase "Rejestracja pasażera" as UC01
-    usecase "Logowanie i wylogowanie" as UC02
-    usecase "Zarządzanie kontami\noraz rolami" as UC03
-    usecase "Konfiguracja systemu" as UC04
-    usecase "Przeglądanie dziennika zdarzeń" as UC05
+    usecase "UC01\nRejestracja pasażera" as UC01
+    usecase "UC02\nLogowanie i wylogowanie" as UC02
+    usecase "UC03\nZarządzanie kontami\noraz rolami" as UC03
+    usecase "UC04\nKonfiguracja systemu" as UC04
+    usecase "UC05\nPrzeglądanie dziennika zdarzeń" as UC05
   }
 
   package "Rezerwacje i obsługa pasażera" {
-    usecase "Wyszukiwanie lotów\ni przeglądanie szczegółów" as UC06
-    usecase "Utworzenie rezerwacji" as UC07
-    usecase "Przeglądanie i anulowanie\nrezerwacji" as UC08
-    usecase "Wybór miejsca" as UC09
-    usecase "Obsługa płatności" as UC10
-    usecase "Odprawa online" as UC11
-    usecase "Pobranie karty pokładowej" as UC12
-    usecase "Zamawianie usług dodatkowych\ni zgłaszanie bagażu" as UC13
-    usecase "Złożenie reklamacji" as UC36
-    usecase "Przeglądanie powiadomień" as UC37
+    usecase "UC06\nWyszukiwanie lotów\ni przeglądanie szczegółów" as UC06
+    usecase "UC07\nUtworzenie rezerwacji" as UC07
+    usecase "UC08\nPrzeglądanie i anulowanie\nrezerwacji" as UC08
+    usecase "UC09\nWybór miejsca" as UC09
+    usecase "UC10\nObsługa płatności" as UC10
+    usecase "UC11\nOdprawa online" as UC11
+    usecase "UC12\nPobranie karty pokładowej" as UC12
+    usecase "UC13\nZamawianie usług dodatkowych\ni zgłaszanie bagażu" as UC13
+    usecase "UC36\nZłożenie reklamacji" as UC36
+    usecase "UC37\nPrzeglądanie powiadomień" as UC37
   }
 
   package "Odprawa i bagaż" {
-    usecase "Wyszukanie rezerwacji" as UC14
-    usecase "Weryfikacja danych pasażera" as UC15
-    usecase "Odprawa stanowiskowa" as UC16
-    usecase "Rejestracja bagażu\ni druk etykiety" as UC17
-    usecase "Weryfikacja wejścia na pokład" as UC18
-    usecase "Obsługa zagubionego bagażu" as UC19
+    usecase "UC14\nWyszukanie rezerwacji" as UC14
+    usecase "UC15\nWeryfikacja danych pasażera" as UC15
+    usecase "UC16\nOdprawa stanowiskowa" as UC16
+    usecase "UC17\nRejestracja bagażu\ni druk etykiety" as UC17
+    usecase "UC18\nWeryfikacja wejścia na pokład" as UC18
+    usecase "UC19\nObsługa zagubionego bagażu" as UC19
   }
 
   package "Operacje lotnicze i terminal" {
-    usecase "Przeglądanie harmonogramu lotów" as UC20
-    usecase "Zarządzanie danymi i statusem lotu" as UC21
-    usecase "Przydzielanie zasobów lotniczych" as UC22
-    usecase "Wykrywanie konfliktów operacyjnych" as UC23
-    usecase "Zarządzanie bramkami\ni stanowiskami odprawy" as UC24
-    usecase "Monitorowanie przepływu pasażerów" as UC25
-    usecase "Obsługa samolotu po lądowaniu" as UC26
-    usecase "Przygotowanie samolotu do kolejnego lotu" as UC27
-    usecase "Rejestrowanie załadunku\ni rozładunku bagażu" as UC28
-    usecase "Przeglądanie i realizacja zadań" as UC38
+    usecase "UC20\nPrzeglądanie harmonogramu lotów" as UC20
+    usecase "UC21\nZarządzanie danymi i statusem lotu" as UC21
+    usecase "UC22\nPrzydzielanie zasobów lotniczych" as UC22
+    usecase "UC23\nWykrywanie konfliktów operacyjnych" as UC23
+    usecase "UC24\nZarządzanie bramkami\ni stanowiskami odprawy" as UC24
+    usecase "UC25\nMonitorowanie przepływu pasażerów" as UC25
+    usecase "UC26\nObsługa samolotu po lądowaniu" as UC26
+    usecase "UC27\nPrzygotowanie samolotu do kolejnego lotu" as UC27
+    usecase "UC28\nRejestrowanie załadunku\ni rozładunku bagażu" as UC28
+    usecase "UC38\nPrzeglądanie i realizacja zadań" as UC38
   }
 
   package "Utrzymanie i bezpieczeństwo" {
-    usecase "Obsługa zgłoszeń technicznych" as UC29
-    usecase "Przeglądy i ewidencja wyposażenia" as UC30
-    usecase "Rejestrowanie i obsługa incydentów" as UC31
+    usecase "UC29\nObsługa zgłoszeń technicznych" as UC29
+    usecase "UC30\nPrzeglądy i ewidencja wyposażenia" as UC30
+    usecase "UC31\nRejestrowanie i obsługa incydentów" as UC31
   }
 
   package "Administracja i raportowanie" {
-    usecase "Zarządzanie personelem" as UC32
-    usecase "Generowanie i eksport raportów" as UC33
-    usecase "Analiza finansów i rozliczeń" as UC34
-    usecase "Przydzielanie zadań pracownikom" as UC39
-    usecase "Obsługa reklamacji" as UC40
+    usecase "UC32\nZarządzanie personelem" as UC32
+    usecase "UC33\nGenerowanie i eksport raportów" as UC33
+    usecase "UC34\nAnaliza finansów i rozliczeń" as UC34
+    usecase "UC39\nPrzydzielanie zadań pracownikom" as UC39
+    usecase "UC40\nObsługa reklamacji" as UC40
   }
 
   package "Komunikacja" {
-    usecase "Przekazanie powiadomienia" as UC35
+    usecase "UC35\nPrzekazanie powiadomienia" as UC35
   }
 }
 
@@ -120,6 +120,7 @@ Checkin -- UC16
 Checkin -- UC17
 Checkin -- UC18
 Checkin -- UC19
+Checkin -- UC20
 
 ' Pracownik obsługi naziemnej
 Ground -- UC02
@@ -146,10 +147,12 @@ Terminal -- UC25
 Tech -- UC02
 Tech -- UC29
 Tech -- UC30
+Tech -- UC33
 
 ' Pracownik bezpieczeństwa
 Security -- UC02
 Security -- UC31
+Security -- UC33
 
 ' Pracownik administracji
 Admin -- UC02
@@ -169,9 +172,7 @@ SysAdmin -- UC05
 Payment -- UC10
 Notification -- UC35
 
-' Relacje include – zachowanie obowiązkowe w ramach procesu
-UC09 .> UC07 : <<extend>>
-UC10 .> UC07 : <<extend>>
+' Odprawa stanowiskowa i przydział zasobu wymagają weryfikacji.
 UC16 .> UC14 : <<include>>
 UC16 .> UC15 : <<include>>
 UC17 .> UC16 : <<extend>>
@@ -183,9 +184,9 @@ UC35 .> UC08 : <<extend>>
 UC35 .> UC11 : <<extend>>
 
 note bottom of System
-Diagram przedstawia główne funkcje systemu na poziomie Laboratorium 1.
-Szczegółowe scenariusze i warunki alternatywne mogą zostać opisane
-w dalszej dokumentacji przypadków użycia.
+UC07 tworzy rezerwację z numerem PNR. UC10 obsługuje jej opłacenie.
+UC09 dotyczy wyboru miejsca uczestnika na konkretnym locie.
+Identyfikatory UC prowadzą do wymagań SRS i diagramów sekwencji.
 end note
 
 @enduml

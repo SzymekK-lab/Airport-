@@ -55,7 +55,10 @@
 \fancyhead[R]{Specyfikacja SRS}
 \fancyfoot[L]{Laboratorium 2}
 \fancyfoot[R]{Strona \thepage\ z \pageref{LastPage}}
-\setlength{\headheight}{15pt}
+\setlength{\headheight}{17pt}
+\setlength{\tabcolsep}{3pt}
+\usepackage{ragged2e}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}}
 
 \renewcommand{\arraystretch}{1.25}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
@@ -80,8 +83,8 @@
     \vfill
     \begin{tabular}{rl}
         \textbf{Przedmiot:} & Laboratorium 2 -- Specyfikacja przypadków użycia i SRS\\
-        \textbf{Wersja dokumentu:} & 1.1 -- wersja uzupełniona\\
-        \textbf{Data:} & 8 listopada 2026 r.\\
+        \textbf{Wersja dokumentu:} & 1.2 -- zgodna z modelem ZSOL\\
+        \textbf{Data:} & 28 listopada 2026 r.\\
         \textbf{Prowadzący:} & Dariusz Dorota\\
         \textbf{Kierownik zespołu:} & Szymon Kaletka\\
         \textbf{Członkowie zespołu:} & Kacper Putyra, Daniel Ziobroń,\\
@@ -128,12 +131,15 @@ System będzie wspomagał obsługę operacyjną lotniska, ale nie będzie zastę
 
 \section{Definicje, akronimy i skróty}
 Najważniejsze terminy stosowane w dokumencie zestawiono w tabeli \ref{tab:slownik}.
-\begin{longtable}{|p{3.2cm}|p{10.5cm}|}
+\begin{longtable}{|P{3.2cm}|P{10.5cm}|}
 \caption{Definicje, akronimy i skróty}\label{tab:slownik}\\\hline
 \rowcolor{lightblue}\textbf{Pojęcie} & \textbf{Definicja}\\\hline
 SRS & Software Requirements Specification -- specyfikacja wymagań systemowych.\\\hline
 UML & Unified Modeling Language -- język modelowania systemów.\\\hline
-PU & Przypadek użycia.\\\hline
+HU & Historia użytkownika z Laboratorium 1, np. HU-PAS-05.\\\hline
+UC & Przypadek użycia z diagramu Laboratorium 1, np. UC07.\\\hline
+S & Scenariusz uzupełniający z Laboratorium 3, np. S04 (sprzątanie).\\\hline
+PU & Przebieg przekrojowy łączący operacje i przypadki użycia.\\\hline
 WF & Wymaganie funkcjonalne.\\\hline
 WNF & Wymaganie niefunkcjonalne.\\\hline
 GUI & Graficzny interfejs użytkownika.\\\hline
@@ -163,43 +169,37 @@ System będzie centralnym środowiskiem informatycznym wspomagającym funkcjonow
 Ogólny podział rozwiązania na główne moduły przedstawiono na rysunku \ref{fig:moduly-systemu}.
 
 \begin{figure}[H]
-    \centering
-    \begin{tikzpicture}[
-        module/.style={draw=navy, rounded corners, fill=lightblue, align=center,
-                       text width=3.0cm, minimum height=0.9cm, font=\small},
-        core/.style={draw=navy, rounded corners, fill=navy, text=white,
-                     align=center, text width=3.3cm, minimum height=1.1cm,
-                     font=\small\bfseries},
-        link/.style={-{Latex[length=2mm]}, thick, draw=navy}
-    ]
-        \node[core] (core) {Zintegrowany System\\Obsługi Lotniska};
-        \node[module, above left=1.0cm and 0.8cm of core] (pass) {Portal pasażera};
-        \node[module, above right=1.0cm and 0.8cm of core] (flight) {Zarządzanie lotami};
-        \node[module, below left=1.0cm and 0.8cm of core] (terminal) {Terminal i obsługa bagażu};
-        \node[module, below right=1.0cm and 0.8cm of core] (ground) {Obsługa naziemna i personel};
-        \node[module, below=1.8cm of core] (security) {Bezpieczeństwo i administracja};
-        \draw[link] (pass) -- (core);
-        \draw[link] (flight) -- (core);
-        \draw[link] (terminal) -- (core);
-        \draw[link] (ground) -- (core);
-        \draw[link] (core) -- (security);
-    \end{tikzpicture}
-    \caption{Główne moduły funkcjonalne Zintegrowanego Systemu Obsługi Lotniska}
-    \label{fig:moduly-systemu}
+\centering
+\begin{tikzpicture}[box/.style={draw=navy, rounded corners, fill=lightblue, align=center,
+    text width=3.75cm, minimum height=1.35cm, font=\small},
+    core/.style={draw=navy, rounded corners, fill=navy, text=white, align=center,
+    text width=12.7cm, minimum height=1.1cm, font=\small\bfseries}]
+\node[box] at (-4.45,0.0) {\textbf{M1}\\Loty i ATC};
+\node[box] at (0.0,0.0) {\textbf{M2}\\Pasażerowie i rezerwacje};
+\node[box] at (4.45,0.0) {\textbf{M3}\\Odprawa i terminal};
+\node[box] at (-4.45,-1.75) {\textbf{M4}\\Bagaż i obsługa naziemna};
+\node[box] at (0.0,-1.75) {\textbf{M5}\\Personel i infrastruktura};
+\node[box] at (4.45,-1.75) {\textbf{M6}\\Bezpieczeństwo i usługi};
+\node[core] at (0,-3.5) {CORE -- wspólna infrastruktura kont, sesji, ról i dziennika zdarzeń};
+\end{tikzpicture}
+\caption{Moduły biznesowe ZSOL i wspólna infrastruktura}
+\label{fig:moduly-systemu}
 \end{figure}
 
-\subsection*{Główne moduły systemu}
-\begin{enumerate}
-    \item \textbf{Portal pasażera} -- rejestracja, logowanie, zarządzanie kontem, wyszukiwanie lotów, rezerwacje, płatności, odprawa online i karty pokładowe.
-    \item \textbf{Zarządzanie lotami} -- tworzenie i edycja lotów, harmonogramy, przypisywanie samolotów, aktualizacja statusów oraz kontrola dostępności zasobów.
-    \item \textbf{Terminal i obsługa bagażu} -- stanowiska odprawy, bramki, rejestrowanie bagażu, monitorowanie jego statusu i obsługa wejścia na pokład.
-    \item \textbf{Obsługa naziemna i personel} -- zarządzanie pracownikami, przydzielanie zadań, planowanie czynności i monitorowanie realizacji.
-    \item \textbf{Bezpieczeństwo i administracja} -- konta, role, kontrola dostępu, rejestrowanie zdarzeń, incydenty i raporty.
-\end{enumerate}
+\subsection*{Właściciele danych}
+\begin{itemize}
+    \item \textbf{M1 -- Loty i ATC} – plan lotu, flota, status lotu i przydział zasobów w czasie.
+    \item \textbf{M2 -- Pasażerowie i rezerwacje} – profile podróżnych, PNR, uczestnicy rezerwacji, płatności i bilety.
+    \item \textbf{M3 -- Odprawa i terminal} – przydział miejsc, odprawa, karty pokładowe i zapis wejścia.
+    \item \textbf{M4 -- Bagaż i obsługa naziemna} – bagaż, etykiety, historia ruchu i operacje przy samolocie.
+    \item \textbf{M5 -- Personel i infrastruktura} – grafiki, przydziały pracowników, stan techniczny i utrzymanie.
+    \item \textbf{M6 -- Bezpieczeństwo i usługi} – incydenty, interwencje, przepustki, reklamacje i usługi dodatkowe.
+\end{itemize}
+Każdy moduł zapisuje dane, za które odpowiada. Inne moduły korzystają z jego interfejsu i identyfikatorów UUID. Portal pasażera i panele pracowników łączą operacje kilku modułów. CORE dostarcza wspólne mechanizmy uwierzytelniania i kontroli uprawnień.
 
 \section{Charakterystyka użytkowników}
 Zestawienie ról, charakterystyki i podstawowych uprawnień przedstawiono w tabeli \ref{tab:aktorzy}.
-\begin{longtable}{|p{3.6cm}|p{5.1cm}|p{5cm}|}
+\begin{longtable}{|P{3.6cm}|P{5.1cm}|P{5cm}|}
 \caption{Charakterystyka użytkowników systemu}\label{tab:aktorzy}\\\hline
 \rowcolor{lightblue}\textbf{Aktor} & \textbf{Charakterystyka} & \textbf{Główne uprawnienia}\\\hline
 Pasażer & Osoba korzystająca z usług lotniska. & Rezerwacje, płatności, odprawa, przeglądanie lotów.\\\hline
@@ -211,7 +211,7 @@ Pracownik techniczny & Osoba odpowiedzialna za stan techniczny zasobów. & Rejes
 Pracownik bezpieczeństwa & Osoba odpowiedzialna za obsługę incydentów. & Rejestrowanie i monitorowanie zdarzeń.\\\hline
 Pracownik administracji & Osoba realizująca zadania administracyjne. & Raporty i zarządzanie wybranymi danymi.\\\hline
 Administrator systemu & Osoba zarządzająca systemem. & Konta, role, konfiguracja i monitoring.\\\hline
-System płatności & Zewnętrzny system obsługujący transakcje. & Autoryzacja i potwierdzanie płatności.\\\hline
+System płatności & Symulowany operator zewnętrzny zwracający wynik transakcji. & Autoryzacja i potwierdzanie płatności.\\\hline
 System powiadomień & Zewnętrzna usługa komunikacyjna. & Dostarczanie powiadomień użytkownikom.\\\hline
 \end{longtable}
 
@@ -242,7 +242,7 @@ Do najważniejszych funkcji systemu należą:
     \item Dostęp do funkcji administracyjnych wymaga odpowiednich uprawnień.
     \item Operacje związane z danymi pasażerów podlegają zasadom ochrony danych osobowych.
     \item System wymaga dostępu do infrastruktury sieciowej.
-    \item Obsługa płatności zależy od dostępności zewnętrznego systemu płatniczego.
+    \item W projekcie odpowiedzi operatora płatności są symulowane.
     \item Wysyłanie powiadomień zależy od dostępności usługi zewnętrznej.
     \item System nie zastępuje certyfikowanych systemów kontroli ruchu lotniczego.
     \item Dostępność funkcji zależy od roli użytkownika.
@@ -256,178 +256,178 @@ Do najważniejszych funkcji systemu należą:
     \item Dane o lotach są wprowadzane lub aktualizowane przez uprawnionych pracowników.
     \item System posiada centralną bazę danych.
     \item Poszczególne moduły korzystają ze wspólnego źródła danych.
-    \item Zewnętrzny system płatności odpowiada za autoryzację transakcji.
+    \item Symulator operatora zwraca identyfikator transakcji i jej wynik. M2 rozlicza wynik i aktualizuje rezerwację.
     \item System powiadomień odpowiada za dostarczanie komunikatów.
     \item Każda operacja wymagająca uprawnień podlega weryfikacji.
-    \item Istotne operacje administracyjne i operacyjne mogą być rejestrowane w dzienniku zdarzeń.
+    \item Istotne operacje administracyjne i operacyjne są rejestrowane w dzienniku zdarzeń.
     \item Dane testowe będą wykorzystywane podczas demonstracji i testowania systemu.
 \end{enumerate}
 
 % ================= 3. WYMAGANIA FUNKCJONALNE =================
 \chapter{Wymagania funkcjonalne}
 
-Wymagania funkcjonalne opisują konkretne operacje, które system musi umożliwiać. Każde wymaganie posiada unikalny identyfikator, nazwę, opis, aktora, priorytet, źródło oraz indywidualne kryterium akceptacji. Priorytet „Wysoki” oznacza funkcjonalność niezbędną do podstawowego działania systemu, „Średni” -- funkcjonalność istotną, ale niewarunkującą podstawowego działania, a „Niski” -- funkcjonalność dodatkową.
+Wymagania funkcjonalne opisują konkretne operacje, które system musi umożliwiać. Numery WF-001--WF-063 identyfikują wymagania SRS. Pole źródłowe wskazuje aktualne UC, PU lub S oraz wybrane bezpośrednio powiązane historie HU. Dawne numery UC zachowano w indeksie. Każde wymaganie posiada unikalny identyfikator, nazwę, opis, aktora, priorytet, źródło oraz indywidualne kryterium akceptacji. Priorytet „Wysoki” oznacza funkcjonalność niezbędną do podstawowego działania systemu, „Średni” -- funkcjonalność istotną, ale niewarunkującą podstawowego działania, a „Niski” -- funkcjonalność dodatkową.
 
 \section{Zarządzanie użytkownikami}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- zarządzanie użytkownikami}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-001 & Rejestracja pasażera & System musi umożliwiać utworzenie konta pasażera na podstawie wymaganych danych. & Pasażer & Wysoki & \textbf{Źródło:} HU-01; UC1\par\textbf{Akceptacja:} Po podaniu poprawnych wymaganych danych system tworzy konto i nadaje mu unikalny identyfikator; duplikat adresu e-mail jest odrzucany.\\\hline
-WF-002 & Logowanie & System musi uwierzytelnić użytkownika na podstawie danych logowania i udostępnić funkcje zgodne z jego rolą. & Wszyscy użytkownicy wewnętrzni i pasażer & Wysoki & \textbf{Źródło:} HU-02; UC2\par\textbf{Akceptacja:} Poprawne dane umożliwiają rozpoczęcie sesji, a błędne dane nie dają dostępu do funkcji chronionych.\\\hline
-WF-003 & Wylogowanie & System musi umożliwiać bezpieczne zakończenie aktywnej sesji użytkownika. & Wszyscy użytkownicy wewnętrzni i pasażer & Wysoki & \textbf{Źródło:} UC56\par\textbf{Akceptacja:} Po wylogowaniu token lub sesja przestaje uprawniać do dostępu do funkcji wymagających zalogowania.\\\hline
-WF-004 & Zarządzanie własnym kontem & System musi umożliwiać użytkownikowi przeglądanie i aktualizowanie własnych danych w zakresie przyznanych uprawnień. & Pasażer, pracownik & Średni & \textbf{Źródło:} UC57\par\textbf{Akceptacja:} Użytkownik może odczytać i zmienić dozwolone dane własnego konta, ale nie może modyfikować danych innego użytkownika.\\\hline
-WF-005 & Zarządzanie rolami & System musi umożliwiać administratorowi przypisywanie i modyfikowanie ról użytkowników. & Administrator systemu & Wysoki & \textbf{Źródło:} HU-28; UC49\par\textbf{Akceptacja:} Administrator może przypisać lub zmienić rolę, a system zapisuje zmianę i egzekwuje wynikające z niej uprawnienia.\\\hline
-WF-063 & Zarządzanie użytkownikami & System musi umożliwiać administratorowi tworzenie, przeglądanie, edytowanie i dezaktywowanie kont użytkowników. & Administrator systemu & Wysoki & \textbf{Źródło:} HU-28; UC48\par\textbf{Akceptacja:} Administrator może utworzyć, zmienić lub dezaktywować konto; system blokuje powtórzenie unikalnego identyfikatora logowania.\\\hline
+WF-001 & Rejestracja pasażera & System musi umożliwiać utworzenie konta pasażera na podstawie wymaganych danych. & Pasażer & Wysoki & \textbf{Źródło:} UC01, HU-PAS-01\par\textbf{Akceptacja:} Po podaniu poprawnych wymaganych danych system tworzy konto i nadaje mu unikalny identyfikator; duplikat adresu e-mail jest odrzucany.\\\hline
+WF-002 & Logowanie & System musi uwierzytelnić użytkownika na podstawie danych logowania i udostępnić funkcje zgodne z jego rolą. & Wszyscy użytkownicy wewnętrzni i pasażer & Wysoki & \textbf{Źródło:} UC02, HU-PAS-02, HU-ODP-01\par\textbf{Akceptacja:} Poprawne dane umożliwiają rozpoczęcie sesji, a błędne dane nie dają dostępu do funkcji chronionych.\\\hline
+WF-003 & Wylogowanie & System musi umożliwiać bezpieczne zakończenie aktywnej sesji użytkownika. & Wszyscy użytkownicy wewnętrzni i pasażer & Wysoki & \textbf{Źródło:} UC02\par\textbf{Akceptacja:} Po wylogowaniu token lub sesja przestaje uprawniać do dostępu do funkcji wymagających zalogowania.\\\hline
+WF-004 & Zarządzanie własnym kontem & System musi umożliwiać użytkownikowi przeglądanie i aktualizowanie własnych danych w zakresie przyznanych uprawnień. & Pasażer, pracownik & Średni & \textbf{Źródło:} S01\par\textbf{Akceptacja:} Użytkownik może odczytać i zmienić dozwolone dane własnego konta, ale nie może modyfikować danych innego użytkownika.\\\hline
+WF-005 & Zarządzanie rolami & System musi umożliwiać administratorowi przypisywanie i modyfikowanie ról użytkowników. & Administrator systemu & Wysoki & \textbf{Źródło:} UC03, HU-SYS-05, HU-SYS-06\par\textbf{Akceptacja:} Administrator może przypisać lub zmienić rolę, a system zapisuje zmianę i egzekwuje wynikające z niej uprawnienia.\\\hline
+WF-063 & Zarządzanie użytkownikami & System musi umożliwiać administratorowi tworzenie, przeglądanie, edytowanie i dezaktywowanie kont użytkowników. & Administrator systemu & Wysoki & \textbf{Źródło:} UC03, HU-SYS-02, HU-SYS-03, HU-SYS-04\par\textbf{Akceptacja:} Administrator może utworzyć, zmienić lub dezaktywować konto; system blokuje powtórzenie unikalnego identyfikatora logowania.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Portal pasażera i rezerwacje}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- portal pasażera i rezerwacje}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-006 & Wyszukiwanie lotów & System musi umożliwiać wyszukiwanie lotów według lotniska wylotu, lotniska docelowego i daty. & Pasażer & Wysoki & \textbf{Źródło:} HU-03; UC3\par\textbf{Akceptacja:} Dla poprawnych kryteriów system zwraca pasujące loty, a dla braku wyników wyświetla czytelny komunikat.\\\hline
-WF-007 & Szczegóły lotu & System musi prezentować szczegółowe informacje dotyczące wybranego lotu. & Pasażer & Wysoki & \textbf{Źródło:} HU-03; UC3\par\textbf{Akceptacja:} Wybrany lot prezentuje co najmniej numer, trasę, datę, planowane godziny i aktualny status.\\\hline
-WF-008 & Tworzenie rezerwacji & System musi umożliwiać utworzenie rezerwacji dla wybranego lotu, jeżeli dostępne są miejsca. & Pasażer & Wysoki & \textbf{Źródło:} HU-05; PU-01; UC5\par\textbf{Akceptacja:} Po zatwierdzeniu poprawnych danych system tworzy rezerwację z unikalnym numerem i statusem oczekującym na płatność.\\\hline
-WF-009 & Wybór miejsca & System powinien umożliwiać pasażerowi wybór dostępnego miejsca w samolocie lub przydzielić miejsce automatycznie, jeśli wybór nie jest dostępny. & Pasażer & Średni & \textbf{Źródło:} HU-07; PU-02; UC11\par\textbf{Akceptacja:} System prezentuje dostępne miejsca i nie pozwala przypisać miejsca zajętego; przy automatycznym przydziale zapisuje wybrane miejsce.\\\hline
-WF-010 & Anulowanie rezerwacji & System musi umożliwiać anulowanie rezerwacji zgodnie z obowiązującymi zasadami. & Pasażer, uprawniony pracownik & Średni & \textbf{Źródło:} HU-06; UC9\par\textbf{Akceptacja:} Uprawniony użytkownik może anulować rezerwację spełniającą warunki anulowania, a jej status zostaje zmieniony na anulowany.\\\hline
-WF-011 & Weryfikacja miejsc & System musi sprawdzać dostępność miejsc przed zatwierdzeniem rezerwacji i zapobiegać podwójnemu przydziałowi. & System & Wysoki & \textbf{Źródło:} HU-05; PU-01; UC5\par\textbf{Akceptacja:} Dwie równoczesne próby rezerwacji tego samego miejsca nie mogą zakończyć się jego przypisaniem do dwóch aktywnych rezerwacji.\\\hline
-WF-051 & Zgłaszanie bagażu & System musi umożliwiać pasażerowi zgłoszenie bagażu powiązanego z jego rezerwacją. & Pasażer & Średni & \textbf{Źródło:} HU-09; UC14\par\textbf{Akceptacja:} Pasażer może zgłosić bagaż do własnej rezerwacji, a system zapisuje zgłoszenie i udostępnia je uprawnionym pracownikom.\\\hline
-WF-052 & Zamawianie usług dodatkowych & System musi umożliwiać pasażerowi przeglądanie dostępnych usług dodatkowych i składanie zamówień powiązanych z rezerwacją. & Pasażer & Średni & \textbf{Źródło:} HU-09; UC15\par\textbf{Akceptacja:} Pasażer może wybrać dostępną usługę i przypisać ją do rezerwacji, a system zapisuje zamówienie i jego status.\\\hline
-WF-053 & Składanie reklamacji & System musi umożliwiać pasażerowi złożenie reklamacji dotyczącej obsługi lotniska, lotu, rezerwacji lub bagażu. & Pasażer; pracownik administracji & Średni & \textbf{Źródło:} HU-09; UC16\par\textbf{Akceptacja:} Pasażer może przesłać reklamację z wymaganymi informacjami, a system nadaje jej identyfikator i zapisuje ją w rejestrze.\\\hline
-WF-054 & Zarządzanie rezerwacją & System musi umożliwiać pasażerowi przeglądanie szczegółów własnej rezerwacji i wykonywanie dostępnych operacji związanych z jej obsługą. & Pasażer & Wysoki & \textbf{Źródło:} HU-06; UC8\par\textbf{Akceptacja:} Pasażer może wyświetlić szczegóły własnej rezerwacji, a system odmawia dostępu do rezerwacji innych użytkowników.\\\hline
+WF-006 & Wyszukiwanie lotów & System musi umożliwiać wyszukiwanie lotów według lotniska wylotu, lotniska docelowego i daty. & Pasażer & Wysoki & \textbf{Źródło:} UC06, HU-PAS-03\par\textbf{Akceptacja:} Dla poprawnych kryteriów system zwraca pasujące loty, a dla braku wyników wyświetla czytelny komunikat.\\\hline
+WF-007 & Szczegóły lotu & System musi prezentować szczegółowe informacje dotyczące wybranego lotu. & Pasażer & Wysoki & \textbf{Źródło:} UC06, HU-PAS-04, HU-ODP-09\par\textbf{Akceptacja:} Wybrany lot prezentuje co najmniej numer, trasę, datę, planowane godziny i aktualny status.\\\hline
+WF-008 & Tworzenie rezerwacji & System musi umożliwiać utworzenie rezerwacji dla wybranego lotu, jeżeli dostępne są miejsca. & Pasażer & Wysoki & \textbf{Źródło:} UC07, PU-01, HU-PAS-05\par\textbf{Akceptacja:} Po zatwierdzeniu poprawnych danych system tworzy rezerwację z unikalnym numerem i statusem oczekującym na płatność.\\\hline
+WF-009 & Wybór miejsca & System powinien umożliwiać pasażerowi wybór dostępnego miejsca w samolocie lub przydzielić miejsce automatycznie, jeśli wybór nie jest dostępny. & Pasażer & Średni & \textbf{Źródło:} UC09, UC11, PU-02, HU-PAS-07\par\textbf{Akceptacja:} System prezentuje dostępne miejsca i nie pozwala przypisać miejsca zajętego; przy automatycznym przydziale zapisuje wybrane miejsce.\\\hline
+WF-010 & Anulowanie rezerwacji & System musi umożliwiać anulowanie rezerwacji zgodnie z obowiązującymi zasadami. & Pasażer, uprawniony pracownik & Średni & \textbf{Źródło:} UC08, HU-PAS-08\par\textbf{Akceptacja:} Uprawniony użytkownik może anulować rezerwację spełniającą warunki anulowania, a jej status zostaje zmieniony na anulowany.\\\hline
+WF-011 & Weryfikacja miejsc & System musi sprawdzać dostępność miejsc przed zatwierdzeniem rezerwacji i zapobiegać podwójnemu przydziałowi. & System & Wysoki & \textbf{Źródło:} UC07, UC09, PU-01, HU-PAS-05, HU-PAS-07\par\textbf{Akceptacja:} Przy ostatnim wolnym miejscu tylko jedna z równoczesnych rezerwacji uzyskuje PNR. Dwa równoczesne wybory tego samego fotela na jednym locie dają jeden aktywny przydział.\\\hline
+WF-051 & Zgłaszanie bagażu & System musi umożliwiać pasażerowi zgłoszenie bagażu powiązanego z jego rezerwacją. & Pasażer & Średni & \textbf{Źródło:} UC13\par\textbf{Akceptacja:} Pasażer może zgłosić bagaż do własnej rezerwacji, a system zapisuje zgłoszenie i udostępnia je uprawnionym pracownikom.\\\hline
+WF-052 & Zamawianie usług dodatkowych & System musi umożliwiać pasażerowi przeglądanie dostępnych usług dodatkowych i składanie zamówień powiązanych z rezerwacją. & Pasażer & Średni & \textbf{Źródło:} UC13, S08\par\textbf{Akceptacja:} Pasażer może wybrać dostępną usługę i przypisać ją do rezerwacji, a system zapisuje zamówienie i jego status.\\\hline
+WF-053 & Składanie reklamacji & Pasażer może złożyć reklamację dotyczącą usługi, lotu, rezerwacji lub bagażu. Uprawniony pracownik może ją rozpatrzyć i przekazać odpowiedź. & Pasażer; pracownik administracji & Średni & \textbf{Źródło:} UC36, UC40, HU-PAS-11, HU-ADM-06, HU-ADM-07\par\textbf{Akceptacja:} Pasażer może przesłać reklamację z wymaganymi informacjami, a system nadaje jej identyfikator. Po rozpatrzeniu pasażer otrzymuje status i odpowiedź.\\\hline
+WF-054 & Zarządzanie rezerwacją & System musi umożliwiać pasażerowi przeglądanie szczegółów własnej rezerwacji i wykonywanie dostępnych operacji związanych z jej obsługą. & Pasażer & Wysoki & \textbf{Źródło:} UC08, UC14, HU-PAS-08, HU-ODP-02\par\textbf{Akceptacja:} Pasażer może wyświetlić szczegóły własnej rezerwacji, a system odmawia dostępu do rezerwacji innych użytkowników.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Obsługa płatności}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- obsługa płatności}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-012 & Inicjowanie płatności & System musi umożliwiać rozpoczęcie płatności za utworzoną rezerwację. & Pasażer, system płatności & Wysoki & \textbf{Źródło:} HU-05; PU-01; UC6–UC7\par\textbf{Akceptacja:} Dla rezerwacji oczekującej na płatność system tworzy żądanie płatności z prawidłową kwotą i identyfikatorem rezerwacji.\\\hline
-WF-013 & Weryfikacja płatności & System musi odbierać i przetwarzać informację o wyniku transakcji z zewnętrznego systemu płatności. & Zewnętrzny system płatności & Wysoki & \textbf{Źródło:} HU-05; PU-01; UC7\par\textbf{Akceptacja:} Potwierdzenie i odrzucenie płatności są prawidłowo rozpoznawane, a komunikat z nieznanym identyfikatorem nie zmienia rezerwacji.\\\hline
-WF-014 & Rejestrowanie transakcji & System musi zapisywać informacje o statusie, kwocie, dacie i identyfikatorze transakcji. & System & Wysoki & \textbf{Źródło:} HU-05; PU-01; UC6–UC7\par\textbf{Akceptacja:} Każda rozpoczęta transakcja ma zapisany identyfikator i status, a wynik płatności aktualizuje jej zapis.\\\hline
+WF-012 & Inicjowanie płatności & System musi umożliwiać rozpoczęcie płatności za utworzoną rezerwację. & Pasażer, system płatności & Wysoki & \textbf{Źródło:} UC10, PU-01, HU-PAS-06\par\textbf{Akceptacja:} Dla rezerwacji oczekującej na płatność system tworzy żądanie płatności z prawidłową kwotą i identyfikatorem rezerwacji.\\\hline
+WF-013 & Weryfikacja płatności & System musi odbierać i przetwarzać informację o wyniku transakcji z zewnętrznego systemu płatności. & Zewnętrzny system płatności & Wysoki & \textbf{Źródło:} UC10, PU-01, HU-PAS-06\par\textbf{Akceptacja:} Potwierdzenie i odrzucenie płatności są prawidłowo rozpoznawane, a komunikat z nieznanym identyfikatorem nie zmienia rezerwacji.\\\hline
+WF-014 & Rejestrowanie transakcji & System musi zapisywać informacje o statusie, kwocie, dacie i identyfikatorze transakcji. & System & Wysoki & \textbf{Źródło:} UC10, PU-01, HU-PAS-06, HU-ADM-05\par\textbf{Akceptacja:} Każda rozpoczęta transakcja ma zapisany identyfikator i status, a wynik płatności aktualizuje jej zapis.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Odprawa pasażerów}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- odprawa pasażerów}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-015 & Odprawa online & System musi umożliwiać pasażerowi przeprowadzenie odprawy online dla kwalifikującej się rezerwacji. & Pasażer & Wysoki & \textbf{Źródło:} HU-07; PU-02; UC10\par\textbf{Akceptacja:} Pasażer z opłaconą i kwalifikującą się rezerwacją może zakończyć odprawę, a system zapisuje jej status.\\\hline
-WF-016 & Odprawa stanowiskowa & System musi umożliwiać pracownikowi odprawy przeprowadzenie odprawy pasażera na stanowisku. & Pracownik odprawy & Wysoki & \textbf{Źródło:} HU-15; PU-03; UC27\par\textbf{Akceptacja:} Pracownik może odnaleźć rezerwację, zweryfikować pasażera i zarejestrować wynik odprawy.\\\hline
-WF-017 & Generowanie karty pokładowej & System musi generować kartę pokładową po poprawnym zakończeniu odprawy. & System & Wysoki & \textbf{Źródło:} HU-07; HU-08; PU-02; UC12\par\textbf{Akceptacja:} Karta pokładowa jest generowana wyłącznie dla poprawnej rezerwacji z zakończoną odprawą i zawiera dane identyfikujące lot oraz pasażera.\\\hline
-WF-018 & Weryfikacja pasażera & System musi umożliwiać sprawdzenie danych pasażera i jego rezerwacji podczas odprawy. & Pracownik odprawy & Wysoki & \textbf{Źródło:} HU-15; PU-03; UC27\par\textbf{Akceptacja:} Pracownik otrzymuje wynik weryfikacji zgodności danych pasażera z rezerwacją.\\\hline
-WF-055 & Pobieranie karty pokładowej & System musi umożliwiać pasażerowi pobranie wygenerowanej karty pokładowej w udostępnionym formacie, np. PDF z kodem QR. & Pasażer & Wysoki & \textbf{Źródło:} HU-08; UC13\par\textbf{Akceptacja:} Pasażer z zakończoną odprawą może pobrać kartę, natomiast karta dla rezerwacji bez odprawy nie jest udostępniana.\\\hline
+WF-015 & Odprawa online & System musi umożliwiać pasażerowi przeprowadzenie odprawy online dla kwalifikującej się rezerwacji. & Pasażer & Wysoki & \textbf{Źródło:} UC11, PU-02, HU-PAS-09\par\textbf{Akceptacja:} Pasażer z opłaconą i kwalifikującą się rezerwacją może zakończyć odprawę, a system zapisuje jej status.\\\hline
+WF-016 & Odprawa stanowiskowa & System musi umożliwiać pracownikowi odprawy przeprowadzenie odprawy pasażera na stanowisku. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC14, UC16, PU-03, HU-ODP-02, HU-ODP-04\par\textbf{Akceptacja:} Pracownik może odnaleźć rezerwację, zweryfikować pasażera i zarejestrować wynik odprawy.\\\hline
+WF-017 & Generowanie karty pokładowej & System musi generować kartę pokładową po poprawnym zakończeniu odprawy. & System & Wysoki & \textbf{Źródło:} UC11, UC12, UC16, PU-02, HU-PAS-10, HU-ODP-08\par\textbf{Akceptacja:} Karta pokładowa jest generowana wyłącznie dla poprawnej rezerwacji z zakończoną odprawą i zawiera dane identyfikujące lot oraz pasażera.\\\hline
+WF-018 & Weryfikacja pasażera & System musi umożliwiać sprawdzenie danych pasażera i jego rezerwacji podczas odprawy. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC14, UC15, UC16, PU-03, HU-ODP-03\par\textbf{Akceptacja:} Pracownik otrzymuje wynik weryfikacji zgodności danych pasażera z rezerwacją.\\\hline
+WF-055 & Pobieranie karty pokładowej & System musi umożliwiać pasażerowi pobranie wygenerowanej karty pokładowej w udostępnionym formacie, np. PDF z kodem QR. & Pasażer & Wysoki & \textbf{Źródło:} UC12, HU-PAS-10\par\textbf{Akceptacja:} Pasażer z zakończoną odprawą może pobrać kartę, natomiast karta dla rezerwacji bez odprawy nie jest udostępniana.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Zarządzanie lotami i zasobami lotniczymi}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- zarządzanie lotami i zasobami lotniczymi}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-019 & Dodawanie lotu & System musi umożliwiać uprawnionemu kontrolerowi ruchu lotniczego utworzenie nowego lotu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-10; UC17–UC18\par\textbf{Akceptacja:} Po podaniu wymaganych danych uprawniony użytkownik może zapisać nowy lot, któremu system nadaje unikalny identyfikator.\\\hline
-WF-020 & Edycja lotu & System musi umożliwiać uprawnionemu kontrolerowi ruchu lotniczego aktualizację informacji dotyczących zaplanowanego lotu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-10; UC17–UC18\par\textbf{Akceptacja:} Zmiana danych lotu jest zapisywana, a system sprawdza poprawność danych i konflikty zasobów.\\\hline
-WF-021 & Aktualizacja statusu lotu & System musi umożliwiać uprawnionemu użytkownikowi zmianę statusu lotu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-04; HU-12; HU-13; PU-04; UC4, UC24–UC25\par\textbf{Akceptacja:} Zmiana statusu jest zapisywana z datą i użytkownikiem, a nowy status jest widoczny dla uprawnionych odbiorców.\\\hline
-WF-022 & Przypisywanie samolotu & System musi umożliwiać przypisanie samolotu do lotu po sprawdzeniu dostępności. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-11; UC19\par\textbf{Akceptacja:} System umożliwia przypisanie dostępnego samolotu i blokuje przypisanie powodujące konflikt czasowy.\\\hline
-WF-023 & Harmonogram lotów & System musi prezentować harmonogram przylotów i odlotów odpowiednio do uprawnień użytkownika. & Pasażer, kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-04; HU-10; HU-12; UC4, UC17\par\textbf{Akceptacja:} Użytkownik może wyświetlić loty według daty i kierunku wraz z aktualnym statusem oraz planowanymi godzinami.\\\hline
-WF-024 & Wykrywanie konfliktów & System musi wykrywać konflikty czasowe i zasobowe podczas planowania operacji lotniczych. & System & Wysoki & \textbf{Źródło:} HU-11; UC19–UC21\par\textbf{Akceptacja:} Próba przypisania zajętego zasobu w kolidującym przedziale czasu jest odrzucana z informacją o konflikcie.\\\hline
-WF-040 & Zarządzanie liniami lotniczymi & System musi umożliwiać uprawnionemu kontrolerowi przeglądanie, dodawanie i aktualizowanie danych linii lotniczych obsługujących lotnisko. & Kontroler ruchu lotniczego & Średni & \textbf{Źródło:} HU-14; UC26\par\textbf{Akceptacja:} Uprawniony użytkownik może dodać linię lotniczą i zmienić jej dane, a system zapisuje aktualne informacje.\\\hline
-WF-056 & Przydzielanie pasa startowego & System musi umożliwiać kontrolerowi przypisanie dostępnego pasa startowego do operacji lotniczej z uwzględnieniem harmonogramu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-11; UC20\par\textbf{Akceptacja:} Kontroler może przypisać dostępny pas, a system blokuje przypisanie powodujące konflikt z inną operacją.\\\hline
-WF-057 & Przydzielanie stanowiska postojowego & System musi umożliwiać kontrolerowi przypisanie stanowiska postojowego do samolotu z uwzględnieniem dostępności. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-11; UC21\par\textbf{Akceptacja:} System umożliwia przypisanie wolnego stanowiska i uniemożliwia przypisanie go do dwóch operacji w nakładającym się czasie.\\\hline
-WF-058 & Monitorowanie ruchu lotniczego & System musi umożliwiać kontrolerowi przeglądanie informacji o zaplanowanych i realizowanych operacjach lotniczych oraz ich statusach. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-12; UC22\par\textbf{Akceptacja:} Kontroler może wyświetlić listę lotów wraz z aktualnymi statusami, godzinami i przypisanymi zasobami.\\\hline
-WF-059 & Zatwierdzanie operacji lotniczych & System musi umożliwiać uprawnionemu kontrolerowi rejestrowanie zatwierdzenia operacji startu lub lądowania w zakresie wspomaganym przez system. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} HU-12; UC23\par\textbf{Akceptacja:} System zapisuje zatwierdzenie wraz z datą i identyfikatorem kontrolera; zapis nie zastępuje rzeczywistej decyzji służb ATC.\\\hline
+WF-019 & Dodawanie lotu & System musi umożliwiać uprawnionemu kontrolerowi ruchu lotniczego utworzenie nowego lotu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC21, HU-KON-03\par\textbf{Akceptacja:} Po podaniu wymaganych danych uprawniony użytkownik może zapisać nowy lot, któremu system nadaje unikalny identyfikator.\\\hline
+WF-020 & Edycja lotu & System musi umożliwiać uprawnionemu kontrolerowi ruchu lotniczego aktualizację informacji dotyczących zaplanowanego lotu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC21, HU-KON-04\par\textbf{Akceptacja:} Zmiana danych lotu jest zapisywana, a system sprawdza poprawność danych i konflikty zasobów.\\\hline
+WF-021 & Aktualizacja statusu lotu & M1 musi zapisać dozwoloną zmianę statusu lotu. Terminal może zgłosić rozpoczęcie boardingu. & Kontroler ruchu lotniczego, pracownik terminala & Wysoki & \textbf{Źródło:} UC21, S06, S07, PU-04, HU-KON-06, HU-KON-10, HU-TER-08\par\textbf{Akceptacja:} Zmiana statusu jest zapisywana z datą i użytkownikiem, a nowy status jest widoczny dla uprawnionych odbiorców.\\\hline
+WF-022 & Przypisywanie samolotu & System musi umożliwiać przypisanie samolotu do lotu po sprawdzeniu dostępności. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC21, UC22, HU-KON-05\par\textbf{Akceptacja:} System umożliwia przypisanie dostępnego samolotu i blokuje przypisanie powodujące konflikt czasowy.\\\hline
+WF-023 & Harmonogram lotów & System musi prezentować harmonogram przylotów i odlotów odpowiednio do uprawnień użytkownika. & Pasażer, kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC20, HU-KON-02, HU-KON-07, HU-NAZ-04\par\textbf{Akceptacja:} Użytkownik może wyświetlić loty według daty i kierunku wraz z aktualnym statusem oraz planowanymi godzinami.\\\hline
+WF-024 & Wykrywanie konfliktów & System musi wykrywać konflikty czasowe i zasobowe podczas planowania operacji lotniczych. & System & Wysoki & \textbf{Źródło:} UC22, UC23, HU-KON-08, HU-KON-09\par\textbf{Akceptacja:} Próba przypisania zajętego zasobu w kolidującym przedziale czasu jest odrzucana z informacją o konflikcie.\\\hline
+WF-040 & Zarządzanie liniami lotniczymi & System musi umożliwiać uprawnionemu kontrolerowi przeglądanie, dodawanie i aktualizowanie danych linii lotniczych obsługujących lotnisko. & Kontroler ruchu lotniczego & Średni & \textbf{Źródło:} S02\par\textbf{Akceptacja:} Uprawniony użytkownik może dodać linię lotniczą i zmienić jej dane, a system zapisuje aktualne informacje.\\\hline
+WF-056 & Przydzielanie pasa startowego & System musi umożliwiać kontrolerowi przypisanie dostępnego pasa startowego do operacji lotniczej z uwzględnieniem harmonogramu. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC22, HU-KON-08, HU-KON-09\par\textbf{Akceptacja:} Kontroler może przypisać dostępny pas, a system blokuje przypisanie powodujące konflikt z inną operacją.\\\hline
+WF-057 & Przydzielanie stanowiska postojowego & System musi umożliwiać kontrolerowi przypisanie stanowiska postojowego do samolotu z uwzględnieniem dostępności. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC22, HU-KON-08, HU-KON-09\par\textbf{Akceptacja:} System umożliwia przypisanie wolnego stanowiska i uniemożliwia przypisanie go do dwóch operacji w nakładającym się czasie.\\\hline
+WF-058 & Monitorowanie ruchu lotniczego & System musi umożliwiać kontrolerowi przeglądanie informacji o zaplanowanych i realizowanych operacjach lotniczych oraz ich statusach. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} UC20, HU-KON-02, HU-KON-07\par\textbf{Akceptacja:} Kontroler może wyświetlić listę lotów wraz z aktualnymi statusami, godzinami i przypisanymi zasobami.\\\hline
+WF-059 & Zatwierdzanie operacji lotniczych & System musi umożliwiać uprawnionemu kontrolerowi rejestrowanie zatwierdzenia operacji startu lub lądowania w zakresie wspomaganym przez system. & Kontroler ruchu lotniczego & Wysoki & \textbf{Źródło:} S03\par\textbf{Akceptacja:} System zapisuje zatwierdzenie wraz z datą i identyfikatorem kontrolera; zapis nie zastępuje rzeczywistej decyzji służb ATC.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Zarządzanie terminalem i bagażem}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- zarządzanie terminalem i bagażem}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-025 & Zarządzanie bramkami & System musi umożliwiać przypisywanie i zmianę bramek dla lotów. & Pracownik terminala & Wysoki & \textbf{Źródło:} HU-17; UC30–UC31\par\textbf{Akceptacja:} Pracownik może przypisać wolną bramkę do lotu, a system blokuje kolidujące przypisania.\\\hline
-WF-026 & Zarządzanie stanowiskami odprawy & System musi umożliwiać przydzielanie stanowisk odprawy do obsługiwanych lotów. & Pracownik terminala & Średni & \textbf{Źródło:} HU-17; UC55\par\textbf{Akceptacja:} Pracownik może przypisać dostępne stanowisko do lotu, a system zapisuje przypisanie i wykrywa konflikt czasowy.\\\hline
-WF-027 & Rejestrowanie bagażu & System musi umożliwiać rejestrowanie bagażu przypisanego do pasażera i jego rezerwacji. & Pracownik odprawy & Wysoki & \textbf{Źródło:} HU-16; PU-03; UC28\par\textbf{Akceptacja:} Każdy przyjęty bagaż otrzymuje unikalny identyfikator powiązany z pasażerem i lotem.\\\hline
-WF-028 & Status bagażu & System musi umożliwiać aktualizowanie i przeglądanie statusu bagażu na kolejnych etapach obsługi. & Pracownik obsługi naziemnej & Średni & \textbf{Źródło:} HU-19; UC34\par\textbf{Akceptacja:} Uprawniony pracownik może odczytać aktualny status bagażu i zarejestrować dozwoloną zmianę statusu.\\\hline
-WF-029 & Wejście na pokład & System musi umożliwiać weryfikację karty pokładowej podczas wejścia pasażera na pokład. & Pracownik odprawy & Wysoki & \textbf{Źródło:} HU-18; UC32\par\textbf{Akceptacja:} System potwierdza wejście pasażera tylko raz i tylko dla ważnej karty przypisanej do danego lotu.\\\hline
-WF-060 & Drukowanie etykiet bagażowych & System musi umożliwiać generowanie i drukowanie etykiet bagażowych z unikalnym identyfikatorem i powiązaniem z lotem. & Pracownik odprawy & Wysoki & \textbf{Źródło:} HU-16; UC29\par\textbf{Akceptacja:} Dla zarejestrowanego bagażu system generuje etykietę z unikalnym identyfikatorem możliwą do wydrukowania.\\\hline
-WF-061 & Zarządzanie przepływem pasażerów & System musi umożliwiać pracownikowi terminala monitorowanie i wspomaganie organizacji przepływu pasażerów w terminalu. & Pracownik terminala & Średni & \textbf{Źródło:} HU-17; UC33\par\textbf{Akceptacja:} Pracownik może przeglądać informacje o obsługiwanych obszarach i aktualizować dane dotyczące organizacji przepływu.\\\hline
-WF-062 & Obsługa zagubionego bagażu & System musi umożliwiać rejestrowanie zgłoszeń zagubionego bagażu, wyszukiwanie informacji i aktualizowanie statusu zgłoszenia. & Pracownik odprawy & Średni & \textbf{Źródło:} HU-20; UC35\par\textbf{Akceptacja:} Pracownik może zarejestrować zgłoszenie, wyszukać je po identyfikatorze i zmienić jego status.\\\hline
+WF-025 & Zarządzanie bramkami & System musi umożliwiać przypisywanie i zmianę bramek dla lotów. & Pracownik terminala & Wysoki & \textbf{Źródło:} UC24, S07, HU-TER-02, HU-TER-03, HU-TER-04\par\textbf{Akceptacja:} Pracownik może przypisać wolną bramkę do lotu, a system blokuje kolidujące przypisania.\\\hline
+WF-026 & Zarządzanie stanowiskami odprawy & System musi umożliwiać przydzielanie stanowisk odprawy do obsługiwanych lotów. & Pracownik terminala & Średni & \textbf{Źródło:} UC24, HU-TER-05, HU-TER-06\par\textbf{Akceptacja:} Pracownik może przypisać dostępne stanowisko do lotu, a system zapisuje przypisanie i wykrywa konflikt czasowy.\\\hline
+WF-027 & Rejestrowanie bagażu & System musi umożliwiać rejestrowanie bagażu przypisanego do pasażera i jego rezerwacji. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC17, PU-03, HU-ODP-05\par\textbf{Akceptacja:} Każdy przyjęty bagaż otrzymuje unikalny identyfikator powiązany z pasażerem i lotem.\\\hline
+WF-028 & Status bagażu & System musi umożliwiać aktualizowanie i przeglądanie statusu bagażu na kolejnych etapach obsługi. & Pracownik obsługi naziemnej & Średni & \textbf{Źródło:} UC19, UC28, HU-NAZ-06, HU-NAZ-07\par\textbf{Akceptacja:} Uprawniony pracownik może odczytać aktualny status bagażu i zarejestrować dozwoloną zmianę statusu.\\\hline
+WF-029 & Wejście na pokład & System musi umożliwiać weryfikację karty pokładowej podczas wejścia pasażera na pokład. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC18, S07\par\textbf{Akceptacja:} System potwierdza wejście pasażera tylko raz i tylko dla ważnej karty przypisanej do danego lotu.\\\hline
+WF-060 & Drukowanie etykiet bagażowych & System musi umożliwiać generowanie i drukowanie etykiet bagażowych z unikalnym identyfikatorem i powiązaniem z lotem. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC17, HU-ODP-06\par\textbf{Akceptacja:} Dla zarejestrowanego bagażu system generuje etykietę z unikalnym identyfikatorem możliwą do wydrukowania.\\\hline
+WF-061 & Zarządzanie przepływem pasażerów & System musi umożliwiać pracownikowi terminala monitorowanie i wspomaganie organizacji przepływu pasażerów w terminalu. & Pracownik terminala & Średni & \textbf{Źródło:} UC25, HU-TER-07, HU-TER-09\par\textbf{Akceptacja:} Pracownik może przeglądać informacje o obsługiwanych obszarach i aktualizować dane dotyczące organizacji przepływu.\\\hline
+WF-062 & Obsługa zagubionego bagażu & System musi umożliwiać rejestrowanie zgłoszeń zagubionego bagażu, wyszukiwanie informacji i aktualizowanie statusu zgłoszenia. & Pracownik odprawy & Średni & \textbf{Źródło:} UC19, HU-ODP-10\par\textbf{Akceptacja:} Pracownik może zarejestrować zgłoszenie, wyszukać je po identyfikatorze i zmienić jego status.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Obsługa naziemna i personel}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- obsługa naziemna i personel}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-030 & Zarządzanie personelem & System musi umożliwiać uprawnionemu pracownikowi administracji dodawanie i aktualizowanie danych pracowników. & Pracownik administracji & Średni & \textbf{Źródło:} HU-23; UC39\par\textbf{Akceptacja:} Uprawniony pracownik może dodać lub zaktualizować dane pracownika, a system waliduje wymagane pola.\\\hline
-WF-031 & Przydzielanie zadań & System musi umożliwiać uprawnionemu pracownikowi administracji przydzielanie zadań pracownikom obsługi naziemnej. & Pracownik administracji & Wysoki & \textbf{Źródło:} HU-23; UC40\par\textbf{Akceptacja:} Zadanie może zostać przypisane aktywnemu pracownikowi, a przypisanie zawiera termin, opis i status.\\\hline
-WF-032 & Aktualizacja statusu zadania & System musi umożliwiać pracownikowi obsługi naziemnej aktualizowanie statusu przypisanego zadania. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} HU-23; UC40\par\textbf{Akceptacja:} Pracownik może zmienić status własnego zadania na dozwolony kolejny status, a system zapisuje zmianę.\\\hline
-WF-033 & Przeglądanie zadań & System musi umożliwiać pracownikowi przeglądanie listy przypisanych mu zadań. & Pracownik obsługi naziemnej & Średni & \textbf{Źródło:} HU-23; UC40\par\textbf{Akceptacja:} Zalogowany pracownik widzi zadania przypisane do siebie wraz z terminem, opisem i statusem.\\\hline
-WF-034 & Rejestrowanie usterek & System musi umożliwiać zgłaszanie usterek infrastruktury i wyposażenia lotniskowego. & Pracownik techniczny & Średni & \textbf{Źródło:} HU-24; UC42\par\textbf{Akceptacja:} Zgłoszenie usterki otrzymuje identyfikator i zawiera opis, lokalizację, datę oraz status.\\\hline
-WF-041 & Przygotowanie samolotu do lotu & System musi umożliwiać pracownikowi obsługi naziemnej przeglądanie i realizowanie czynności związanych z przygotowaniem samolotu do kolejnego lotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} HU-21; UC36\par\textbf{Akceptacja:} Pracownik może wyświetlić listę czynności przygotowawczych, aktualizować ich statusy i oznaczyć zakończenie przygotowania.\\\hline
-WF-042 & Obsługa samolotu po lądowaniu & System musi umożliwiać pracownikowi obsługi naziemnej rejestrowanie i koordynowanie czynności wykonywanych po lądowaniu samolotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} HU-21; UC37\par\textbf{Akceptacja:} Pracownik może zarejestrować rozpoczęcie i zakończenie czynności obsługi samolotu po lądowaniu.\\\hline
-WF-043 & Załadunek i rozładunek bagażu & System musi umożliwiać pracownikowi obsługi naziemnej rejestrowanie czynności związanych z załadunkiem i rozładunkiem bagażu przypisanego do lotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} HU-22; UC38\par\textbf{Akceptacja:} Pracownik może zarejestrować rozpoczęcie i zakończenie załadunku lub rozładunku, a system aktualizuje status obsługi bagażu.\\\hline
-WF-044 & Planowanie sprzątania & System musi umożliwiać pracownikowi technicznemu planowanie czynności sprzątania obszarów lotniska i aktualizowanie ich statusu. & Pracownik techniczny & Średni & \textbf{Źródło:} HU-25; UC41\par\textbf{Akceptacja:} Pracownik może utworzyć zadanie sprzątania, wskazać obszar i termin oraz zaktualizować status realizacji.\\\hline
-WF-045 & Przeprowadzanie przeglądów technicznych & System musi umożliwiać pracownikowi technicznemu rejestrowanie przeglądów infrastruktury i wyposażenia oraz zapisywanie ich wyników. & Pracownik techniczny & Średni & \textbf{Źródło:} HU-24; UC43\par\textbf{Akceptacja:} Pracownik może utworzyć wpis przeglądu, określić wynik i zapisać informacje o wykrytych nieprawidłowościach.\\\hline
-WF-046 & Zarządzanie wyposażeniem & System musi umożliwiać pracownikowi technicznemu przeglądanie i aktualizowanie informacji o wyposażeniu lotniska, w tym jego lokalizacji i statusie technicznym. & Pracownik techniczny & Średni & \textbf{Źródło:} HU-25; UC44\par\textbf{Akceptacja:} Pracownik może wyszukać element wyposażenia, wyświetlić jego dane i zaktualizować status lub lokalizację.\\\hline
+WF-030 & Zarządzanie personelem & System musi umożliwiać uprawnionemu pracownikowi administracji dodawanie i aktualizowanie danych pracowników. & Pracownik administracji & Średni & \textbf{Źródło:} UC32, HU-ADM-08\par\textbf{Akceptacja:} Uprawniony pracownik może dodać lub zaktualizować dane pracownika, a system waliduje wymagane pola.\\\hline
+WF-031 & Przydzielanie zadań & System musi umożliwiać uprawnionemu pracownikowi administracji przydzielanie zadań pracownikom obsługi naziemnej. & Pracownik administracji & Wysoki & \textbf{Źródło:} UC39, HU-NAZ-02, HU-ADM-09\par\textbf{Akceptacja:} Zadanie otrzymuje pracownik dostępny w danym okresie, z odpowiednimi kwalifikacjami. Kolizja grafiku lub brak kwalifikacji powoduje odmowę przydziału.\\\hline
+WF-032 & Aktualizacja statusu zadania & System musi umożliwiać pracownikowi obsługi naziemnej aktualizowanie statusu przypisanego zadania. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} UC38, HU-NAZ-03, HU-NAZ-09\par\textbf{Akceptacja:} Pracownik może zmienić status własnego zadania na dozwolony kolejny status, a system zapisuje zmianę.\\\hline
+WF-033 & Przeglądanie zadań & System musi umożliwiać pracownikowi przeglądanie listy przypisanych mu zadań. & Pracownik obsługi naziemnej & Średni & \textbf{Źródło:} UC38, HU-NAZ-02, HU-ADM-09\par\textbf{Akceptacja:} Zalogowany pracownik widzi zadania przypisane do siebie wraz z terminem, opisem i statusem.\\\hline
+WF-034 & Rejestrowanie usterek & System musi umożliwiać zgłaszanie usterek infrastruktury i wyposażenia lotniskowego. & Pracownik techniczny & Średni & \textbf{Źródło:} UC29, HU-TEC-03, HU-TEC-04\par\textbf{Akceptacja:} Zgłoszenie usterki otrzymuje identyfikator i zawiera opis, lokalizację, datę oraz status.\\\hline
+WF-041 & Przygotowanie samolotu do lotu & System musi umożliwiać pracownikowi obsługi naziemnej przeglądanie i realizowanie czynności związanych z przygotowaniem samolotu do kolejnego lotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} UC27, HU-NAZ-08, HU-NAZ-10\par\textbf{Akceptacja:} Pracownik może wyświetlić listę czynności przygotowawczych, aktualizować ich statusy i oznaczyć zakończenie przygotowania.\\\hline
+WF-042 & Obsługa samolotu po lądowaniu & System musi umożliwiać pracownikowi obsługi naziemnej rejestrowanie i koordynowanie czynności wykonywanych po lądowaniu samolotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} UC26, HU-NAZ-08\par\textbf{Akceptacja:} Pracownik może zarejestrować rozpoczęcie i zakończenie czynności obsługi samolotu po lądowaniu.\\\hline
+WF-043 & Załadunek i rozładunek bagażu & System musi umożliwiać pracownikowi obsługi naziemnej rejestrowanie czynności związanych z załadunkiem i rozładunkiem bagażu przypisanego do lotu. & Pracownik obsługi naziemnej & Wysoki & \textbf{Źródło:} UC28, HU-NAZ-06, HU-NAZ-07\par\textbf{Akceptacja:} Pracownik może zarejestrować rozpoczęcie i zakończenie załadunku lub rozładunku, a system aktualizuje status obsługi bagażu.\\\hline
+WF-044 & Planowanie sprzątania & System musi umożliwiać pracownikowi technicznemu planowanie czynności sprzątania obszarów lotniska i aktualizowanie ich statusu. & Pracownik techniczny & Średni & \textbf{Źródło:} S04\par\textbf{Akceptacja:} Pracownik może utworzyć zadanie sprzątania, wskazać obszar i termin oraz zaktualizować status realizacji.\\\hline
+WF-045 & Przeprowadzanie przeglądów technicznych & System musi umożliwiać pracownikowi technicznemu rejestrowanie przeglądów infrastruktury i wyposażenia oraz zapisywanie ich wyników. & Pracownik techniczny & Średni & \textbf{Źródło:} UC30, HU-TEC-06, HU-TEC-07\par\textbf{Akceptacja:} Pracownik może utworzyć wpis przeglądu, określić wynik i zapisać informacje o wykrytych nieprawidłowościach.\\\hline
+WF-046 & Zarządzanie wyposażeniem & System musi umożliwiać pracownikowi technicznemu przeglądanie i aktualizowanie informacji o wyposażeniu lotniska, w tym jego lokalizacji i statusie technicznym. & Pracownik techniczny & Średni & \textbf{Źródło:} UC30, HU-TEC-02, HU-TEC-08, HU-TEC-09\par\textbf{Akceptacja:} Pracownik może wyszukać element wyposażenia, wyświetlić jego dane i zaktualizować status lub lokalizację.\\\hline
 \end{longtable}
 \normalsize
 
 \section{Bezpieczeństwo i administracja}
 \small
-\begin{longtable}{|p{1.05cm}|p{2.15cm}|p{3.35cm}|p{1.75cm}|p{0.95cm}|p{4.05cm}|}
+\begin{longtable}{|P{1.45cm}|P{2.1cm}|P{3.20cm}|P{1.85cm}|P{1.80cm}|P{4.17cm}|}
 \caption{Wymagania funkcjonalne -- bezpieczeństwo i administracja}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endfirsthead
 \hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis} & \textbf{Aktor} & \textbf{Priorytet} & \textbf{Źródło i kryterium akceptacji}\\\hline
 \endhead
-WF-035 & Kontrola dostępu & System musi weryfikować uprawnienia użytkownika przed wykonaniem operacji chronionej, zgodnie z przypisaną mu rolą. & System & Wysoki & \textbf{Źródło:} HU-28; UC49\par\textbf{Akceptacja:} Użytkownik bez wymaganej roli nie może wykonać operacji chronionej, a próba jest odnotowana.\\\hline
-WF-036 & Rejestrowanie zdarzeń & System musi zapisywać istotne zdarzenia dotyczące bezpieczeństwa, operacji i działania systemu. & System & Wysoki & \textbf{Źródło:} HU-31; UC53\par\textbf{Akceptacja:} Dla wskazanych zdarzeń powstaje wpis zawierający co najmniej czas, rodzaj zdarzenia i identyfikator użytkownika lub procesu.\\\hline
-WF-037 & Obsługa incydentów & System musi umożliwiać pracownikowi bezpieczeństwa i ratownictwa rejestrowanie, przeglądanie i aktualizowanie zgłoszeń dotyczących incydentów. & Pracownik bezpieczeństwa i ratownictwa & Średni & \textbf{Źródło:} HU-27; PU-05; UC46–UC47\par\textbf{Akceptacja:} Pracownik może utworzyć incydent, nadać mu status i uzupełnić opis; system zapisuje historię zmian.\\\hline
-WF-038 & Generowanie raportów & System musi umożliwiać generowanie raportów dotyczących lotów, rezerwacji i operacji lotniskowych. & Pracownik administracji & Średni & \textbf{Źródło:} HU-30; UC52\par\textbf{Akceptacja:} Użytkownik może wybrać dostępny typ raportu i zakres dat, a system generuje zestawienie zgodne z filtrami.\\\hline
-WF-039 & Przeglądanie dziennika zdarzeń & System musi umożliwiać administratorowi przeglądanie zarejestrowanych zdarzeń systemowych i operacyjnych oraz filtrowanie ich. & Administrator systemu & Średni & \textbf{Źródło:} HU-31; UC53\par\textbf{Akceptacja:} Administrator może filtrować wpisy według daty, rodzaju zdarzenia i użytkownika oraz otworzyć szczegóły wpisu.\\\hline
-WF-047 & Monitorowanie bezpieczeństwa lotniska & System musi umożliwiać pracownikowi bezpieczeństwa przeglądanie informacji o zdarzeniach i zgłoszeniach dotyczących bezpieczeństwa lotniska. & Pracownik bezpieczeństwa i ratownictwa & Wysoki & \textbf{Źródło:} HU-26; PU-05; UC45\par\textbf{Akceptacja:} Pracownik może wyświetlić listę zdarzeń, filtrować je według statusu lub kategorii i przejść do szczegółów.\\\hline
-WF-048 & Zarządzanie konfiguracją systemu & System musi umożliwiać administratorowi przeglądanie i modyfikowanie ustawień konfiguracyjnych zgodnie z uprawnieniami. & Administrator systemu & Wysoki & \textbf{Źródło:} HU-29; UC50\par\textbf{Akceptacja:} Administrator może zmienić dozwolone ustawienia, a system zapisuje zmianę i identyfikator wykonującego ją użytkownika.\\\hline
-WF-049 & Zarządzanie finansami i rozliczeniami & System musi umożliwiać pracownikowi administracji przeglądanie i analizowanie danych dotyczących płatności, przychodów i rozliczeń. & Pracownik administracji & Średni & \textbf{Źródło:} HU-30; UC51\par\textbf{Akceptacja:} Pracownik może wyświetlić zestawienie transakcji i danych rozliczeniowych za wybrany okres.\\\hline
-WF-050 & Wysyłanie powiadomień & System musi przekazywać komunikaty do zewnętrznego systemu powiadomień w celu informowania odbiorców o istotnych zmianach. & System obsługi lotniska; zewnętrzny system powiadomień & Wysoki & \textbf{Źródło:} HU-13; HU-31; PU-04; UC54\par\textbf{Akceptacja:} System przekazuje komunikat do usługi zewnętrznej, a przy błędzie zapisuje niepowodzenie i umożliwia ponowienie.\\\hline
+WF-035 & Kontrola dostępu & System musi weryfikować uprawnienia użytkownika przed wykonaniem operacji chronionej, zgodnie z przypisaną mu rolą. & System & Wysoki & \textbf{Źródło:} UC02, UC03, S09, HU-SYS-05, HU-SYS-06\par\textbf{Akceptacja:} Użytkownik bez wymaganej roli nie może wykonać operacji chronionej, a próba jest odnotowana.\\\hline
+WF-036 & Rejestrowanie zdarzeń & System musi zapisywać istotne zdarzenia dotyczące bezpieczeństwa, operacji i działania systemu. & System & Wysoki & \textbf{Źródło:} UC05, S06, S09, HU-SYS-07, HU-KON-10\par\textbf{Akceptacja:} Dla wskazanych zdarzeń powstaje wpis zawierający co najmniej czas, rodzaj zdarzenia i identyfikator użytkownika lub procesu.\\\hline
+WF-037 & Obsługa incydentów & System musi umożliwiać pracownikowi bezpieczeństwa i ratownictwa rejestrowanie, przeglądanie i aktualizowanie zgłoszeń dotyczących incydentów. & Pracownik bezpieczeństwa i ratownictwa & Średni & \textbf{Źródło:} UC31, PU-05, HU-BEZ-03, HU-BEZ-05, HU-BEZ-10\par\textbf{Akceptacja:} Pracownik może utworzyć incydent, nadać mu status i uzupełnić opis; system zapisuje historię zmian.\\\hline
+WF-038 & Generowanie raportów & System udostępnia raporty lotów, rezerwacji i operacji administracji, zestawienia usterek technikom oraz raporty incydentów służbom bezpieczeństwa. & Administracja, technicy, bezpieczeństwo & Średni & \textbf{Źródło:} UC33, HU-ADM-03, HU-ADM-10, HU-TEC-10, HU-BEZ-09\par\textbf{Akceptacja:} Użytkownik może wybrać dostępny typ raportu i zakres dat, a system generuje zestawienie zgodne z filtrami.\\\hline
+WF-039 & Przeglądanie dziennika zdarzeń & System musi umożliwiać administratorowi przeglądanie zarejestrowanych zdarzeń systemowych i operacyjnych oraz filtrowanie ich. & Administrator systemu & Średni & \textbf{Źródło:} UC05, S05, HU-SYS-07, HU-SYS-08, HU-SYS-10\par\textbf{Akceptacja:} Administrator może filtrować wpisy według daty, rodzaju zdarzenia i użytkownika oraz otworzyć szczegóły wpisu.\\\hline
+WF-047 & Monitorowanie bezpieczeństwa lotniska & System musi umożliwiać pracownikowi bezpieczeństwa przeglądanie informacji o zdarzeniach i zgłoszeniach dotyczących bezpieczeństwa lotniska. & Pracownik bezpieczeństwa i ratownictwa & Wysoki & \textbf{Źródło:} UC31, S09, PU-05, HU-BEZ-02, HU-BEZ-07\par\textbf{Akceptacja:} Pracownik może wyświetlić listę zdarzeń, filtrować je według statusu lub kategorii i przejść do szczegółów.\\\hline
+WF-048 & Zarządzanie konfiguracją systemu & System musi umożliwiać administratorowi przeglądanie i modyfikowanie ustawień konfiguracyjnych zgodnie z uprawnieniami. & Administrator systemu & Wysoki & \textbf{Źródło:} UC04, HU-SYS-09\par\textbf{Akceptacja:} Administrator może zmienić dozwolone ustawienia, a system zapisuje zmianę i identyfikator wykonującego ją użytkownika.\\\hline
+WF-049 & Zarządzanie finansami i rozliczeniami & System musi umożliwiać pracownikowi administracji przeglądanie i analizowanie danych dotyczących płatności, przychodów i rozliczeń. & Pracownik administracji & Średni & \textbf{Źródło:} UC34, HU-ADM-05\par\textbf{Akceptacja:} Pracownik może wyświetlić zestawienie transakcji i danych rozliczeniowych za wybrany okres.\\\hline
+WF-050 & Wysyłanie powiadomień & System musi przekazywać komunikaty do zewnętrznego systemu powiadomień w celu informowania odbiorców o istotnych zmianach. & System obsługi lotniska; zewnętrzny system powiadomień & Wysoki & \textbf{Źródło:} UC35, UC37, S10, PU-04, HU-NAZ-05, HU-TER-10, HU-TEC-05, HU-BEZ-08\par\textbf{Akceptacja:} System przekazuje komunikat do usługi zewnętrznej, a przy błędzie zapisuje niepowodzenie i umożliwia ponowienie.\\\hline
 \end{longtable}
 \normalsize
 
-\noindent Wymagania WF-001--WF-063 stanowią łącznie specyfikację funkcjonalną pięciu modułów systemu. Powiązania źródłowe wskazują historie użytkowników (HU), szczegółowe przypadki użycia (PU) i przypadki użycia diagramu UML (UC). Wymagania mogą realizować więcej niż jeden przypadek użycia, jeżeli opisują wspólny mechanizm systemowy.
+\noindent Wymagania WF-001--WF-063 stanowią łącznie specyfikację funkcjonalną sześciu modułów biznesowych i wspólnej infrastruktury CORE. Powiązania źródłowe wskazują historie użytkowników (HU), szczegółowe przypadki użycia (PU), przypadki użycia diagramu UML (UC) oraz scenariusze uzupełniające (S). Wymagania mogą realizować więcej niż jeden przypadek użycia, jeżeli opisują wspólny mechanizm systemowy.
 
 % ================= 4. WYMAGANIA NIEFUNKCJONALNE =================
 \chapter{Wymagania niefunkcjonalne}
@@ -435,17 +435,17 @@ WF-050 & Wysyłanie powiadomień & System musi przekazywać komunikaty do zewnę
 Wymagania niefunkcjonalne określają właściwości jakościowe systemu i warunki jego działania. Ich kategorie przyjęto z uwzględnieniem modelu jakości ISO/IEC 25010 \cite{iso25010}. Podane wartości liczbowe stanowią projektowe cele jakościowe i powinny zostać zweryfikowane podczas testów.
 
 \section{Wydajność i efektywność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- wydajność}\label{tab:wnf-wydajnosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-001 & System musi obsługiwać co najmniej 100 jednoczesnych aktywnych sesji użytkowników. & Test obciążeniowy z 100 sesjami; w trakcie testu system nie może utracić zapisanych danych.\\\hline
-WNF-002 & Czas odpowiedzi standardowych operacji odczytu nie powinien przekraczać 2 sekund przy obciążeniu do 100 aktywnych sesji. & Pomiar czasu odpowiedzi dla zdefiniowanego zestawu operacji; 95\% odpowiedzi nie przekracza 2 sekund.\\\hline
-WNF-003 & Operacje zapisu i aktualizacji danych powinny kończyć się w czasie do 3 sekund, z wyłączeniem czasu odpowiedzi systemów zewnętrznych. & Test wydajności zapisu; 95\% operacji zapisu kończy się w czasie do 3 sekund, bez czasu usług zewnętrznych.\\\hline
+WNF-002 & Dla co najmniej 95\% standardowych operacji odczytu czas odpowiedzi nie powinien przekraczać 2 sekund przy obciążeniu do 100 aktywnych sesji. & Pomiar czasu odpowiedzi dla zdefiniowanego zestawu operacji; 95\% odpowiedzi nie przekracza 2 sekund.\\\hline
+WNF-003 & Co najmniej 95\% operacji zapisu i aktualizacji danych powinno kończyć się w czasie do 3 sekund, z wyłączeniem czasu odpowiedzi systemów zewnętrznych. & Test wydajności zapisu; 95\% operacji zapisu kończy się w czasie do 3 sekund, bez czasu usług zewnętrznych.\\\hline
 WNF-004 & System musi zapewniać spójność danych podczas równoczesnej obsługi operacji wykonywanych przez wielu użytkowników. & Test współbieżności, w tym równoczesnej rezerwacji tego samego miejsca; brak sprzecznych lub zdublowanych zapisów.\\\hline
 \end{longtable}
 
 \section{Bezpieczeństwo}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- bezpieczeństwo}\label{tab:wnf-bezpieczenstwo}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-005 & Dostęp do funkcji wymagających autoryzacji musi być poprzedzony uwierzytelnieniem użytkownika. & Test dostępu do każdej grupy funkcji chronionych bez aktywnej sesji; wszystkie próby muszą zostać odrzucone.\\\hline
@@ -458,7 +458,7 @@ WNF-011 & System powinien ograniczać liczbę kolejnych nieudanych prób logowan
 \end{longtable}
 
 \section{Niezawodność i dostępność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- niezawodność}\label{tab:wnf-niezawodnosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-012 & System powinien zapewniać dostępność na poziomie co najmniej 99\% w miesięcznym okresie pomiarowym, z wyłączeniem zaplanowanych prac serwisowych. & Analiza monitoringu za pełny miesiąc; dostępność obliczana jako czas dostępności podzielony przez czas objęty pomiarem.\\\hline
@@ -468,25 +468,25 @@ WNF-015 & Błędy komunikacji z systemami zewnętrznymi nie mogą powodować utr
 \end{longtable}
 
 \section{Użyteczność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- użyteczność}\label{tab:wnf-uzytecznosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-016 & Interfejs systemu musi prezentować funkcje i dane odpowiednie do roli zalogowanego użytkownika. & Test interfejsu dla każdej zdefiniowanej roli; niedostępne funkcje nie są prezentowane jako dostępne, a bezpośredni dostęp jest blokowany.\\\hline
 WNF-017 & System musi wyświetlać zrozumiałe komunikaty o powodzeniu operacji, błędach walidacji i problemach technicznych, wraz z informacją o możliwym dalszym działaniu. & Test co najmniej jednego scenariusza powodzenia, błędu walidacji i błędu technicznego; komunikaty wskazują wynik i dalsze działanie.\\\hline
-WNF-018 & Podstawowy proces rezerwacji biletu musi być możliwy do wykonania bez przechodzenia przez niepowiązane moduły systemu. & Test scenariusza pasażera od wyszukania lotu do utworzenia i opłacenia rezerwacji; wszystkie kroki są dostępne w powiązanym procesie.\\\hline
+WNF-018 & Podstawowy proces rezerwacji biletu musi być możliwy do wykonania bez przechodzenia przez niepowiązane moduły systemu. & Test od wyszukania lotu do opłacenia rezerwacji. Proces jest dostępny z powiązanych ekranów. Podstawowe funkcje każdej roli są osiągalne w najwyżej pięciu kolejnych ekranach (WNF-08 z Laboratorium 1).\\\hline
 \end{longtable}
 
 \section{Utrzymywalność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- utrzymywalność}\label{tab:wnf-utrzymywalnosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
-WNF-019 & System powinien posiadać modularną architekturę, w której główne moduły mają określone zakresy odpowiedzialności i interfejsy komunikacji. & Przegląd architektury potwierdza wydzielenie pięciu modułów i opisanie ich odpowiedzialności oraz punktów integracji.\\\hline
+WNF-019 & System powinien posiadać modularną architekturę, w której główne moduły mają określone zakresy odpowiedzialności i interfejsy komunikacji. & Przegląd architektury potwierdza podział na M1--M6 oraz CORE, właścicieli danych i punkty integracji.\\\hline
 WNF-020 & Kod źródłowy musi być dokumentowany i utrzymywany zgodnie z konwencjami języków programowania oraz standardami przyjętymi w repozytorium projektu. & Przegląd kodu i repozytorium; sprawdzenie obecności instrukcji uruchomienia, opisów konfiguracji oraz stosowania uzgodnionych formatterów lub reguł stylu.\\\hline
 WNF-021 & System musi rejestrować błędy wraz z datą, typem błędu, komponentem i identyfikatorem korelacyjnym; logi nie mogą ujawniać haseł ani pełnych danych płatniczych. & Weryfikacja wpisów po wywołaniu błędów w różnych modułach oraz kontrola, że logi nie zawierają haseł i pełnych danych płatniczych.\\\hline
 \end{longtable}
 
 \section{Przenośność i kompatybilność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- przenośność}\label{tab:wnf-przenosnosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-022 & System musi umożliwiać instalację i uruchomienie w docelowym środowisku serwerowym określonym w dokumentacji wdrożeniowej projektu. & Wykonanie instalacji zgodnie z instrukcją wdrożenia na czystym środowisku docelowym i sprawdzenie uruchomienia wszystkich wymaganych usług.\\\hline
@@ -494,7 +494,7 @@ WNF-023 & Interfejs użytkownika musi poprawnie działać w aktualnych stabilnyc
 \end{longtable}
 
 \section{Skalowalność}
-\begin{longtable}{|p{1.5cm}|p{8.4cm}|p{3.5cm}|}
+\begin{longtable}{|P{1.5cm}|P{8.4cm}|P{3.5cm}|}
 \caption{Wymagania niefunkcjonalne -- skalowalność}\label{tab:wnf-skalowalnosc}\\\hline
 \rowcolor{lightblue}\textbf{ID} & \textbf{Wymaganie} & \textbf{Kryterium weryfikacji}\\\hline
 WNF-024 & Architektura systemu powinna umożliwiać zwiększenie dostępnych zasobów obliczeniowych i obsługiwanej liczby użytkowników bez przebudowy całego rozwiązania. & Przegląd architektury i próba zwiększenia przydzielonych zasobów środowiska; nie wymaga to zmiany logiki głównych modułów.\\\hline
@@ -505,7 +505,7 @@ WNF-025 & System powinien umożliwiać dodawanie kolejnych modułów przez zdefi
 \chapter{Dodatki}
 
 \section{Podstawowe zależności pomiędzy modułami}
-System składa się z pięciu głównych obszarów funkcjonalnych, które współpracują ze sobą za pośrednictwem wspólnej warstwy danych i mechanizmów komunikacyjnych.
+M1 udostępnia plan lotu, z którego korzystają pozostałe moduły. Zależności poniżej określają, kto dostarcza dane i kto podejmuje decyzję o zmianie stanu.
 
 \begin{itemize}
     \item Portal pasażera korzysta z danych modułu zarządzania lotami.
@@ -514,34 +514,56 @@ System składa się z pięciu głównych obszarów funkcjonalnych, które wspó�
     \item Odprawa korzysta z informacji o pasażerach, rezerwacjach i lotach.
     \item Moduł terminala korzysta z harmonogramów lotów.
     \item Obsługa naziemna korzysta z informacji o lotach, samolotach i przydzielonych zasobach.
-    \item Moduł bezpieczeństwa i administracji nadzoruje dostęp do pozostałych modułów.
+    \item CORE sprawdza rolę użytkownika przy dostępie do funkcji aplikacji. M6 weryfikuje przepustki przy dostępie pracowników do stref lotniska.
 \end{itemize}
+
+\section{Przebiegi przekrojowe PU}
+Pełne diagramy sekwencji zawiera \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie}{Laboratorium 3}. Poniższe przebiegi określają warunki rozpoczęcia, operacje użytkownika i wynik możliwy do sprawdzenia w teście.
+
+\begin{description}
+\item[PU-01. Rezerwacja i płatność.] Pasażer wybiera dostępny lot (UC06). Utworzenie rezerwacji zajmuje pulę miejsc dla uczestników i nadaje PNR (UC07). Po potwierdzeniu kwoty i waluty przez symulowanego operatora system księguje płatność, potwierdza rezerwację i wystawia bilety (UC10). Odmowa pozostawia rezerwację oczekującą, a powtórny komunikat nie wystawia kolejnych biletów.
+\item[PU-02. Odprawa online i karta pokładowa.] Pasażer wskazuje osobę z potwierdzonej rezerwacji. W otwartym oknie odprawy system potwierdza wolne miejsce lub przydziela je automatycznie (UC09, UC11). Zakończona odprawa umożliwia pobranie karty z kodem QR (UC12). Zamknięte okno lub brak miejsca wstrzymują wydanie karty tej osobie.
+\item[PU-03. Odprawa stanowiskowa z bagażem.] Pracownik wyszukuje PNR i porównuje dokument podróżnego z rezerwacją (UC14, UC15). Po udanej odprawie wydaje kartę (UC16). Jeżeli pasażer nadaje bagaż, pracownik waży go, rejestruje i drukuje etykietę (UC17). Niezgodność dokumentu zatrzymuje odprawę. Ponowienie wydruku wykorzystuje ten sam kod etykiety.
+\item[PU-04. Zmiana statusu lotu i powiadomienie.] Uprawniony kontroler zapisuje dozwoloną zmianę statusu (UC21). Terminal aktualizuje tablicę, a obsługa naziemna i kadry sprawdzają zadania i przydziały. System przekazuje wiadomość odbiorcom (UC35). Awaria dostawcy pozostawia zapis zmiany lotu i pozwala ponowić wysyłkę.
+\item[PU-05. Obsługa incydentu bezpieczeństwa.] Dyżurny rejestruje zgłoszenie, nadaje kategorię i priorytet, a następnie wybiera prowadzącego (UC31). Działania interwencyjne zapisuje z czasem, wykonawcą i stanem sprawy. Jeżeli potrzebny jest alarm, system zleca powiadomienie zespołu (UC35).
+\end{description}
 
 \section{Zasady spójności danych}
 \begin{enumerate}
-    \item Każda rezerwacja musi posiadać unikalny identyfikator.
-    \item Każdy lot musi posiadać unikalny identyfikator.
-    \item Pasażer nie może posiadać dwóch aktywnych rezerwacji na to samo miejsce w tym samym locie.
-    \item Jeden zasób nie może być przypisany do dwóch operacji w sposób powodujący konflikt czasowy.
-    \item Zmiana statusu lotu musi być widoczna dla uprawnionych użytkowników.
-    \item Operacje wpływające na dane finansowe i rezerwacje muszą być odpowiednio rejestrowane.
-    \item Każde konto pracownicze musi być przypisane do określonej roli.
+    \item Jeden PNR identyfikuje rezerwację jednego lotu dla co najmniej jednego uczestnika. Nabywca może rezerwować podróż dla innych osób. Danego pasażera można dodać do rezerwacji tylko raz.
+    \item Sprzedaż atomowo zajmuje pulę miejsc dla liczby uczestników. Przydział konkretnego fotela jest odrębną operacją. Na tym samym locie dany fotel ma najwyżej jeden aktywny przydział, a uczestnik najwyżej jeden aktywny fotel.
+    \item Każda próba płatności ma własny identyfikator. M2 sprawdza transakcję, kwotę i walutę. Zaksięgowanie, potwierdzenie rezerwacji i wystawienie biletów stanowią jedną transakcję. Anulowanie lub wygaśnięcie zwalnia pulę i aktywne przydziały.
+    \item Odprawa dotyczy uczestnika potwierdzonej rezerwacji w otwartym oknie lotu. Ukończona odprawa daje jedną kartę. Pierwszy poprawny skan przy właściwej bramce zapisuje wejście i zużywa kartę atomowo. Kolejny skan nie zwiększa liczby wejść.
+    \item Bagaż wskazuje uczestnika podróży. Powtórny wydruk zachowuje kod etykiety. Skan załadunku lub rozładunku wymaga zgodności lotu i poprzedniego etapu.
+    \item Przydziały tego samego samolotu lub zasobu nie mogą się nakładać w czasie. M1 zapisuje zmianę lotu wraz z czasem i autorem. M5 dobiera pracownika do zadania na podstawie grafiku, dostępności i kwalifikacji.
+    \item Każde konto pracownicze posiada przynajmniej jedną rolę. Zakres roli określa dostęp do danych. Zmiany istotne dla rezerwacji, finansów i bezpieczeństwa pozostawiają wpis w historii.
 \end{enumerate}
 
-\section{Przykładowe statusy obiektów}
-\textbf{Status lotu:} zaplanowany, odprawa, boarding, wystartował, wylądował, opóźniony, odwołany, zakończony.
+\section{Statusy obiektów}
+Wartość statusu należy interpretować wraz z obiektem. Przykładowo odpowiedź odmowna zmienia stan próby płatności na \texttt{FAILED}, a rezerwacja zachowuje stan \texttt{PENDING}. Poniższy słownik odpowiada specyfikacji integracji.
 
-\textbf{Status rezerwacji:} oczekująca na płatność, opłacona, potwierdzona, anulowana.
-
-\textbf{Status bagażu:} zarejestrowany, przyjęty do transportu, w transporcie, załadowany, dostarczony, problem z bagażem.
-
-\textbf{Status zadania pracownika:} oczekujące, przydzielone, w realizacji, zakończone, zablokowane.
+\begin{longtable}{|P{3.4cm}|P{11.1cm}|}
+\hline
+\rowcolor{lightblue}\textbf{Obiekt} & \textbf{Statusy domenowe}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{Obiekt} & \textbf{Statusy domenowe}\\\hline
+\endhead
+Lot & \texttt{SCHEDULED}, \texttt{DELAYED}, \texttt{BOARDING}, \texttt{BOARDING\_COMPLETED}, \texttt{DEPARTED}, \texttt{ARRIVED}, \texttt{CANCELLED}\\\hline
+Rezerwacja & \texttt{PENDING}, \texttt{CONFIRMED}, \texttt{CANCELLED}, \texttt{EXPIRED}\\\hline
+Płatność & \texttt{PENDING}, \texttt{COMPLETED}, \texttt{FAILED}, \texttt{REFUNDED}\\\hline
+Odprawa & \texttt{NOT\_STARTED}, \texttt{IN\_PROGRESS}, \texttt{COMPLETED}, \texttt{CANCELLED}\\\hline
+Karta pokładowa & \texttt{ACTIVE}, \texttt{USED}, \texttt{CANCELLED}\\\hline
+Bagaż & \texttt{REGISTERED}, \texttt{TAGGED}, \texttt{SORTING}, \texttt{IN\_TRANSIT}, \texttt{LOADED}, \texttt{UNLOADED}, \texttt{DELIVERED}, \texttt{LOST}, \texttt{DAMAGED}\\\hline
+Zadanie & \texttt{PENDING}, \texttt{ASSIGNED}, \texttt{IN\_PROGRESS}, \texttt{COMPLETED}, \texttt{CANCELLED}\\\hline
+Incydent & \texttt{REPORTED}, \texttt{ACKNOWLEDGED}, \texttt{IN\_PROGRESS}, \texttt{RESOLVED}, \texttt{CLOSED}\\\hline
+\end{longtable}
 
 % ================= 6. INDEKS =================
 \chapter{Indeks wymagań i terminów}
 
 \section{Indeks wymagań funkcjonalnych}
-\begin{longtable}{|p{5cm}|p{8cm}|}
+\begin{longtable}{|P{5cm}|P{8cm}|}
 \caption{Indeks wymagań funkcjonalnych}\label{tab:indeks-wf}\\\hline
 \rowcolor{lightblue}\textbf{Zakres} & \textbf{Identyfikatory}\\\hline
 Zarządzanie użytkownikami & WF-001 -- WF-005, WF-063\\\hline
@@ -555,7 +577,7 @@ Bezpieczeństwo i administracja & WF-035 -- WF-039, WF-047 -- WF-050\\\hline
 \end{longtable}
 
 \section{Indeks wymagań niefunkcjonalnych}
-\begin{longtable}{|p{5cm}|p{8cm}|}
+\begin{longtable}{|P{5cm}|P{8cm}|}
 \caption{Indeks wymagań niefunkcjonalnych}\label{tab:indeks-wnf}\\\hline
 \rowcolor{lightblue}\textbf{Kategoria} & \textbf{Identyfikatory}\\\hline
 Wydajność i efektywność & WNF-001 -- WNF-004\\\hline
@@ -568,11 +590,128 @@ Skalowalność & WNF-024 -- WNF-025\\\hline
 \end{longtable}
 
 
+\section{Powiązania z wymaganiami Laboratorium 1}
+Poniższe tabele wskazują rozwinięcia wymagań zbiorczych. SRS obejmuje także wymagania pochodzące bezpośrednio z projektu integracji, np. ewidencję linii lotniczych oraz zamawianie usług dodatkowych.
+\begin{longtable}{|P{2.0cm}|P{6.0cm}|P{6.8cm}|}
+\hline
+\rowcolor{lightblue}\textbf{Lab. 1} & \textbf{Zakres wymagania zbiorczego} & \textbf{Identyfikatory szczegółowe SRS}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{Lab. 1} & \textbf{Zakres wymagania zbiorczego} & \textbf{Identyfikatory szczegółowe SRS}\\\hline
+\endhead
+WF-01 & Rejestracja i logowanie & WF-001, WF-002, WF-003, WF-005, WF-035\\\hline
+WF-02 & Wyszukiwanie i prezentacja lotów & WF-006, WF-007, WF-023, WF-058\\\hline
+WF-03 & Tworzenie i obsługa rezerwacji & WF-008, WF-010, WF-011, WF-054\\\hline
+WF-04 & Obsługa płatności & WF-012, WF-013, WF-014\\\hline
+WF-05 & Wybór miejsca & WF-009, WF-011\\\hline
+WF-06 & Odprawa i karta pokładowa & WF-015, WF-016, WF-017, WF-018, WF-029, WF-055\\\hline
+WF-07 & Rejestrowanie i monitorowanie bagażu & WF-027, WF-028, WF-043, WF-051, WF-060, WF-062\\\hline
+WF-08 & Zarządzanie lotami i statusem operacji & WF-019, WF-020, WF-021, WF-022, WF-023, WF-024, WF-056, WF-057, WF-058, WF-059\\\hline
+WF-09 & Zarządzanie zasobami terminala & WF-025, WF-026, WF-061\\\hline
+WF-10 & Obsługa zadań naziemnych i technicznych & WF-031, WF-032, WF-033, WF-034, WF-041, WF-042, WF-044, WF-045, WF-046\\\hline
+WF-11 & Obsługa incydentów bezpieczeństwa & WF-036, WF-037, WF-047\\\hline
+WF-12 & Raportowanie i administracja systemem & WF-005, WF-030, WF-038, WF-039, WF-048, WF-049, WF-063\\\hline
+WF-13 & Obsługa reklamacji & WF-053\\\hline
+\end{longtable}
+
+\begin{longtable}{|P{2.0cm}|P{6.0cm}|P{6.8cm}|}
+\hline
+\rowcolor{lightblue}\textbf{Lab. 1} & \textbf{Zakres wymagania zbiorczego} & \textbf{Identyfikatory szczegółowe SRS}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{Lab. 1} & \textbf{Zakres wymagania zbiorczego} & \textbf{Identyfikatory szczegółowe SRS}\\\hline
+\endhead
+WNF-01 & Wydajność & WNF-001, WNF-002\\\hline
+WNF-02 & Wydajność & WNF-003\\\hline
+WNF-03 & Bezpieczeństwo & WNF-005, WNF-006\\\hline
+WNF-04 & Bezpieczeństwo & WNF-007\\\hline
+WNF-05 & Bezpieczeństwo & WNF-008\\\hline
+WNF-06 & Niezawodność i dostępność & WNF-012\\\hline
+WNF-07 & Niezawodność i odtwarzanie & WNF-013, WNF-014\\\hline
+WNF-08 & Użyteczność & WNF-016, WNF-017, WNF-018\\\hline
+WNF-09 & Kompatybilność & WNF-023\\\hline
+WNF-10 & Utrzymywalność i skalowalność & WNF-019, WNF-024, WNF-025\\\hline
+\end{longtable}
+
+\section{Dawna numeracja przypadków użycia}
+Wersja 1.1 SRS stosowała lokalną numerację UC1--UC57. Wersja 1.2 używa UC01--UC40 z Laboratorium 1 i scenariuszy S z Laboratorium 3. Jeden dawny numer może wskazywać różne operacje. Właściwy wiersz wybiera się według identyfikatora wymagania WF. Tabela pozwala także odczytać kolumnę źródłową w opublikowanej macierzy Laboratorium 3.
+\begin{longtable}{|P{2.6cm}|P{4.7cm}|P{7.2cm}|}
+\hline
+\rowcolor{lightblue}\textbf{Wymaganie} & \textbf{UC w SRS 1.1} & \textbf{Aktualny diagram}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{Wymaganie} & \textbf{UC w SRS 1.1} & \textbf{Aktualny diagram}\\\hline
+\endhead
+\texttt{WF-001} & UC1 & UC01\\\hline
+\texttt{WF-002} & UC2 & UC02\\\hline
+\texttt{WF-003} & UC56 & UC02\\\hline
+\texttt{WF-004} & UC57 & S01\\\hline
+\texttt{WF-005} & UC49 & UC03\\\hline
+\texttt{WF-006} & UC3 & UC06\\\hline
+\texttt{WF-007} & UC3 & UC06\\\hline
+\texttt{WF-008} & UC5 & UC07\\\hline
+\texttt{WF-009} & UC11 & UC09, UC11\\\hline
+\texttt{WF-010} & UC9 & UC08\\\hline
+\texttt{WF-011} & UC5 & UC07, UC09\\\hline
+\texttt{WF-012} & UC6–UC7 & UC10\\\hline
+\texttt{WF-013} & UC7 & UC10\\\hline
+\texttt{WF-014} & UC6–UC7 & UC10\\\hline
+\texttt{WF-015} & UC10 & UC11\\\hline
+\texttt{WF-016} & UC27 & UC14, UC16\\\hline
+\texttt{WF-017} & UC12 & UC11, UC12, UC16\\\hline
+\texttt{WF-018} & UC27 & UC14, UC15, UC16\\\hline
+\texttt{WF-019} & UC17–UC18 & UC21\\\hline
+\texttt{WF-020} & UC17–UC18 & UC21\\\hline
+\texttt{WF-021} & UC4, UC24–UC25 & UC21, S06, S07\\\hline
+\texttt{WF-022} & UC19 & UC21, UC22\\\hline
+\texttt{WF-023} & UC4, UC17 & UC20\\\hline
+\texttt{WF-024} & UC19–UC21 & UC22, UC23\\\hline
+\texttt{WF-025} & UC30–UC31 & UC24, S07\\\hline
+\texttt{WF-026} & UC55 & UC24\\\hline
+\texttt{WF-027} & UC28 & UC17\\\hline
+\texttt{WF-028} & UC34 & UC19, UC28\\\hline
+\texttt{WF-029} & UC32 & UC18, S07\\\hline
+\texttt{WF-030} & UC39 & UC32\\\hline
+\texttt{WF-031} & UC40 & UC39\\\hline
+\texttt{WF-032} & UC40 & UC38\\\hline
+\texttt{WF-033} & UC40 & UC38\\\hline
+\texttt{WF-034} & UC42 & UC29\\\hline
+\texttt{WF-035} & UC49 & UC02, UC03, S09\\\hline
+\texttt{WF-036} & UC53 & UC05, S06, S09\\\hline
+\texttt{WF-037} & UC46–UC47 & UC31\\\hline
+\texttt{WF-038} & UC52 & UC33\\\hline
+\texttt{WF-039} & UC53 & UC05, S05\\\hline
+\texttt{WF-040} & UC26 & S02\\\hline
+\texttt{WF-041} & UC36 & UC27\\\hline
+\texttt{WF-042} & UC37 & UC26\\\hline
+\texttt{WF-043} & UC38 & UC28\\\hline
+\texttt{WF-044} & UC41 & S04\\\hline
+\texttt{WF-045} & UC43 & UC30\\\hline
+\texttt{WF-046} & UC44 & UC30\\\hline
+\texttt{WF-047} & UC45 & UC31, S09\\\hline
+\texttt{WF-048} & UC50 & UC04\\\hline
+\texttt{WF-049} & UC51 & UC34\\\hline
+\texttt{WF-050} & UC54 & UC35, UC37, S10\\\hline
+\texttt{WF-051} & UC14 & UC13\\\hline
+\texttt{WF-052} & UC15 & UC13, S08\\\hline
+\texttt{WF-053} & UC16 & UC36, UC40\\\hline
+\texttt{WF-054} & UC8 & UC08, UC14\\\hline
+\texttt{WF-055} & UC13 & UC12\\\hline
+\texttt{WF-056} & UC20 & UC22\\\hline
+\texttt{WF-057} & UC21 & UC22\\\hline
+\texttt{WF-058} & UC22 & UC20\\\hline
+\texttt{WF-059} & UC23 & S03\\\hline
+\texttt{WF-060} & UC29 & UC17\\\hline
+\texttt{WF-061} & UC33 & UC25\\\hline
+\texttt{WF-062} & UC35 & UC19\\\hline
+\texttt{WF-063} & UC48 & UC03\\\hline
+\end{longtable}
+
 \section{Indeks terminów}
 Terminy zestawiono alfabetycznie. Ich definicje są zgodne ze słownikiem pojęć
 przedstawionym w rozdziale pierwszym oraz z terminologią stosowaną w wymaganiach.
 
-\begin{longtable}{|p{4.2cm}|p{9.3cm}|}
+\begin{longtable}{|P{4.2cm}|P{9.3cm}|}
 \caption{Alfabetyczny indeks terminów}\label{tab:indeks-terminow}\\\hline
 \rowcolor{lightblue}\textbf{Termin} & \textbf{Opis}\\\hline
 Administrator & Osoba uprawniona do zarządzania użytkownikami, rolami i konfiguracją systemu.\\\hline
@@ -582,7 +721,7 @@ Karta pokładowa & Dokument potwierdzający uprawnienie pasażera do wejścia na
 Odprawa & Proces potwierdzenia obecności pasażera na danym locie i przygotowania go do wejścia na pokład.\\\hline
 Pasażer & Osoba korzystająca z usług lotniska i realizująca podróż lotniczą.\\\hline
 RBAC & Mechanizm kontroli dostępu oparty na rolach przypisanych użytkownikom.\\\hline
-Rezerwacja & Zapis dotyczący miejsca pasażera w wybranym połączeniu lotniczym.\\\hline
+Rezerwacja & Zapis identyfikowany przez PNR, dotyczący nabywcy i uczestników jednego lotu.\\\hline
 System płatności & Zewnętrzny system obsługujący autoryzację i realizację płatności za usługi.\\\hline
 UML & Unified Modeling Language -- język modelowania systemów.\\\hline
 \end{longtable}
