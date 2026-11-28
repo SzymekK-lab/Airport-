@@ -1,0 +1,61 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Incydent {
+  -id : UUID
+  -kategoria : String
+  -priorytet : String
+  -status : String
+  -opis : String
+  +filtruj(status, kategoria)
+  +klasyfikuj(incydent, kategoria, priorytet)
+  +przypisz(incydent, pracownik)
+  +ustawStan(incydent, stan)
+  +zarejestruj(dane, autor)
+}
+class Interwencja {
+  -id : UUID
+  -czas : DateTime
+  -dzialanie : String
+  -statusPo : String
+  +historia(incydent)
+  +odnotuj(incydent, dzialanie, stan)
+}
+class Przepustka {
+  -id : UUID
+  -strefa : String
+  -od : DateTime
+  -do : DateTime
+  +zweryfikuj(pracownik, strefa, czas)
+}
+class Lot #F7F9FA
+class Pasazer #F7F9FA
+class Pracownik #F7F9FA
+class Zasob #F7F9FA
+Zasob "0..1" -- "0..*" Incydent : zasob
+Lot "0..1" -- "0..*" Incydent : lot
+Pasazer "0..1" -- "0..*" Incydent : pasazer
+Pracownik "1" -- "0..*" Incydent : zglaszajacy
+Pracownik "0..1" -- "0..*" Incydent : prowadzacy
+Incydent "1" *-- "0..*" Interwencja : incydent
+Pracownik "1" -- "0..*" Interwencja : pracownik
+Pracownik "1" -- "0..*" Przepustka : pracownik
+@enduml

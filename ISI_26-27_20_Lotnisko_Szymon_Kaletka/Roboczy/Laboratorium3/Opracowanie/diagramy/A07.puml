@@ -1,0 +1,46 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+class ObslugaPodrozy {
+  +dodatki(konto, pnr)
+  +pokazReklamacje(filtry)
+  +rezerwujParking(pnr, okres)
+  +rozpatrzReklamacje(filtry)
+  +rozstrzygnij(sprawa, status, odpowiedz)
+  +zlozReklamacje(konto, opis, obiekt)
+}
+class Bagaz #F7F9FA
+class Komunikacja #F7F9FA
+class Parking #F7F9FA
+class Pasazer #F7F9FA
+class Reklamacja #F7F9FA
+class Rezerwacja #F7F9FA
+class RezerwacjaParkingu #F7F9FA
+class Usluga #F7F9FA
+class Zamowienie #F7F9FA
+ObslugaPodrozy ..> Bagaz
+ObslugaPodrozy ..> Komunikacja
+ObslugaPodrozy ..> Parking
+ObslugaPodrozy ..> Pasazer
+ObslugaPodrozy ..> Reklamacja
+ObslugaPodrozy ..> Rezerwacja
+ObslugaPodrozy ..> RezerwacjaParkingu
+ObslugaPodrozy ..> Usluga
+ObslugaPodrozy ..> Zamowienie
+@enduml

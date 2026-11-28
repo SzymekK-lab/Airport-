@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik terminala" as A
+participant ": ObslugaTerminala" as ObslugaTerminala
+participant ": Przeplyw" as Przeplyw
+participant ": Wejscie" as Wejscie
+autonumber
+A -> ObslugaTerminala : pokazPrzeplyw(terminal, okres)
+ObslugaTerminala -> Przeplyw : odczytaj(terminal, okres)
+Przeplyw --> ObslugaTerminala : pomiary i organizacja stref
+ObslugaTerminala -> Wejscie : zlicz(terminal, okres)
+Wejscie --> ObslugaTerminala : liczba wejść
+ObslugaTerminala --> A : obciążenie stref
+opt zmiana organizacji ruchu
+A -> ObslugaTerminala : zapiszOrganizacje(strefa, opis)
+ObslugaTerminala -> Przeplyw : zapiszOrganizacje(strefa, opis)
+Przeplyw --> ObslugaTerminala : nowy zapis
+ObslugaTerminala --> A : aktualna dyspozycja
+end
+@enduml

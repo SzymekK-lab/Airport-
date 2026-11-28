@@ -1,0 +1,809 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+class Konto {
+  -id : UUID
+  -email : String
+  -skrotHasla : String
+  -aktywne : Boolean
+  -imie : String
+  -nazwisko : String
+  +aktualizujProfil(konto, dane)
+  +odczytajWlasne(konto)
+  +sprawdzEmail(email)
+  +utworzZeSkrotem(dane)
+  +uwierzytelnij(login, haslo)
+  +zastosujDyspozycje(dyspozycja)
+}
+class Rola {
+  -id : UUID
+  -nazwa : String
+  -uprawnienia : JSON
+  +ustawPrawa(rola, prawa)
+}
+class RolaKonta {
+  -id : UUID
+  +nadaj(konto, rola)
+  +odczytajRole(konto)
+  +sprawdzUprawnienie(admin, akcja)
+  +zmienRole(konto, role)
+}
+class Sesja {
+  -id : UUID
+  -skrotTokenu : String
+  -wygasa : DateTime
+  -uniewazniona : Boolean
+  +uniewaznij(token)
+  +wydaj(konto)
+  +zamknijDlaKonta(konto)
+}
+class Konfiguracja {
+  -id : UUID
+  -klucz : String
+  -wartosc : String
+  -zmieniono : DateTime
+  +odczytaj(klucz)
+  +zapisz(klucz, wartosc, autor)
+}
+class Zdarzenie {
+  -id : UUID
+  -proces : String [0..1]
+  -czas : DateTime
+  -rodzaj : String
+  -poziom : String
+  -obiekt : UUID [0..1]
+  -komponent : String
+  -korelacja : UUID [0..1]
+  -opis : String
+  +filtruj(filtry)
+  +odczytaj(id)
+  +zapisz(autor, odmowa)
+  +zapisz(autor, zmiana)
+}
+class Lotnisko {
+  -id : UUID
+  -iata : String
+  -nazwa : String
+  -miasto : String
+  -kraj : String
+}
+class LiniaLotnicza {
+  -id : UUID
+  -iata : String
+  -nazwa : String
+  +wyszukaj(iata)
+  +zapiszUnikalna(iata, dane)
+}
+class Samolot {
+  -id : UUID
+  -rejestracja : String
+  -model : String
+  -pojemnosc : Integer
+  -stanTechniczny : String
+  +kartaTechniczna(samolot)
+  +sprawdzOkres(samolot, okres)
+}
+class Lot {
+  -id : UUID
+  -numer : String
+  -od : DateTime
+  -do : DateTime
+  -status : String
+  +oknoOdprawy(lot)
+  +opoznienia(data)
+  +przypiszAtomowo(lot, samolot, okres)
+  +sprawdzBoarding(lot, bramka)
+  +sprawdzOferte(lot)
+  +szczegoly(lot)
+  +wyszukaj(trasa, data, liczba)
+  +wyszukajRozklad(data, kierunek)
+  +zaplanujLot(dane)
+  +zastosujZmiane(lot, dane)
+}
+class Terminal {
+  -id : UUID
+  -nazwa : String
+}
+abstract class Zasob {
+  -id : UUID
+  -kod : String
+  -typ : String
+  -status : String
+  +listaDlaTerminala(terminal, typ)
+  +sprawdzDostepnosc(zasob)
+  +zmienDostepnosc(zasob, stan)
+}
+class PrzydzialZasobu {
+  -id : UUID
+  -od : DateTime
+  -do : DateTime
+  -stan : String
+  +odczytajDlaLotow(loty)
+  +sprawdzKolizje(zasob, okres)
+  +wykorzystanie(terminal, okres)
+  +zapiszAtomowo(lot, zasob, okres)
+}
+class HistoriaLotu {
+  -id : UUID
+  -czas : DateTime
+  -poprzedni : String
+  -nowy : String
+  -pole : String
+  +lista(lot)
+  +zapiszZmiane(lot, autor, dane)
+}
+class ZgodaATC {
+  -id : UUID
+  -rodzaj : String
+  -czas : DateTime
+  +zapisz(lot, kontroler, rodzaj)
+}
+class Pasazer {
+  -id : UUID
+  -imie : String
+  -nazwisko : String
+  -dokument : String
+  -dataUrodzenia : Date
+  +odczytajProfil(konto)
+  +porownajDokument(dokument)
+  +utworzProfil(konto, dane)
+}
+class Kontakt {
+  -id : UUID
+  -kanal : String
+  -wartosc : String
+}
+class Rezerwacja {
+  -id : UUID
+  -pnr : String
+  -status : String
+  -kwota : Decimal
+  -waluta : String
+  -utworzono : DateTime
+  +anulujIZwolnijPule(pnr)
+  +kwotaOczekujacej(pnr)
+  +odczytajWlasna(konto, pnr)
+  +potwierdz(pnr)
+  +sprawdzPotwierdzenie(pnr)
+  +utworzPNR(lot, nabywca)
+  +zajmijPule(lot, liczba)
+  +zestawienie(okres)
+  +znajdz(pnr)
+}
+class Uczestnik {
+  -id : UUID
+  -taryfa : String
+  -klasa : String
+  +dodaj(rezerwacja, pasazer)
+  +lista(pnr)
+  +odczytajTozsamosc(uczestnik)
+}
+class Bilet {
+  -id : UUID
+  -numer : String
+  -cena : Decimal
+  +wystawDlaUczestnikow(pnr)
+}
+class Platnosc {
+  -id : UUID
+  -transakcja : String
+  -kwota : Decimal
+  -waluta : String
+  -metoda : String
+  -status : String
+  -czas : DateTime
+  +listaTransakcji(od, do)
+  +odrzuc(transakcja)
+  +rozpocznij(pnr, kwota, metoda)
+  +zaksieguj(transakcja)
+  +zweryfikujWynik(transakcja, wynik)
+  +zwroc(pnr)
+}
+class Miejsce {
+  -id : UUID
+  -numer : String
+  -klasa : String
+  +mapa(lot)
+}
+class PrzydzialMiejsca {
+  -id : UUID
+  -stan : String
+  +odczytajAktywny(uczestnik)
+  +potwierdzLubPrzydziel(uczestnik)
+  +zajmijAtomowo(uczestnik, lot, wybor)
+  +zwolnijDlaRezerwacji(pnr)
+}
+class Odprawa {
+  -id : UUID
+  -kanal : String
+  -czas : DateTime
+  -status : String
+  +sprawdzUczestnika(uczestnik)
+  +sprawdzWlasna(konto, uczestnik)
+  +zakoncz(uczestnik, miejsce, kanal)
+}
+class KartaPokladowa {
+  -id : UUID
+  -numer : String
+  -tokenQR : String
+  -status : String
+  +odczytajQR(qr)
+  +pobierzPDF(uczestnik)
+  +wystaw(odprawa)
+}
+class Wejscie {
+  -id : UUID
+  -czas : DateTime
+  +zapiszRazIZuzyjKarte(karta, bramka)
+  +zlicz(terminal, okres)
+}
+class Przeplyw {
+  -id : UUID
+  -strefa : String
+  -czas : DateTime
+  -liczba : Integer
+  -organizacja : String
+  +odczytaj(terminal, okres)
+  +zapiszOrganizacje(strefa, opis)
+}
+class Bagaz {
+  -id : UUID
+  -masa : Decimal
+  -typ : String
+  -status : String
+  +zadeklaruj(uczestnik, parametry)
+  +zarejestruj(uczestnik, parametry)
+}
+class Etykieta {
+  -id : UUID
+  -kod : String
+  -utworzono : DateTime
+  +nadaj(bagaz)
+  +odszukaj(kod)
+}
+class RuchBagazu {
+  -id : UUID
+  -czas : DateTime
+  -stan : String
+  +historia(bagaz)
+  +zapiszRuch(bagaz, operacja, stan)
+}
+class SprawaBagazu {
+  -id : UUID
+  -numer : String
+  -status : String
+  -opis : String
+  +aktualizuj(numer, wynik)
+  +otworz(bagaz, opis)
+}
+class OperacjaNaziemna {
+  -id : UUID
+  -rodzaj : String
+  -stan : String
+  -rozpoczecie : DateTime [0..1]
+  -koniec : DateTime [0..1]
+  +listaCzynnosci(lot)
+  +ocenGotowosc(lot)
+  +potwierdzGotowosc(lot)
+  +rozpocznij(lot, typ)
+  +zakoncz(operacja)
+}
+class UzycieSprzetu {
+  -id : UUID
+  -od : DateTime
+  -do : DateTime [0..1]
+}
+class Dzial {
+  -id : UUID
+  -nazwa : String
+  +lista()
+}
+class Pracownik {
+  -id : UUID
+  -numer : String
+  -stanowisko : String
+  -kwalifikacje : JSON
+  +sprawdzKwalifikacje(pracownik, zadanie)
+  +zapiszDane(konto, dzial, dane)
+}
+class Zmiana {
+  -id : UUID
+  -od : DateTime
+  -do : DateTime
+  -rodzaj : String
+  +dostepnosc(pracownik, okres)
+  +sprawdzIZapisz(pracownik, okres)
+}
+class Zadanie {
+  -id : UUID
+  -typ : String
+  -strefa : String
+  -termin : DateTime
+  -stan : String
+  -opis : String
+  +podsumuj(okres)
+  +utworzSprzatanie(strefa, termin)
+  +zapiszPostep(zadanie, stan)
+  +zapiszProblem(zadanie, opis)
+}
+class PrzydzialPracy {
+  -id : UUID
+  -od : DateTime
+  -do : DateTime
+  +listaPracownika(pracownik)
+  +utworz(zadanie, pracownik, okres)
+  +zestawienie(okres)
+}
+class Wyposazenie {
+  -id : UUID
+  -kod : String
+  -lokalizacja : String
+  -status : String
+  -typ : String
+  +aktualizuj(sprzet, dane)
+  +wyszukaj(filtry)
+  +zmienStan(sprzet, stan)
+}
+class Usterka {
+  -id : UUID
+  -opis : String
+  -lokalizacja : String
+  -zgloszono : DateTime
+  -status : String
+  +zakonczNaprawe(usterka, wynik)
+  +zarejestruj(sprzet, opis, lokalizacja)
+  +zestawienie(okres)
+  +zmienStatus(usterka, stan)
+}
+class Przeglad {
+  -id : UUID
+  -termin : DateTime
+  -wykonano : DateTime [0..1]
+  -wynik : String [0..1]
+  +zapiszWynik(przeglad, wynik)
+  +zaplanuj(sprzet, termin)
+}
+class Incydent {
+  -id : UUID
+  -kategoria : String
+  -priorytet : String
+  -status : String
+  -opis : String
+  +filtruj(status, kategoria)
+  +klasyfikuj(incydent, kategoria, priorytet)
+  +przypisz(incydent, pracownik)
+  +ustawStan(incydent, stan)
+  +zarejestruj(dane, autor)
+}
+class Interwencja {
+  -id : UUID
+  -czas : DateTime
+  -dzialanie : String
+  -statusPo : String
+  +historia(incydent)
+  +odnotuj(incydent, dzialanie, stan)
+}
+class Przepustka {
+  -id : UUID
+  -strefa : String
+  -od : DateTime
+  -do : DateTime
+  +zweryfikuj(pracownik, strefa, czas)
+}
+class Usluga {
+  -id : UUID
+  -nazwa : String
+  -typ : String
+  -cena : Decimal
+  -dostepna : Boolean
+  +oferta(pnr)
+}
+class Zamowienie {
+  -id : UUID
+  -od : DateTime [0..1]
+  -do : DateTime [0..1]
+  -status : String
+  +zloz(usluga, pnr)
+}
+class Parking {
+  -id : UUID
+  -kod : String
+  -pojemnosc : Integer
+  -lokalizacja : String
+  +wolneMiejsca(okres)
+}
+class RezerwacjaParkingu {
+  -id : UUID
+  -miejsce : String
+  +zajmijAtomowo(zamowienie, miejsce, okres)
+}
+class Reklamacja {
+  -id : UUID
+  -czas : DateTime
+  -opis : String
+  -status : String
+  -odpowiedz : String [0..1]
+  +filtruj(filtry)
+  +zapiszDecyzje(sprawa, status, odpowiedz)
+  +zarejestruj(pasazer, opis, obiekt)
+}
+class Powiadomienie {
+  -id : UUID
+  -kluczZdarzenia : String
+  -tresc : String
+  -status : String
+  -utworzono : DateTime
+  -odczytano : DateTime [0..1]
+  -proby : Integer
+  -nastepnaProba : DateTime [0..1]
+  -blad : String [0..1]
+  +filtrujTyp(konto, typ)
+  +odczytajWlasne(konto, id)
+  +oznaczDostarczone(klucz)
+  +skrzynka(konto)
+  +zapiszProbe(klucz, blad)
+  +zarejestrujRaz(zdarzenie, odbiorca)
+}
+class Raport {
+  -id : UUID
+  -typ : String
+  -od : Date
+  -do : Date
+  -utworzono : DateTime
+  -filtry : JSON
+  +eksportuj(raport, format)
+  +podsumujFinanse(transakcje)
+  +zestaw(typ, okres, filtry)
+}
+Konto "1" *-- "0..*" RolaKonta : konto
+Rola "1" -- "0..*" RolaKonta : rola
+Konto "1" -- "0..*" Sesja : konto
+Konto "1" -- "0..*" Konfiguracja : autor
+Konto "0..1" -- "0..*" Zdarzenie : konto
+LiniaLotnicza "1" -- "0..*" Samolot : linia
+LiniaLotnicza "1" -- "0..*" Lot : linia
+Samolot "0..1" -- "0..*" Lot : samolot
+Lotnisko "1" -- "0..*" Lot : wylot
+Lotnisko "1" -- "0..*" Lot : przylot
+Lotnisko "1" -- "0..*" Terminal : lotnisko
+Lotnisko "1" -- "0..*" Zasob : lotnisko
+Terminal "0..1" -- "0..*" Zasob : terminal
+Lot "1" -- "0..*" PrzydzialZasobu : lot
+Zasob "1" -- "0..*" PrzydzialZasobu : zasob
+Lot "1" -- "0..*" HistoriaLotu : lot
+Konto "1" -- "0..*" HistoriaLotu : autor
+Lot "1" -- "0..*" ZgodaATC : lot
+Pracownik "1" -- "0..*" ZgodaATC : kontroler
+Konto "0..1" -- "0..1" Pasazer : konto
+Pasazer "1" -- "0..*" Kontakt : pasazer
+Pasazer "1" -- "0..*" Rezerwacja : nabywca
+Lot "1" -- "0..*" Rezerwacja : lot
+Rezerwacja "1" *-- "1..*" Uczestnik : rezerwacja
+Pasazer "1" -- "0..*" Uczestnik : pasazer
+Uczestnik "1" -- "0..1" Bilet : uczestnik
+Rezerwacja "1" -- "0..*" Platnosc : rezerwacja
+Samolot "1" -- "0..*" Miejsce : samolot
+Uczestnik "1" -- "0..*" PrzydzialMiejsca : uczestnik
+Lot "1" -- "0..*" PrzydzialMiejsca : lot
+Miejsce "1" -- "0..*" PrzydzialMiejsca : miejsce
+Uczestnik "1" -- "0..1" Odprawa : uczestnik
+PrzydzialMiejsca "1" -- "0..1" Odprawa : przydzial
+Odprawa "1" *-- "0..1" KartaPokladowa : odprawa
+KartaPokladowa "1" -- "0..1" Wejscie : karta
+Zasob "1" -- "0..*" Wejscie : bramka
+Terminal "1" -- "0..*" Przeplyw : terminal
+Uczestnik "1" -- "0..*" Bagaz : uczestnik
+Odprawa "0..1" -- "0..*" Bagaz : odprawa
+Bagaz "1" *-- "0..1" Etykieta : bagaz
+Bagaz "1" -- "0..*" RuchBagazu : bagaz
+OperacjaNaziemna "0..1" -- "0..*" RuchBagazu : operacja
+Bagaz "1" -- "0..*" SprawaBagazu : bagaz
+Lot "1" -- "0..*" OperacjaNaziemna : lot
+OperacjaNaziemna "1" -- "0..*" UzycieSprzetu : operacja
+Wyposazenie "1" -- "0..*" UzycieSprzetu : sprzet
+Konto "1" -- "0..1" Pracownik : konto
+Dzial "1" -- "0..*" Pracownik : dzial
+Pracownik "1" -- "0..*" Zmiana : pracownik
+OperacjaNaziemna "0..1" -- "0..*" Zadanie : operacja
+Pracownik "1" -- "0..*" PrzydzialPracy : pracownik
+Zadanie "1" -- "0..*" PrzydzialPracy : zadanie
+Zasob "0..1" -- "0..*" Usterka : zasob
+Wyposazenie "0..1" -- "0..*" Usterka : sprzet
+Zadanie "0..1" -- "0..*" Usterka : zadanie
+Wyposazenie "1" -- "0..*" Przeglad : sprzet
+Pracownik "0..1" -- "0..*" Przeglad : wykonawca
+Zasob "0..1" -- "0..*" Incydent : zasob
+Lot "0..1" -- "0..*" Incydent : lot
+Pasazer "0..1" -- "0..*" Incydent : pasazer
+Pracownik "1" -- "0..*" Incydent : zglaszajacy
+Pracownik "0..1" -- "0..*" Incydent : prowadzacy
+Incydent "1" *-- "0..*" Interwencja : incydent
+Pracownik "1" -- "0..*" Interwencja : pracownik
+Pracownik "1" -- "0..*" Przepustka : pracownik
+Usluga "1" -- "0..*" Zamowienie : usluga
+Rezerwacja "1" -- "0..*" Zamowienie : rezerwacja
+Zamowienie "1" -- "0..1" RezerwacjaParkingu : zamowienie
+Parking "1" -- "0..*" RezerwacjaParkingu : parking
+Pasazer "1" -- "0..*" Reklamacja : pasazer
+Rezerwacja "0..1" -- "0..*" Reklamacja : rezerwacja
+Lot "0..1" -- "0..*" Reklamacja : lot
+Bagaz "0..1" -- "0..*" Reklamacja : bagaz
+Konto "1" -- "0..*" Powiadomienie : odbiorca
+Konto "1" -- "0..*" Raport : autor
+class Bramka
+Zasob <|-- Bramka
+class PasStartowy
+Zasob <|-- PasStartowy
+class StanowiskoOdprawy
+Zasob <|-- StanowiskoOdprawy
+class StanowiskoPostojowe
+Zasob <|-- StanowiskoPostojowe
+class Analityka {
+  +eksportujRaport(raport, format)
+  +generujRaport(typ, okres, filtry)
+  +pokazDaneOperacyjne(okres)
+  +pokazRozliczenia(od, do)
+  +raportujIncydenty(okres)
+  +raportujLoty(okres)
+  +zestawRezerwacje(okres)
+  +zestawUsterki(okres)
+}
+interface DostawcaWiadomosci {
+  +przekaz(klucz, tresc)
+}
+interface Drukarka {
+  +drukuj(kod)
+}
+class Kadry {
+  +aktualizujZadanie(zadanie, stan, opis)
+  +dostepniPracownicy(okres, kompetencje)
+  +odczytajPrzydzialy(pracownik)
+  +pokazMojeZadania(pracownik)
+  +przydzielPrace(zadanie, pracownik, okres)
+  +sprawdzObsade(lot)
+  +zarzadzajPersonelem(dyspozycja)
+  +zestawZadania(okres)
+  +zglosPostep(zadanie, stan)
+  +zglosPrzeszkode(zadanie, opis)
+}
+class Komunikacja {
+  +odbierzZmiany(konto, typ)
+  +otworzWiadomosc(konto, id)
+  +pokazPowiadomienia(konto)
+  +zlecWysylke(zdarzenie)
+}
+class Konta {
+  +dezaktywujKonto(konto)
+  +edytujKonto(konto, dane)
+  +edytujProfil(konto, dane)
+  +monitorujBledy(okres)
+  +nadajRole(konto, rola)
+  +pokazDziennik(filtry)
+  +pokazWpis(id)
+  +rozpocznijSesje(login, haslo)
+  +sprawdzUslugi()
+  +ustawParametr(klucz, wartosc)
+  +utworzKonto(dane)
+  +zakonczSesje(token)
+  +zarejestruj(dane)
+  +zarzadzajKontem(dyspozycja)
+  +zmienUprawnienia(rola, prawa)
+}
+interface Monitor {
+  +odczytajStan()
+}
+class Naziemna {
+  +aktualizujPlan(lot)
+  +obsluzLadunek(lot, kierunek)
+  +obsluzPrzylot(lot)
+  +odczytajSamolot(lot)
+  +przygotujOdlot(lot)
+  +rozladujBagaz(lot, kod)
+  +zaladujBagaz(lot, kod)
+}
+class ObslugaBagazu {
+  +aktualizujSprawe(numer, wynik)
+  +obsluzZagubienie(kod, opis)
+  +przyjmijBagaz(uczestnik, parametry)
+  +wydrukujEtykiete(bagaz)
+}
+class ObslugaPodrozy {
+  +dodatki(konto, pnr)
+  +pokazReklamacje(filtry)
+  +rezerwujParking(pnr, okres)
+  +rozpatrzReklamacje(filtry)
+  +rozstrzygnij(sprawa, status, odpowiedz)
+  +zlozReklamacje(konto, opis, obiekt)
+}
+class ObslugaTerminala {
+  +monitorujZasoby(terminal, okres)
+  +odswiezTablice(lot)
+  +otworzBoarding(lot, bramka)
+  +pokazBramki(terminal)
+  +pokazPrzeplyw(terminal, okres)
+  +przypiszBramke(lot, bramka)
+  +przypiszStanowisko(lot, stanowisko)
+  +ustawStanBramki(bramka, stan)
+  +zapiszOrganizacje(strefa, opis)
+  +zarzadzajPunktem(typ, dyspozycja)
+  +zarzadzajStanowiskiem(terminal, stan)
+}
+class Ochrona {
+  +klasyfikujIncydent(incydent, kategoria)
+  +monitorujZdarzenia(filtry)
+  +odtworzHistorie(incydent)
+  +prowadzIncydent(dane)
+  +przydzielIncydent(incydent, pracownik)
+  +sprawdzPrzepustke(pracownik, strefa)
+  +udokumentujDzialanie(incydent, opis)
+  +zglosIncydent(dane)
+  +zmienStanIncydentu(incydent, stan)
+}
+interface OperatorPlatnosci {
+  +autoryzuj(transakcja, kwota)
+}
+class PlanLotow {
+  +dodajLot(dane)
+  +edytujLot(lot, dane)
+  +odczytajSzczegoly(lot)
+  +pokazHistorie(lot)
+  +pokazLot(lot)
+  +pokazRozklad(data, kierunek)
+  +prowadzLinie(dane)
+  +przydzielZasob(lot, zasob, okres)
+  +przypiszSamolot(lot, samolot)
+  +sprawdzOpoznienia(data)
+  +sprawdzStatus(lot)
+  +szukaj(trasa, data, liczba)
+  +ustawStatus(lot, stan)
+  +wykryjKonflikt(zasob, okres)
+  +wyszukajPolaczenia(kryteria)
+  +zarejestrujZgode(lot, rodzaj)
+  +zmienPlan(dyspozycja)
+}
+class Rozliczenia {
+  +oplac(pnr, metoda)
+}
+class Sprzedaz {
+  +anuluj(pnr)
+  +odszukajRezerwacje(pnr, nazwisko)
+  +pokazRezerwacje(konto, pnr)
+  +rezerwuj(lot, podrozni)
+}
+class Terminalowy {
+  +odprawNaStanowisku(pnr, dokument)
+  +odprawOnline(pnr, osoby)
+  +pobierzKarte(konto, uczestnik)
+  +sprawdzMiejsce(uczestnik)
+  +sprawdzWejscie(qr, lot, bramka)
+  +wstrzymajOdprawy(lot)
+  +wybierzMiejsce(uczestnik, lot)
+  +wydajKarte(uczestnik)
+  +zatwierdzWybor(miejsceLubAuto)
+  +zweryfikujOsobe(uczestnik, dokument)
+}
+class Utrzymanie {
+  +pokazUrzadzenia(filtry)
+  +potwierdzSprzatanie(zadanie)
+  +prowadzEwidencje(sprzet, akcja)
+  +udokumentujPrzeglad(przeglad, wynik)
+  +ustawStanUsterki(usterka, stan)
+  +wylaczUrzadzenie(sprzet)
+  +zamknijNaprawe(usterka, wynik)
+  +zaplanujPrzeglad(sprzet, termin)
+  +zaplanujSprzatanie(strefa, termin)
+  +zglosUsterke(sprzet, opis)
+  +zmienWyposazenie(sprzet, dane)
+}
+Konta ..> Monitor
+Konta ..> Konfiguracja
+Konta ..> Pasazer
+Konta ..> Rola
+Konta ..> Konto
+Konta ..> RolaKonta
+Konta ..> Sesja
+Konta ..> Zdarzenie
+PlanLotow ..> Lot
+PlanLotow ..> PrzydzialZasobu
+PlanLotow ..> LiniaLotnicza
+PlanLotow ..> HistoriaLotu
+PlanLotow ..> Komunikacja
+PlanLotow ..> Kadry
+PlanLotow ..> Naziemna
+PlanLotow ..> Sprzedaz
+PlanLotow ..> ZgodaATC
+PlanLotow ..> ObslugaTerminala
+PlanLotow ..> Zasob
+PlanLotow ..> Terminalowy
+PlanLotow ..> Samolot
+Sprzedaz ..> Lot
+Sprzedaz ..> Rezerwacja
+Sprzedaz ..> Uczestnik
+Sprzedaz ..> Platnosc
+Sprzedaz ..> PrzydzialMiejsca
+Terminalowy ..> Lot
+Terminalowy ..> Pasazer
+Terminalowy ..> KartaPokladowa
+Terminalowy ..> Sprzedaz
+Terminalowy ..> Miejsce
+Terminalowy ..> Rezerwacja
+Terminalowy ..> Uczestnik
+Terminalowy ..> PrzydzialMiejsca
+Terminalowy ..> Wejscie
+Terminalowy ..> Odprawa
+Rozliczenia ..> Rezerwacja
+Rozliczenia ..> Platnosc
+Rozliczenia ..> Bilet
+Rozliczenia ..> OperatorPlatnosci
+ObslugaPodrozy ..> Bagaz
+ObslugaPodrozy ..> Komunikacja
+ObslugaPodrozy ..> Parking
+ObslugaPodrozy ..> Pasazer
+ObslugaPodrozy ..> RezerwacjaParkingu
+ObslugaPodrozy ..> Rezerwacja
+ObslugaPodrozy ..> Usluga
+ObslugaPodrozy ..> Zamowienie
+ObslugaPodrozy ..> Reklamacja
+ObslugaBagazu ..> Bagaz
+ObslugaBagazu ..> Drukarka
+ObslugaBagazu ..> Komunikacja
+ObslugaBagazu ..> Etykieta
+ObslugaBagazu ..> Ochrona
+ObslugaBagazu ..> SprawaBagazu
+ObslugaBagazu ..> RuchBagazu
+ObslugaBagazu ..> Odprawa
+ObslugaTerminala ..> PrzydzialZasobu
+ObslugaTerminala ..> Przeplyw
+ObslugaTerminala ..> Komunikacja
+ObslugaTerminala ..> PlanLotow
+ObslugaTerminala ..> Wejscie
+ObslugaTerminala ..> Zasob
+Naziemna ..> Lot
+Naziemna ..> Etykieta
+Naziemna ..> OperacjaNaziemna
+Naziemna ..> Zadanie
+Naziemna ..> RuchBagazu
+Naziemna ..> Samolot
+Utrzymanie ..> Przeglad
+Utrzymanie ..> Wyposazenie
+Utrzymanie ..> PlanLotow
+Utrzymanie ..> Zadanie
+Utrzymanie ..> Usterka
+Utrzymanie ..> Zasob
+Ochrona ..> Interwencja
+Ochrona ..> Komunikacja
+Ochrona ..> Kadry
+Ochrona ..> Pracownik
+Ochrona ..> Incydent
+Ochrona ..> Zdarzenie
+Ochrona ..> Przepustka
+Kadry ..> Zmiana
+Kadry ..> Dzial
+Kadry ..> PrzydzialPracy
+Kadry ..> Zadanie
+Kadry ..> Pracownik
+Analityka ..> Lot
+Analityka ..> Raport
+Analityka ..> OperacjaNaziemna
+Analityka ..> Rezerwacja
+Analityka ..> Platnosc
+Analityka ..> Incydent
+Analityka ..> Usterka
+Komunikacja ..> Powiadomienie
+Komunikacja ..> DostawcaWiadomosci
+@enduml

@@ -1,0 +1,63 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+entity Incydent {
+  * id : uuid <<PK>>
+  --
+    zasobId : uuid <<FK>>
+    lotId : uuid <<FK>>
+    pasazerId : uuid <<FK>>
+  * zglaszajacyId : uuid <<FK>>
+    prowadzacyId : uuid <<FK>>
+  * kategoria : text
+  * priorytet : text
+  * status : text
+  * opis : text
+}
+entity Interwencja {
+  * id : uuid <<PK>>
+  --
+  * incydentId : uuid <<FK>>
+  * pracownikId : uuid <<FK>>
+  * czas : timestamptz
+  * dzialanie : text
+  * statusPo : text
+}
+entity Przepustka {
+  * id : uuid <<PK>>
+  --
+  * pracownikId : uuid <<FK>>
+  * strefa : text
+  * od : timestamptz
+  * do : timestamptz
+}
+entity Lot #F7F9FA
+entity Pasazer #F7F9FA
+entity Pracownik #F7F9FA
+entity Zasob #F7F9FA
+Zasob |o..o{ Incydent : zasob
+Lot |o..o{ Incydent : lot
+Pasazer |o..o{ Incydent : pasazer
+Pracownik ||..o{ Incydent : zglaszajacy
+Pracownik |o..o{ Incydent : prowadzacy
+Incydent ||..o{ Interwencja : incydent
+Pracownik ||..o{ Interwencja : pracownik
+Pracownik ||..o{ Przepustka : pracownik
+@enduml

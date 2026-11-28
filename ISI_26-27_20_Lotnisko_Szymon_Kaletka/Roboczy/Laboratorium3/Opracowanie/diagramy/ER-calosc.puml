@@ -1,0 +1,535 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+entity Konto {
+  * id : uuid <<PK>>
+  --
+  * email : text <<UK>>
+  * skrotHasla : text
+  * aktywne : boolean
+  * imie : text
+  * nazwisko : text
+}
+entity Rola {
+  * id : uuid <<PK>>
+  --
+  * nazwa : text <<UK>>
+  * uprawnienia : jsonb
+}
+entity RolaKonta {
+  * id : uuid <<PK>>
+  --
+  * kontoId : uuid <<FK>>
+  * rolaId : uuid <<FK>>
+}
+entity Sesja {
+  * id : uuid <<PK>>
+  --
+  * kontoId : uuid <<FK>>
+  * skrotTokenu : text <<UK>>
+  * wygasa : timestamptz
+  * uniewazniona : boolean
+}
+entity Konfiguracja {
+  * id : uuid <<PK>>
+  --
+  * klucz : text <<UK>>
+  * wartosc : text
+  * autorId : uuid <<FK>>
+  * zmieniono : timestamptz
+}
+entity Zdarzenie {
+  * id : uuid <<PK>>
+  --
+    kontoId : uuid <<FK>>
+    proces : text
+  * czas : timestamptz
+  * rodzaj : text
+  * poziom : text
+    obiekt : uuid
+  * komponent : text
+    korelacja : uuid
+  * opis : text
+}
+entity Lotnisko {
+  * id : uuid <<PK>>
+  --
+  * iata : text <<UK>>
+  * nazwa : text
+  * miasto : text
+  * kraj : text
+}
+entity LiniaLotnicza {
+  * id : uuid <<PK>>
+  --
+  * iata : text <<UK>>
+  * nazwa : text
+}
+entity Samolot {
+  * id : uuid <<PK>>
+  --
+  * liniaId : uuid <<FK>>
+  * rejestracja : text <<UK>>
+  * model : text
+  * pojemnosc : integer
+  * stanTechniczny : text
+}
+entity Lot {
+  * id : uuid <<PK>>
+  --
+  * liniaId : uuid <<FK>>
+    samolotId : uuid <<FK>>
+  * wylotId : uuid <<FK>>
+  * przylotId : uuid <<FK>>
+  * numer : text
+  * od : timestamptz
+  * do : timestamptz
+  * status : text
+}
+entity Terminal {
+  * id : uuid <<PK>>
+  --
+  * lotniskoId : uuid <<FK>>
+  * nazwa : text
+}
+entity Zasob {
+  * id : uuid <<PK>>
+  --
+  * lotniskoId : uuid <<FK>>
+    terminalId : uuid <<FK>>
+  * kod : text
+  * typ : text
+  * status : text
+}
+entity PrzydzialZasobu {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * zasobId : uuid <<FK>>
+  * od : timestamptz
+  * do : timestamptz
+  * stan : text
+}
+entity HistoriaLotu {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * autorId : uuid <<FK>>
+  * czas : timestamptz
+  * poprzedni : text
+  * nowy : text
+  * pole : text
+}
+entity ZgodaATC {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * kontrolerId : uuid <<FK>>
+  * rodzaj : text
+  * czas : timestamptz
+}
+entity Pasazer {
+  * id : uuid <<PK>>
+  --
+    kontoId : uuid <<FK, UK>>
+  * imie : text
+  * nazwisko : text
+  * dokument : text
+  * dataUrodzenia : date
+}
+entity Kontakt {
+  * id : uuid <<PK>>
+  --
+  * pasazerId : uuid <<FK>>
+  * kanal : text
+  * wartosc : text
+}
+entity Rezerwacja {
+  * id : uuid <<PK>>
+  --
+  * nabywcaId : uuid <<FK>>
+  * lotId : uuid <<FK>>
+  * pnr : text <<UK>>
+  * status : text
+  * kwota : numeric(12,2)
+  * waluta : text
+  * utworzono : timestamptz
+}
+entity Uczestnik {
+  * id : uuid <<PK>>
+  --
+  * rezerwacjaId : uuid <<FK>>
+  * pasazerId : uuid <<FK>>
+  * taryfa : text
+  * klasa : text
+}
+entity Bilet {
+  * id : uuid <<PK>>
+  --
+  * uczestnikId : uuid <<FK, UK>>
+  * numer : text <<UK>>
+  * cena : numeric(12,2)
+}
+entity Platnosc {
+  * id : uuid <<PK>>
+  --
+  * rezerwacjaId : uuid <<FK>>
+  * transakcja : text <<UK>>
+  * kwota : numeric(12,2)
+  * waluta : text
+  * metoda : text
+  * status : text
+  * czas : timestamptz
+}
+entity Miejsce {
+  * id : uuid <<PK>>
+  --
+  * samolotId : uuid <<FK>>
+  * numer : text
+  * klasa : text
+}
+entity PrzydzialMiejsca {
+  * id : uuid <<PK>>
+  --
+  * uczestnikId : uuid <<FK>>
+  * lotId : uuid <<FK>>
+  * miejsceId : uuid <<FK>>
+  * stan : text
+}
+entity Odprawa {
+  * id : uuid <<PK>>
+  --
+  * uczestnikId : uuid <<FK, UK>>
+  * przydzialId : uuid <<FK, UK>>
+  * kanal : text
+  * czas : timestamptz
+  * status : text
+}
+entity KartaPokladowa {
+  * id : uuid <<PK>>
+  --
+  * odprawaId : uuid <<FK, UK>>
+  * numer : text <<UK>>
+  * tokenQR : text <<UK>>
+  * status : text
+}
+entity Wejscie {
+  * id : uuid <<PK>>
+  --
+  * kartaId : uuid <<FK, UK>>
+  * bramkaId : uuid <<FK>>
+  * czas : timestamptz
+}
+entity Przeplyw {
+  * id : uuid <<PK>>
+  --
+  * terminalId : uuid <<FK>>
+  * strefa : text
+  * czas : timestamptz
+  * liczba : integer
+  * organizacja : text
+}
+entity Bagaz {
+  * id : uuid <<PK>>
+  --
+  * uczestnikId : uuid <<FK>>
+    odprawaId : uuid <<FK>>
+  * masa : numeric
+  * typ : text
+  * status : text
+}
+entity Etykieta {
+  * id : uuid <<PK>>
+  --
+  * bagazId : uuid <<FK, UK>>
+  * kod : text <<UK>>
+  * utworzono : timestamptz
+}
+entity RuchBagazu {
+  * id : uuid <<PK>>
+  --
+  * bagazId : uuid <<FK>>
+    operacjaId : uuid <<FK>>
+  * czas : timestamptz
+  * stan : text
+}
+entity SprawaBagazu {
+  * id : uuid <<PK>>
+  --
+  * bagazId : uuid <<FK>>
+  * numer : text <<UK>>
+  * status : text
+  * opis : text
+}
+entity OperacjaNaziemna {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * rodzaj : text
+  * stan : text
+    rozpoczecie : timestamptz
+    koniec : timestamptz
+}
+entity UzycieSprzetu {
+  * id : uuid <<PK>>
+  --
+  * operacjaId : uuid <<FK>>
+  * sprzetId : uuid <<FK>>
+  * od : timestamptz
+    do : timestamptz
+}
+entity Dzial {
+  * id : uuid <<PK>>
+  --
+  * nazwa : text <<UK>>
+}
+entity Pracownik {
+  * id : uuid <<PK>>
+  --
+  * kontoId : uuid <<FK, UK>>
+  * dzialId : uuid <<FK>>
+  * numer : text <<UK>>
+  * stanowisko : text
+  * kwalifikacje : jsonb
+}
+entity Zmiana {
+  * id : uuid <<PK>>
+  --
+  * pracownikId : uuid <<FK>>
+  * od : timestamptz
+  * do : timestamptz
+  * rodzaj : text
+}
+entity Zadanie {
+  * id : uuid <<PK>>
+  --
+    operacjaId : uuid <<FK>>
+  * typ : text
+  * strefa : text
+  * termin : timestamptz
+  * stan : text
+  * opis : text
+}
+entity PrzydzialPracy {
+  * id : uuid <<PK>>
+  --
+  * pracownikId : uuid <<FK>>
+  * zadanieId : uuid <<FK>>
+  * od : timestamptz
+  * do : timestamptz
+}
+entity Wyposazenie {
+  * id : uuid <<PK>>
+  --
+  * kod : text <<UK>>
+  * lokalizacja : text
+  * status : text
+  * typ : text
+}
+entity Usterka {
+  * id : uuid <<PK>>
+  --
+    zasobId : uuid <<FK>>
+    sprzetId : uuid <<FK>>
+    zadanieId : uuid <<FK>>
+  * opis : text
+  * lokalizacja : text
+  * zgloszono : timestamptz
+  * status : text
+}
+entity Przeglad {
+  * id : uuid <<PK>>
+  --
+  * sprzetId : uuid <<FK>>
+    wykonawcaId : uuid <<FK>>
+  * termin : timestamptz
+    wykonano : timestamptz
+    wynik : text
+}
+entity Incydent {
+  * id : uuid <<PK>>
+  --
+    zasobId : uuid <<FK>>
+    lotId : uuid <<FK>>
+    pasazerId : uuid <<FK>>
+  * zglaszajacyId : uuid <<FK>>
+    prowadzacyId : uuid <<FK>>
+  * kategoria : text
+  * priorytet : text
+  * status : text
+  * opis : text
+}
+entity Interwencja {
+  * id : uuid <<PK>>
+  --
+  * incydentId : uuid <<FK>>
+  * pracownikId : uuid <<FK>>
+  * czas : timestamptz
+  * dzialanie : text
+  * statusPo : text
+}
+entity Przepustka {
+  * id : uuid <<PK>>
+  --
+  * pracownikId : uuid <<FK>>
+  * strefa : text
+  * od : timestamptz
+  * do : timestamptz
+}
+entity Usluga {
+  * id : uuid <<PK>>
+  --
+  * nazwa : text
+  * typ : text
+  * cena : numeric(12,2)
+  * dostepna : boolean
+}
+entity Zamowienie {
+  * id : uuid <<PK>>
+  --
+  * uslugaId : uuid <<FK>>
+  * rezerwacjaId : uuid <<FK>>
+    od : timestamptz
+    do : timestamptz
+  * status : text
+}
+entity Parking {
+  * id : uuid <<PK>>
+  --
+  * kod : text <<UK>>
+  * pojemnosc : integer
+  * lokalizacja : text
+}
+entity RezerwacjaParkingu {
+  * id : uuid <<PK>>
+  --
+  * zamowienieId : uuid <<FK, UK>>
+  * parkingId : uuid <<FK>>
+  * miejsce : text
+}
+entity Reklamacja {
+  * id : uuid <<PK>>
+  --
+  * pasazerId : uuid <<FK>>
+    rezerwacjaId : uuid <<FK>>
+    lotId : uuid <<FK>>
+    bagazId : uuid <<FK>>
+  * czas : timestamptz
+  * opis : text
+  * status : text
+    odpowiedz : text
+}
+entity Powiadomienie {
+  * id : uuid <<PK>>
+  --
+  * odbiorcaId : uuid <<FK>>
+  * kluczZdarzenia : text
+  * tresc : text
+  * status : text
+  * utworzono : timestamptz
+    odczytano : timestamptz
+  * proby : integer
+    nastepnaProba : timestamptz
+    blad : text
+}
+entity Raport {
+  * id : uuid <<PK>>
+  --
+  * autorId : uuid <<FK>>
+  * typ : text
+  * od : date
+  * do : date
+  * utworzono : timestamptz
+  * filtry : jsonb
+}
+Konto ||..o{ RolaKonta : konto
+Rola ||..o{ RolaKonta : rola
+Konto ||..o{ Sesja : konto
+Konto ||..o{ Konfiguracja : autor
+Konto |o..o{ Zdarzenie : konto
+LiniaLotnicza ||..o{ Samolot : linia
+LiniaLotnicza ||..o{ Lot : linia
+Samolot |o..o{ Lot : samolot
+Lotnisko ||..o{ Lot : wylot
+Lotnisko ||..o{ Lot : przylot
+Lotnisko ||..o{ Terminal : lotnisko
+Lotnisko ||..o{ Zasob : lotnisko
+Terminal |o..o{ Zasob : terminal
+Lot ||..o{ PrzydzialZasobu : lot
+Zasob ||..o{ PrzydzialZasobu : zasob
+Lot ||..o{ HistoriaLotu : lot
+Konto ||..o{ HistoriaLotu : autor
+Lot ||..o{ ZgodaATC : lot
+Pracownik ||..o{ ZgodaATC : kontroler
+Konto |o..o| Pasazer : konto
+Pasazer ||..o{ Kontakt : pasazer
+Pasazer ||..o{ Rezerwacja : nabywca
+Lot ||..o{ Rezerwacja : lot
+Rezerwacja ||..|{ Uczestnik : rezerwacja
+Pasazer ||..o{ Uczestnik : pasazer
+Uczestnik ||..o| Bilet : uczestnik
+Rezerwacja ||..o{ Platnosc : rezerwacja
+Samolot ||..o{ Miejsce : samolot
+Uczestnik ||..o{ PrzydzialMiejsca : uczestnik
+Lot ||..o{ PrzydzialMiejsca : lot
+Miejsce ||..o{ PrzydzialMiejsca : miejsce
+Uczestnik ||..o| Odprawa : uczestnik
+PrzydzialMiejsca ||..o| Odprawa : przydzial
+Odprawa ||..o| KartaPokladowa : odprawa
+KartaPokladowa ||..o| Wejscie : karta
+Zasob ||..o{ Wejscie : bramka
+Terminal ||..o{ Przeplyw : terminal
+Uczestnik ||..o{ Bagaz : uczestnik
+Odprawa |o..o{ Bagaz : odprawa
+Bagaz ||..o| Etykieta : bagaz
+Bagaz ||..o{ RuchBagazu : bagaz
+OperacjaNaziemna |o..o{ RuchBagazu : operacja
+Bagaz ||..o{ SprawaBagazu : bagaz
+Lot ||..o{ OperacjaNaziemna : lot
+OperacjaNaziemna ||..o{ UzycieSprzetu : operacja
+Wyposazenie ||..o{ UzycieSprzetu : sprzet
+Konto ||..o| Pracownik : konto
+Dzial ||..o{ Pracownik : dzial
+Pracownik ||..o{ Zmiana : pracownik
+OperacjaNaziemna |o..o{ Zadanie : operacja
+Pracownik ||..o{ PrzydzialPracy : pracownik
+Zadanie ||..o{ PrzydzialPracy : zadanie
+Zasob |o..o{ Usterka : zasob
+Wyposazenie |o..o{ Usterka : sprzet
+Zadanie |o..o{ Usterka : zadanie
+Wyposazenie ||..o{ Przeglad : sprzet
+Pracownik |o..o{ Przeglad : wykonawca
+Zasob |o..o{ Incydent : zasob
+Lot |o..o{ Incydent : lot
+Pasazer |o..o{ Incydent : pasazer
+Pracownik ||..o{ Incydent : zglaszajacy
+Pracownik |o..o{ Incydent : prowadzacy
+Incydent ||..o{ Interwencja : incydent
+Pracownik ||..o{ Interwencja : pracownik
+Pracownik ||..o{ Przepustka : pracownik
+Usluga ||..o{ Zamowienie : usluga
+Rezerwacja ||..o{ Zamowienie : rezerwacja
+Zamowienie ||..o| RezerwacjaParkingu : zamowienie
+Parking ||..o{ RezerwacjaParkingu : parking
+Pasazer ||..o{ Reklamacja : pasazer
+Rezerwacja |o..o{ Reklamacja : rezerwacja
+Lot |o..o{ Reklamacja : lot
+Bagaz |o..o{ Reklamacja : bagaz
+Konto ||..o{ Powiadomienie : odbiorca
+Konto ||..o{ Raport : autor
+@enduml

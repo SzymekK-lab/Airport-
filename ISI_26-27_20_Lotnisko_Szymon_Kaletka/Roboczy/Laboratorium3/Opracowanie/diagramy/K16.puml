@@ -1,0 +1,47 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Usluga {
+  -id : UUID
+  -nazwa : String
+  -typ : String
+  -cena : Decimal
+  -dostepna : Boolean
+  +oferta(pnr)
+}
+class Zamowienie {
+  -id : UUID
+  -od : DateTime [0..1]
+  -do : DateTime [0..1]
+  -status : String
+  +zloz(usluga, pnr)
+}
+class Parking {
+  -id : UUID
+  -kod : String
+  -pojemnosc : Integer
+  -lokalizacja : String
+  +wolneMiejsca(okres)
+}
+class Rezerwacja #F7F9FA
+Usluga "1" -- "0..*" Zamowienie : usluga
+Rezerwacja "1" -- "0..*" Zamowienie : rezerwacja
+@enduml

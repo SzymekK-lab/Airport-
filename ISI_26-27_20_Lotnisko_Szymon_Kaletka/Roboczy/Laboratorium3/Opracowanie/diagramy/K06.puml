@@ -1,0 +1,60 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Pasazer {
+  -id : UUID
+  -imie : String
+  -nazwisko : String
+  -dokument : String
+  -dataUrodzenia : Date
+  +odczytajProfil(konto)
+  +porownajDokument(dokument)
+  +utworzProfil(konto, dane)
+}
+class Kontakt {
+  -id : UUID
+  -kanal : String
+  -wartosc : String
+}
+class Rezerwacja {
+  -id : UUID
+  -pnr : String
+  -status : String
+  -kwota : Decimal
+  -waluta : String
+  -utworzono : DateTime
+  +anulujIZwolnijPule(pnr)
+  +kwotaOczekujacej(pnr)
+  +odczytajWlasna(konto, pnr)
+  +potwierdz(pnr)
+  +sprawdzPotwierdzenie(pnr)
+  +utworzPNR(lot, nabywca)
+  +zajmijPule(lot, liczba)
+  +zestawienie(okres)
+  +znajdz(pnr)
+}
+class Konto #F7F9FA
+class Lot #F7F9FA
+Konto "0..1" -- "0..1" Pasazer : konto
+Pasazer "1" -- "0..*" Kontakt : pasazer
+Pasazer "1" -- "0..*" Rezerwacja : nabywca
+Lot "1" -- "0..*" Rezerwacja : lot
+@enduml

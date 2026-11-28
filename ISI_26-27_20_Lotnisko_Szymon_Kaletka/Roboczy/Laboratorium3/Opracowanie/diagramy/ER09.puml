@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+entity KartaPokladowa {
+  * id : uuid <<PK>>
+  --
+  * odprawaId : uuid <<FK, UK>>
+  * numer : text <<UK>>
+  * tokenQR : text <<UK>>
+  * status : text
+}
+entity Wejscie {
+  * id : uuid <<PK>>
+  --
+  * kartaId : uuid <<FK, UK>>
+  * bramkaId : uuid <<FK>>
+  * czas : timestamptz
+}
+entity Przeplyw {
+  * id : uuid <<PK>>
+  --
+  * terminalId : uuid <<FK>>
+  * strefa : text
+  * czas : timestamptz
+  * liczba : integer
+  * organizacja : text
+}
+entity Odprawa #F7F9FA
+entity Terminal #F7F9FA
+entity Zasob #F7F9FA
+Odprawa ||..o| KartaPokladowa : odprawa
+KartaPokladowa ||..o| Wejscie : karta
+Zasob ||..o{ Wejscie : bramka
+Terminal ||..o{ Przeplyw : terminal
+@enduml

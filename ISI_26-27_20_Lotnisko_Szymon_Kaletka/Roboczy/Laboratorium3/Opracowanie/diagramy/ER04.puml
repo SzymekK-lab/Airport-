@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+entity Lot {
+  * id : uuid <<PK>>
+  --
+  * liniaId : uuid <<FK>>
+    samolotId : uuid <<FK>>
+  * wylotId : uuid <<FK>>
+  * przylotId : uuid <<FK>>
+  * numer : text
+  * od : timestamptz
+  * do : timestamptz
+  * status : text
+}
+entity Terminal {
+  * id : uuid <<PK>>
+  --
+  * lotniskoId : uuid <<FK>>
+  * nazwa : text
+}
+entity Zasob {
+  * id : uuid <<PK>>
+  --
+  * lotniskoId : uuid <<FK>>
+    terminalId : uuid <<FK>>
+  * kod : text
+  * typ : text
+  * status : text
+}
+entity LiniaLotnicza #F7F9FA
+entity Lotnisko #F7F9FA
+entity Samolot #F7F9FA
+LiniaLotnicza ||..o{ Lot : linia
+Samolot |o..o{ Lot : samolot
+Lotnisko ||..o{ Lot : wylot
+Lotnisko ||..o{ Lot : przylot
+Lotnisko ||..o{ Terminal : lotnisko
+Lotnisko ||..o{ Zasob : lotnisko
+Terminal |o..o{ Zasob : terminal
+@enduml

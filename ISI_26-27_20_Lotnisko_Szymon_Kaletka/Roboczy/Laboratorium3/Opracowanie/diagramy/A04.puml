@@ -1,0 +1,53 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+class Konta {
+  +dezaktywujKonto(konto)
+  +edytujKonto(konto, dane)
+  +edytujProfil(konto, dane)
+  +monitorujBledy(okres)
+  +nadajRole(konto, rola)
+  +pokazDziennik(filtry)
+  +pokazWpis(id)
+  +rozpocznijSesje(login, haslo)
+  +sprawdzUslugi()
+  +ustawParametr(klucz, wartosc)
+  +utworzKonto(dane)
+  +zakonczSesje(token)
+  +zarejestruj(dane)
+  +zarzadzajKontem(dyspozycja)
+  +zmienUprawnienia(rola, prawa)
+}
+class Konfiguracja #F7F9FA
+class Konto #F7F9FA
+class Pasazer #F7F9FA
+class Rola #F7F9FA
+class RolaKonta #F7F9FA
+class Sesja #F7F9FA
+class Zdarzenie #F7F9FA
+interface Monitor #F7F9FA
+Konta ..> Konfiguracja
+Konta ..> Konto
+Konta ..> Monitor
+Konta ..> Pasazer
+Konta ..> Rola
+Konta ..> RolaKonta
+Konta ..> Sesja
+Konta ..> Zdarzenie
+@enduml

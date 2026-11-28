@@ -1,0 +1,49 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pasażer" as A
+participant ": Rozliczenia" as Rozliczenia
+participant ": Rezerwacja" as Rezerwacja
+participant ": Platnosc" as Platnosc
+boundary "Operator płatności" as OperatorPlatnosci
+participant ": Bilet" as Bilet
+autonumber
+A -> Rozliczenia : oplac(pnr, metoda)
+Rozliczenia -> Rezerwacja : kwotaOczekujacej(pnr)
+Rezerwacja --> Rozliczenia : kwota z rezerwacji PENDING
+Rozliczenia -> Platnosc : rozpocznij(pnr, kwota, metoda)
+Platnosc --> Rozliczenia : identyfikator transakcji
+Rozliczenia -> OperatorPlatnosci : autoryzuj(transakcja, kwota)
+OperatorPlatnosci --> Rozliczenia : identyfikator i wynik
+Rozliczenia -> Platnosc : zweryfikujWynik(transakcja, wynik)
+Platnosc --> Rozliczenia : zgodność kwoty, identyfikatora i statusu
+alt pierwsze potwierdzenie zgodnej kwoty
+Rozliczenia -> Platnosc : zaksieguj(transakcja)
+Platnosc --> Rozliczenia : COMPLETED
+Rozliczenia -> Rezerwacja : potwierdz(pnr)
+Rezerwacja --> Rozliczenia : CONFIRMED
+Rozliczenia -> Bilet : wystawDlaUczestnikow(pnr)
+Bilet --> Rozliczenia : numery biletów
+Rozliczenia --> A : potwierdzenie zakupu
+else odmowa operatora dla znanej transakcji
+Rozliczenia -> Platnosc : odrzuc(transakcja)
+Platnosc --> Rozliczenia : FAILED
+Rozliczenia --> A : możliwość nowej próby
+else duplikat lub obcy identyfikator
+Rozliczenia --> A : dotychczasowy wynik lub odrzucenie komunikatu
+end
+@enduml

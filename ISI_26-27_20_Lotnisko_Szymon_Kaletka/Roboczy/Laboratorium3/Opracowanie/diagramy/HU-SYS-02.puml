@@ -1,0 +1,35 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Administrator systemu" as A
+participant ": Konta" as Konta
+participant ": Konto" as Konto
+participant ": RolaKonta" as RolaKonta
+autonumber
+A -> Konta : utworzKonto(dane)
+Konta -> Konto : sprawdzEmail(email)
+Konto --> Konta : dostępność identyfikatora
+alt login dostępny
+Konta -> Konto : utworzZeSkrotem(dane)
+Konto --> Konta : konto
+Konta -> RolaKonta : nadaj(konto, rola)
+RolaKonta --> Konta : uprawnienia
+Konta --> A : konto utworzone
+else duplikat
+Konta --> A : odmowa rejestracji
+end
+@enduml

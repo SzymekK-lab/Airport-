@@ -1,0 +1,39 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik techniczny" as A
+participant ": Utrzymanie" as Utrzymanie
+participant ": Usterka" as Usterka
+participant ": Wyposazenie" as Wyposazenie
+autonumber
+A -> Utrzymanie : zglosUsterke(sprzet, opis)
+Utrzymanie -> Usterka : zarejestruj(sprzet, opis, lokalizacja)
+Usterka --> Utrzymanie : identyfikator i status
+opt usterka wyłącza wyposażenie
+Utrzymanie -> Wyposazenie : zmienStan(sprzet, stan)
+Wyposazenie --> Utrzymanie : niedostępny
+end
+Utrzymanie --> A : numer zgłoszenia
+opt wykonano naprawę
+A -> Utrzymanie : zamknijNaprawe(usterka, wynik)
+Utrzymanie -> Usterka : zakonczNaprawe(usterka, wynik)
+Usterka --> Utrzymanie : wynik naprawy
+Utrzymanie -> Wyposazenie : zmienStan(sprzet, stan)
+Wyposazenie --> Utrzymanie : stan po kontroli
+Utrzymanie --> A : zamknięte zgłoszenie
+end
+@enduml

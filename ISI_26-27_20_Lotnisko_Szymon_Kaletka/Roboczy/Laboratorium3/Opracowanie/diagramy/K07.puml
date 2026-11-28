@@ -1,0 +1,57 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Uczestnik {
+  -id : UUID
+  -taryfa : String
+  -klasa : String
+  +dodaj(rezerwacja, pasazer)
+  +lista(pnr)
+  +odczytajTozsamosc(uczestnik)
+}
+class Bilet {
+  -id : UUID
+  -numer : String
+  -cena : Decimal
+  +wystawDlaUczestnikow(pnr)
+}
+class Platnosc {
+  -id : UUID
+  -transakcja : String
+  -kwota : Decimal
+  -waluta : String
+  -metoda : String
+  -status : String
+  -czas : DateTime
+  +listaTransakcji(od, do)
+  +odrzuc(transakcja)
+  +rozpocznij(pnr, kwota, metoda)
+  +zaksieguj(transakcja)
+  +zweryfikujWynik(transakcja, wynik)
+  +zwroc(pnr)
+}
+class Pasazer #F7F9FA
+class Rezerwacja #F7F9FA
+Rezerwacja "1" *-- "1..*" Uczestnik : rezerwacja
+Pasazer "1" -- "0..*" Uczestnik : pasazer
+Uczestnik "1" -- "0..1" Bilet : uczestnik
+Rezerwacja "1" -- "0..*" Platnosc : rezerwacja
+@enduml

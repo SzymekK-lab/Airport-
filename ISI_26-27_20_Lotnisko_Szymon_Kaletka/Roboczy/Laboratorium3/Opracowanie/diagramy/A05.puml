@@ -1,0 +1,41 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+class Naziemna {
+  +aktualizujPlan(lot)
+  +obsluzLadunek(lot, kierunek)
+  +obsluzPrzylot(lot)
+  +odczytajSamolot(lot)
+  +przygotujOdlot(lot)
+  +rozladujBagaz(lot, kod)
+  +zaladujBagaz(lot, kod)
+}
+class Etykieta #F7F9FA
+class Lot #F7F9FA
+class OperacjaNaziemna #F7F9FA
+class RuchBagazu #F7F9FA
+class Samolot #F7F9FA
+class Zadanie #F7F9FA
+Naziemna ..> Etykieta
+Naziemna ..> Lot
+Naziemna ..> OperacjaNaziemna
+Naziemna ..> RuchBagazu
+Naziemna ..> Samolot
+Naziemna ..> Zadanie
+@enduml

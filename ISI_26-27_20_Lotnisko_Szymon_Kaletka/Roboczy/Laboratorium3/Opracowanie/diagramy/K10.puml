@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Bagaz {
+  -id : UUID
+  -masa : Decimal
+  -typ : String
+  -status : String
+  +zadeklaruj(uczestnik, parametry)
+  +zarejestruj(uczestnik, parametry)
+}
+class Etykieta {
+  -id : UUID
+  -kod : String
+  -utworzono : DateTime
+  +nadaj(bagaz)
+  +odszukaj(kod)
+}
+class RuchBagazu {
+  -id : UUID
+  -czas : DateTime
+  -stan : String
+  +historia(bagaz)
+  +zapiszRuch(bagaz, operacja, stan)
+}
+class Odprawa #F7F9FA
+class OperacjaNaziemna #F7F9FA
+class Uczestnik #F7F9FA
+Uczestnik "1" -- "0..*" Bagaz : uczestnik
+Odprawa "0..1" -- "0..*" Bagaz : odprawa
+Bagaz "1" *-- "0..1" Etykieta : bagaz
+Bagaz "1" -- "0..*" RuchBagazu : bagaz
+OperacjaNaziemna "0..1" -- "0..*" RuchBagazu : operacja
+@enduml

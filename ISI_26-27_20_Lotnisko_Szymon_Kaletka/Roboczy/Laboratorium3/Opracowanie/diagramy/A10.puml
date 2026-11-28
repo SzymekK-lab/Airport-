@@ -1,0 +1,65 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+class PlanLotow {
+  +dodajLot(dane)
+  +edytujLot(lot, dane)
+  +odczytajSzczegoly(lot)
+  +pokazHistorie(lot)
+  +pokazLot(lot)
+  +pokazRozklad(data, kierunek)
+  +prowadzLinie(dane)
+  +przydzielZasob(lot, zasob, okres)
+  +przypiszSamolot(lot, samolot)
+  +sprawdzOpoznienia(data)
+  +sprawdzStatus(lot)
+  +szukaj(trasa, data, liczba)
+  +ustawStatus(lot, stan)
+  +wykryjKonflikt(zasob, okres)
+  +wyszukajPolaczenia(kryteria)
+  +zarejestrujZgode(lot, rodzaj)
+  +zmienPlan(dyspozycja)
+}
+class HistoriaLotu #F7F9FA
+class Kadry #F7F9FA
+class Komunikacja #F7F9FA
+class LiniaLotnicza #F7F9FA
+class Lot #F7F9FA
+class Naziemna #F7F9FA
+class ObslugaTerminala #F7F9FA
+class PrzydzialZasobu #F7F9FA
+class Samolot #F7F9FA
+class Sprzedaz #F7F9FA
+class Terminalowy #F7F9FA
+class Zasob #F7F9FA
+class ZgodaATC #F7F9FA
+PlanLotow ..> HistoriaLotu
+PlanLotow ..> Kadry
+PlanLotow ..> Komunikacja
+PlanLotow ..> LiniaLotnicza
+PlanLotow ..> Lot
+PlanLotow ..> Naziemna
+PlanLotow ..> ObslugaTerminala
+PlanLotow ..> PrzydzialZasobu
+PlanLotow ..> Samolot
+PlanLotow ..> Sprzedaz
+PlanLotow ..> Terminalowy
+PlanLotow ..> Zasob
+PlanLotow ..> ZgodaATC
+@enduml

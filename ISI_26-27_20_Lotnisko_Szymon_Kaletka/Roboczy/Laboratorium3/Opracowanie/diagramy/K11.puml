@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class SprawaBagazu {
+  -id : UUID
+  -numer : String
+  -status : String
+  -opis : String
+  +aktualizuj(numer, wynik)
+  +otworz(bagaz, opis)
+}
+class OperacjaNaziemna {
+  -id : UUID
+  -rodzaj : String
+  -stan : String
+  -rozpoczecie : DateTime [0..1]
+  -koniec : DateTime [0..1]
+  +listaCzynnosci(lot)
+  +ocenGotowosc(lot)
+  +potwierdzGotowosc(lot)
+  +rozpocznij(lot, typ)
+  +zakoncz(operacja)
+}
+class UzycieSprzetu {
+  -id : UUID
+  -od : DateTime
+  -do : DateTime [0..1]
+}
+class Bagaz #F7F9FA
+class Lot #F7F9FA
+class Wyposazenie #F7F9FA
+Bagaz "1" -- "0..*" SprawaBagazu : bagaz
+Lot "1" -- "0..*" OperacjaNaziemna : lot
+OperacjaNaziemna "1" -- "0..*" UzycieSprzetu : operacja
+Wyposazenie "1" -- "0..*" UzycieSprzetu : sprzet
+@enduml

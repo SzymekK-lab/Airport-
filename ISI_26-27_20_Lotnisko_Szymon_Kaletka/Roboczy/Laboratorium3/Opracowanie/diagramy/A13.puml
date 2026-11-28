@@ -1,0 +1,52 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+class Terminalowy {
+  +odprawNaStanowisku(pnr, dokument)
+  +odprawOnline(pnr, osoby)
+  +pobierzKarte(konto, uczestnik)
+  +sprawdzMiejsce(uczestnik)
+  +sprawdzWejscie(qr, lot, bramka)
+  +wstrzymajOdprawy(lot)
+  +wybierzMiejsce(uczestnik, lot)
+  +wydajKarte(uczestnik)
+  +zatwierdzWybor(miejsceLubAuto)
+  +zweryfikujOsobe(uczestnik, dokument)
+}
+class KartaPokladowa #F7F9FA
+class Lot #F7F9FA
+class Miejsce #F7F9FA
+class Odprawa #F7F9FA
+class Pasazer #F7F9FA
+class PrzydzialMiejsca #F7F9FA
+class Rezerwacja #F7F9FA
+class Sprzedaz #F7F9FA
+class Uczestnik #F7F9FA
+class Wejscie #F7F9FA
+Terminalowy ..> KartaPokladowa
+Terminalowy ..> Lot
+Terminalowy ..> Miejsce
+Terminalowy ..> Odprawa
+Terminalowy ..> Pasazer
+Terminalowy ..> PrzydzialMiejsca
+Terminalowy ..> Rezerwacja
+Terminalowy ..> Sprzedaz
+Terminalowy ..> Uczestnik
+Terminalowy ..> Wejscie
+@enduml

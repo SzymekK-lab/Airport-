@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik obsługi naziemnej" as A
+participant ": Kadry" as Kadry
+participant ": PrzydzialPracy" as PrzydzialPracy
+participant ": Zadanie" as Zadanie
+autonumber
+A -> Kadry : pokazMojeZadania(pracownik)
+Kadry -> PrzydzialPracy : listaPracownika(pracownik)
+PrzydzialPracy --> Kadry : przydzielone zadania
+Kadry --> A : lista z terminami
+opt pracownik aktualizuje zadanie
+A -> Kadry : aktualizujZadanie(zadanie, stan, opis)
+Kadry -> Zadanie : zapiszPostep(zadanie, stan)
+Zadanie --> Kadry : nowy status
+opt zgłoszono przeszkodę
+Kadry -> Zadanie : zapiszProblem(zadanie, opis)
+Zadanie --> Kadry : opis i stan blokady
+end
+Kadry --> A : potwierdzenie aktualizacji
+end
+@enduml

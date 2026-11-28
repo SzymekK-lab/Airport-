@@ -1,0 +1,44 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pasażer" as A
+participant ": Sprzedaz" as Sprzedaz
+participant ": Rezerwacja" as Rezerwacja
+participant ": PrzydzialMiejsca" as PrzydzialMiejsca
+participant ": Platnosc" as Platnosc
+autonumber
+A -> Sprzedaz : pokazRezerwacje(konto, pnr)
+Sprzedaz -> Rezerwacja : odczytajWlasna(konto, pnr)
+Rezerwacja --> Sprzedaz : wynik kontroli właściciela
+alt rezerwacja dostępna
+Sprzedaz --> A : szczegóły rezerwacji
+opt pasażer potwierdził dopuszczalne anulowanie
+A -> Sprzedaz : anuluj(pnr)
+Sprzedaz -> Rezerwacja : anulujIZwolnijPule(pnr)
+Rezerwacja --> Sprzedaz : CANCELLED
+Sprzedaz -> PrzydzialMiejsca : zwolnijDlaRezerwacji(pnr)
+PrzydzialMiejsca --> Sprzedaz : miejsca zwolnione
+opt taryfa przewiduje zwrot opłaconej kwoty
+Sprzedaz -> Platnosc : zwroc(pnr)
+Platnosc --> Sprzedaz : zarejestrowany zwrot
+end
+Sprzedaz --> A : potwierdzenie anulowania
+end
+else brak dostępu
+Sprzedaz --> A : brak dostępnej rezerwacji
+end
+@enduml

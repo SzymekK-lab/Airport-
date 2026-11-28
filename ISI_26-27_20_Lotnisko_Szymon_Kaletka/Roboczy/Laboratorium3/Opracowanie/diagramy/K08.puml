@@ -1,0 +1,54 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+skinparam classBackgroundColor<<odwołanie>> #F6F8FA
+class Miejsce {
+  -id : UUID
+  -numer : String
+  -klasa : String
+  +mapa(lot)
+}
+class PrzydzialMiejsca {
+  -id : UUID
+  -stan : String
+  +odczytajAktywny(uczestnik)
+  +potwierdzLubPrzydziel(uczestnik)
+  +zajmijAtomowo(uczestnik, lot, wybor)
+  +zwolnijDlaRezerwacji(pnr)
+}
+class Odprawa {
+  -id : UUID
+  -kanal : String
+  -czas : DateTime
+  -status : String
+  +sprawdzUczestnika(uczestnik)
+  +sprawdzWlasna(konto, uczestnik)
+  +zakoncz(uczestnik, miejsce, kanal)
+}
+class Lot #F7F9FA
+class Samolot #F7F9FA
+class Uczestnik #F7F9FA
+Samolot "1" -- "0..*" Miejsce : samolot
+Uczestnik "1" -- "0..*" PrzydzialMiejsca : uczestnik
+Lot "1" -- "0..*" PrzydzialMiejsca : lot
+Miejsce "1" -- "0..*" PrzydzialMiejsca : miejsce
+Uczestnik "1" -- "0..1" Odprawa : uczestnik
+PrzydzialMiejsca "1" -- "0..1" Odprawa : przydzial
+@enduml

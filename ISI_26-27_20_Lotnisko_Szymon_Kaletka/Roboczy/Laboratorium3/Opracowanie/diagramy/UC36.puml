@@ -1,0 +1,33 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pasażer" as A
+participant ": ObslugaPodrozy" as ObslugaPodrozy
+participant ": Pasazer" as Pasazer
+participant ": Reklamacja" as Reklamacja
+autonumber
+A -> ObslugaPodrozy : zlozReklamacje(konto, opis, obiekt)
+ObslugaPodrozy -> Pasazer : odczytajProfil(konto)
+Pasazer --> ObslugaPodrozy : uprawniony pasażer
+alt opis kompletny i wskazany obiekt dostępny
+ObslugaPodrozy -> Reklamacja : zarejestruj(pasazer, opis, obiekt)
+Reklamacja --> ObslugaPodrozy : numer i status początkowy
+ObslugaPodrozy --> A : numer reklamacji
+else brak wymaganych danych
+ObslugaPodrozy --> A : prośba o uzupełnienie zgłoszenia
+end
+@enduml

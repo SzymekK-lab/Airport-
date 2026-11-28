@@ -1,0 +1,38 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pasażer" as A
+participant ": Konta" as Konta
+participant ": Konto" as Konto
+participant ": RolaKonta" as RolaKonta
+participant ": Pasazer" as Pasazer
+autonumber
+A -> Konta : zarejestruj(dane)
+Konta -> Konto : sprawdzEmail(email)
+Konto --> Konta : dostępność loginu
+alt dane poprawne i e-mail wolny
+Konta -> Konto : utworzZeSkrotem(dane)
+Konto --> Konta : konto z UUID
+Konta -> RolaKonta : nadaj(konto, rola)
+RolaKonta --> Konta : rola pasażera
+Konta -> Pasazer : utworzProfil(konto, dane)
+Pasazer --> Konta : identyfikator pasażera
+Konta --> A : potwierdzenie rejestracji
+else e-mail zajęty lub błędne dane
+Konta --> A : odrzucenie formularza
+end
+@enduml

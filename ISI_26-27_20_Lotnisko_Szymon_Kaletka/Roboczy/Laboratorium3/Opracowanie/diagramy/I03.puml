@@ -1,0 +1,37 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik techniczny" as A
+participant ": Utrzymanie" as Utrzymanie
+participant ": Zasob" as Zasob
+participant ": PlanLotow" as PlanLotow
+participant ": ObslugaTerminala" as ObslugaTerminala
+participant ": Komunikacja" as Komunikacja
+autonumber
+A -> Utrzymanie : zglosUsterke(sprzet, opis)
+Utrzymanie --> A : numer zgłoszenia
+Utrzymanie -> Zasob : zmienDostepnosc(zasob, stan)
+Zasob --> Utrzymanie : bramka niedostępna
+Utrzymanie -> PlanLotow : przydzielZasob(lot, zasob, okres)
+PlanLotow --> Utrzymanie : zastępcza bramka albo konflikt
+opt nowa bramka przydzielona
+PlanLotow -> ObslugaTerminala : odswiezTablice(lot)
+ObslugaTerminala --> PlanLotow : nowa bramka w terminalu
+ObslugaTerminala -> Komunikacja : zlecWysylke(zdarzenie)
+Komunikacja --> ObslugaTerminala : komunikat dla podróżnych i personelu
+end
+@enduml

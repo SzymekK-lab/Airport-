@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik obsługi naziemnej" as A
+participant ": Konta" as Konta
+participant ": Konto" as Konto
+participant ": RolaKonta" as RolaKonta
+participant ": Sesja" as Sesja
+autonumber
+A -> Konta : rozpocznijSesje(login, haslo)
+Konta -> Konto : uwierzytelnij(login, haslo)
+Konto --> Konta : wynik sprawdzenia danych i aktywności
+alt konto aktywne i zgodny skrót
+Konta -> RolaKonta : odczytajRole(konto)
+RolaKonta --> Konta : zakres dostępu
+Konta -> Sesja : wydaj(konto)
+Sesja --> Konta : token sesji
+Konta --> A : token i dostępne funkcje
+opt użytkownik wybiera wylogowanie
+A -> Konta : zakonczSesje(token)
+Konta -> Sesja : uniewaznij(token)
+Sesja --> Konta : sesja zakończona
+Konta --> A : potwierdzenie wylogowania
+end
+else błędne dane lub konto nieaktywne
+Konta --> A : odmowa dostępu
+end
+@enduml

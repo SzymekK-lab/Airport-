@@ -1,0 +1,58 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+hide circle
+hide empty members
+skinparam linetype polyline
+entity PrzydzialZasobu {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * zasobId : uuid <<FK>>
+  * od : timestamptz
+  * do : timestamptz
+  * stan : text
+}
+entity HistoriaLotu {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * autorId : uuid <<FK>>
+  * czas : timestamptz
+  * poprzedni : text
+  * nowy : text
+  * pole : text
+}
+entity ZgodaATC {
+  * id : uuid <<PK>>
+  --
+  * lotId : uuid <<FK>>
+  * kontrolerId : uuid <<FK>>
+  * rodzaj : text
+  * czas : timestamptz
+}
+entity Konto #F7F9FA
+entity Lot #F7F9FA
+entity Pracownik #F7F9FA
+entity Zasob #F7F9FA
+Lot ||..o{ PrzydzialZasobu : lot
+Zasob ||..o{ PrzydzialZasobu : zasob
+Lot ||..o{ HistoriaLotu : lot
+Konto ||..o{ HistoriaLotu : autor
+Lot ||..o{ ZgodaATC : lot
+Pracownik ||..o{ ZgodaATC : kontroler
+@enduml

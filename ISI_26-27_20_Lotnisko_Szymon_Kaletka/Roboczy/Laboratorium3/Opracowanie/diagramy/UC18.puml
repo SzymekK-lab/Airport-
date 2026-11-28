@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Pracownik odprawy" as A
+participant ": Terminalowy" as Terminalowy
+participant ": KartaPokladowa" as KartaPokladowa
+participant ": Lot" as Lot
+participant ": Wejscie" as Wejscie
+autonumber
+A -> Terminalowy : sprawdzWejscie(qr, lot, bramka)
+Terminalowy -> KartaPokladowa : odczytajQR(qr)
+KartaPokladowa --> Terminalowy : lot, uczestnik i stan karty
+Terminalowy -> Lot : sprawdzBoarding(lot, bramka)
+Lot --> Terminalowy : aktywny boarding
+alt lot zgodny i boarding otwarty
+Terminalowy -> Wejscie : zapiszRazIZuzyjKarte(karta, bramka)
+Wejscie --> Terminalowy : wynik atomowego zapisu
+alt pierwsze wejście
+Terminalowy --> A : wejście zarejestrowane
+else karta już użyta
+Terminalowy --> A : odmowa ponownego wejścia
+end
+else obca karta, lot lub bramka
+Terminalowy --> A : odmowa wejścia
+end
+@enduml

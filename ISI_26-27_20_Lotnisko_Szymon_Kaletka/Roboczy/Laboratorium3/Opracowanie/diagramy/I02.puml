@@ -1,0 +1,40 @@
+@startuml
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontName DejaVu Sans
+skinparam defaultFontSize 14
+skinparam defaultFontColor #17374A
+skinparam ArrowColor #426878
+skinparam SequenceLifeLineBorderColor #8196A0
+skinparam ParticipantBackgroundColor #E1F2EF
+skinparam ParticipantBorderColor #427F79
+skinparam ActorBorderColor #366778
+skinparam SequenceGroupBackgroundColor #F4F8FA
+skinparam SequenceGroupBorderColor #65818D
+skinparam ClassBackgroundColor #E6F4F1
+skinparam ClassBorderColor #4E7775
+skinparam classAttributeIconSize 0
+hide footbox
+actor "Kontroler ruchu lotniczego" as A
+participant ": PlanLotow" as PlanLotow
+participant ": Komunikacja" as Komunikacja
+participant ": Sprzedaz" as Sprzedaz
+participant ": Terminalowy" as Terminalowy
+participant ": Naziemna" as Naziemna
+participant ": Kadry" as Kadry
+autonumber
+A -> PlanLotow : zmienPlan(dyspozycja)
+PlanLotow --> A : lot CANCELLED
+PlanLotow -> Komunikacja : zlecWysylke(zdarzenie)
+Komunikacja --> PlanLotow : informacja o anulowaniu do odbiorców
+loop dla rezerwacji objętych zmianą
+PlanLotow -> Sprzedaz : anuluj(pnr)
+Sprzedaz --> PlanLotow : anulowanie i zwolnienie miejsc
+end
+PlanLotow -> Terminalowy : wstrzymajOdprawy(lot)
+Terminalowy --> PlanLotow : nowe odprawy zablokowane
+PlanLotow -> Naziemna : aktualizujPlan(lot)
+Naziemna --> PlanLotow : zadania wstrzymane lub przeniesione
+PlanLotow -> Kadry : sprawdzObsade(lot)
+Kadry --> PlanLotow : przydziały zaktualizowane
+@enduml
