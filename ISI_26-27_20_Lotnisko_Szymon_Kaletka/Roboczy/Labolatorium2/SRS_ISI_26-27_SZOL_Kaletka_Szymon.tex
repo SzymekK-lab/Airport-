@@ -83,7 +83,7 @@
     \vfill
     \begin{tabular}{rl}
         \textbf{Przedmiot:} & Laboratorium 2 -- Specyfikacja przypadków użycia i SRS\\
-        \textbf{Wersja dokumentu:} & 1.2 -- zgodna z modelem ZSOL\\
+        \textbf{Wersja dokumentu:} & 1.3 -- przepływ danych w ZSOL\\
         \textbf{Data:} & 28 listopada 2026 r.\\
         \textbf{Prowadzący:} & Dariusz Dorota\\
         \textbf{Kierownik zespołu:} & Szymon Kaletka\\
@@ -158,7 +158,7 @@ Obsługa naziemna & Czynności wykonywane na rzecz samolotu i pasażerów na ter
 Wymagania i sposób organizacji niniejszej specyfikacji opracowano z uwzględnieniem standardu inżynierii wymagań ISO/IEC/IEEE 29148 \cite{iso29148}. Model jakości produktu odniesiono do normy ISO/IEC 25010 \cite{iso25010}. Do opisu struktury i zachowania systemu wykorzystywana jest notacja UML \cite{uml}. Przy formułowaniu wymagań bezpieczeństwa uwzględniono zalecenia OWASP ASVS \cite{owasp} oraz przepisy RODO \cite{rodo}. Dokument jest również powiązany z dokumentacją i diagramem przypadków użycia przygotowanymi podczas Laboratorium 1.
 
 \section{Omówienie dokumentu}
-Rozdział pierwszy przedstawia cel, zakres i terminologię projektu. Rozdział drugi opisuje ogólną charakterystykę produktu, jego otoczenie oraz użytkowników. Rozdział trzeci zawiera wymagania funkcjonalne określające operacje realizowane przez system. Rozdział czwarty przedstawia wymagania niefunkcjonalne dotyczące jakości, bezpieczeństwa i wydajności. Rozdział piąty zawiera dodatki i materiały uzupełniające, natomiast rozdział szósty obejmuje indeks identyfikatorów wymagań.
+Rozdział pierwszy przedstawia cel, zakres i terminologię projektu. Rozdział drugi opisuje ogólną charakterystykę produktu, jego otoczenie oraz użytkowników. Rozdział trzeci zawiera wymagania funkcjonalne określające operacje realizowane przez system. Rozdział czwarty przedstawia wymagania niefunkcjonalne dotyczące jakości, bezpieczeństwa i wydajności. Rozdział piąty przedstawia przepływ danych (sekcja~\ref{sec:przeplyw}), przebiegi PU i reguły spójności. Rozdział szósty obejmuje indeks identyfikatorów wymagań.
 
 % ================= 2. OPIS PRODUKTU =================
 \chapter{Ogólny opis produktu}
@@ -504,18 +504,64 @@ WNF-025 & System powinien umożliwiać dodawanie kolejnych modułów przez zdefi
 % ================= 5. DODATKI =================
 \chapter{Dodatki}
 
-\section{Podstawowe zależności pomiędzy modułami}
-M1 udostępnia plan lotu, z którego korzystają pozostałe moduły. Zależności poniżej określają, kto dostarcza dane i kto podejmuje decyzję o zmianie stanu.
+\section{Przepływ danych w systemie}
+\label{sec:przeplyw}
+Pasażer podaje lot i dane podróżnych w portalu. Pracownik korzysta z panelu swojej roli. Panel przekazuje żądanie przez HTTPS do kontrolera REST. Przy operacji chronionej CORE potwierdza sesję i uprawnienia. Usługa modułu sprawdza reguły dziedzinowe, zapisuje wynik w PostgreSQL i zwraca odpowiedź do panelu.
 
-\begin{itemize}
-    \item Portal pasażera korzysta z danych modułu zarządzania lotami.
-    \item Rezerwacje są powiązane z dostępnością miejsc w samolotach.
-    \item Płatności są powiązane z rezerwacjami.
-    \item Odprawa korzysta z informacji o pasażerach, rezerwacjach i lotach.
-    \item Moduł terminala korzysta z harmonogramów lotów.
-    \item Obsługa naziemna korzysta z informacji o lotach, samolotach i przydzielonych zasobach.
-    \item CORE sprawdza rolę użytkownika przy dostępie do funkcji aplikacji. M6 weryfikuje przepustki przy dostępie pracowników do stref lotniska.
-\end{itemize}
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[
+  obiekt/.style={draw=navy, rounded corners, fill=lightblue, minimum width=4.35cm,
+    minimum height=1.03cm, align=center, font=\small},
+  zew/.style={obiekt, densely dashed, fill=white},
+  dane/.style={-{Stealth[length=2.4mm]}, navy, semithick},
+  opis/.style={fill=white, inner sep=1.5pt, font=\footnotesize, align=center}]
+\node[obiekt] (m1) at (0,0) {\textbf{M1}\\Loty i ATC};
+\node[obiekt] (m5) at (8.25,0) {\textbf{M5}\\Personel i infrastruktura};
+\node[obiekt] (m2) at (0,-2.15) {\textbf{M2}\\Pasażerowie i rezerwacje};
+\node[zew] (op) at (8.25,-2.15) {Operator płatności\\(symulowany)};
+\node[obiekt] (m3) at (0,-4.3) {\textbf{M3}\\Odprawa i terminal};
+\node[obiekt] (m4) at (8.25,-4.3) {\textbf{M4}\\Bagaż i obsługa naziemna};
+\node[obiekt] (m6) at (4.125,-6.45) {\textbf{M6}\\Bezpieczeństwo i usługi};
+\draw[dane] (m5) -- node[opis,above]{stan zasobu} (m1);
+\draw[dane] (m1) -- node[opis,right]{lot, dostępność miejsc} (m2);
+\draw[dane] ([yshift=2.4mm]m2.east) -- node[opis,above]{kwota, waluta, ID} ([yshift=2.4mm]op.west);
+\draw[dane] ([yshift=-2.4mm]op.west) -- node[opis,below]{wynik transakcji} ([yshift=-2.4mm]m2.east);
+\draw[dane] (m2) -- node[opis,right]{PNR, uczestnik, status} (m3);
+\draw[dane] (m3) -- node[opis,above]{uczestnik, odprawa} (m4);
+\draw[dane] (m3.south) |- node[opis,pos=.32,right]{zdarzenie\\w terminalu} (m6.west);
+\draw[dane] (m4.south) |- node[opis,pos=.32,left]{zdarzenie\\bagażowe} (m6.east);
+\end{tikzpicture}
+\caption{Przepływ informacji od planu lotu do obsługi podróżnego}
+\label{fig:przeplyw-danych}
+\end{figure}
+
+Strzałki na rysunku~\ref{fig:przeplyw-danych} prowadzą od dostawcy danych do odbiorcy. Przykładowo M5 zgłasza niedostępność bramki, a decyzję o zmianie jej przydziału zapisuje M1. M3 odczytuje aktualny przydział przy skanowaniu karty. M6 rejestruje zgłoszone incydenty, a informację o podjętej interwencji zachowuje w historii sprawy.
+
+\clearpage
+\subsection{Od numeru rezerwacji do zapisu wejścia}
+Dla \textbf{PU-01} moduł M2 nadaje PNR całej rezerwacji. Pole \texttt{Rezerwacja.lotId} wskazuje \texttt{Lot.id}. Każdy podróżny otrzymuje rekord \texttt{Uczestnik} z kluczami do rezerwacji i pasażera. Po potwierdzeniu płatności M2 wystawia bilet dla każdego uczestnika (WF-008, WF-012--WF-014). Nabywca może kupić bilet również dla osoby, która nie ma konta.
+
+Przy odprawie online lub stanowiskowej (\textbf{PU-02}, \textbf{PU-03}) M3 zapisuje odprawę uczestnika, przydział miejsca i kartę pokładową. M4 wiąże każdą sztukę bagażu z uczestnikiem. Przy bramce pierwszy poprawny skan karty tworzy rekord \texttt{Wejscie} i oznacza kartę jako wykorzystaną (WF-027, WF-029).
+
+\textbf{Odczyt w SQL.} Parametr \texttt{\$1} oznacza PNR przekazany przez aplikację. Zapytanie pokazuje po jednym wierszu na uczestnika, także przed odprawą. Czas wejścia pozostaje pusty do chwili zarejestrowania skanu.
+\begingroup
+\small\singlespacing
+\begin{verbatim}
+SELECT u.id AS uczestnik, l.numer AS lot,
+       k.numer AS karta, w.czas AS czas_wejscia
+FROM "Rezerwacja" r
+JOIN "Lot" l           ON l.id = r."lotId"
+JOIN "Uczestnik" u     ON u."rezerwacjaId" = r.id
+LEFT JOIN "Odprawa" o        ON o."uczestnikId" = u.id
+LEFT JOIN "KartaPokladowa" k ON k."odprawaId" = o.id
+LEFT JOIN "Wejscie" w        ON w."kartaId" = k.id
+WHERE r.pnr = $1
+ORDER BY u.id;
+\end{verbatim}
+\endgroup
+
+\textbf{Przykład weryfikacji.} Dla jednego PNR z dwiema osobami raport ma dwa wiersze. Jeżeli pierwsza osoba weszła na pokład, a druga jeszcze się nie odprawiła, tylko pierwszy wiersz zawiera numer karty i czas wejścia. Powtórny skan tej samej karty pozostawia jeden zapis wejścia. Pełny \href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/Stan-podrozy.sql}{przykład z biletem i liczbą sztuk bagażu} znajduje się w Laboratorium 3.
 
 \section{Przebiegi przekrojowe PU}
 Pełne diagramy sekwencji zawiera \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie}{Laboratorium 3}. Poniższe przebiegi określają warunki rozpoczęcia, operacje użytkownika i wynik możliwy do sprawdzenia w teście.
@@ -634,7 +680,7 @@ WNF-10 & Utrzymywalność i skalowalność & WNF-019, WNF-024, WNF-025\\\hline
 \end{longtable}
 
 \section{Dawna numeracja przypadków użycia}
-Wersja 1.1 SRS stosowała lokalną numerację UC1--UC57. Wersja 1.2 używa UC01--UC40 z Laboratorium 1 i scenariuszy S z Laboratorium 3. Jeden dawny numer może wskazywać różne operacje. Właściwy wiersz wybiera się według identyfikatora wymagania WF. Tabela pozwala także odczytać kolumnę źródłową w opublikowanej macierzy Laboratorium 3.
+Wersja 1.1 SRS stosowała lokalną numerację UC1--UC57. Od wersji 1.2 SRS używa UC01--UC40 z Laboratorium 1 i scenariuszy S z Laboratorium 3. Jeden dawny numer może wskazywać różne operacje. Właściwy wiersz wybiera się według identyfikatora wymagania WF. Tabela pozwala także odczytać kolumnę źródłową w opublikowanej macierzy Laboratorium 3.
 \begin{longtable}{|P{2.6cm}|P{4.7cm}|P{7.2cm}|}
 \hline
 \rowcolor{lightblue}\textbf{Wymaganie} & \textbf{UC w SRS 1.1} & \textbf{Aktualny diagram}\\\hline
