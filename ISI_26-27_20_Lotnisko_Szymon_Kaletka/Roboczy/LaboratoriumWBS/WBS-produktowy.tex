@@ -1,0 +1,586 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,geometry,array,tabularx,booktabs,tikz,hyperref,fancyhdr,microtype}
+\usetikzlibrary{arrows.meta}
+\geometry{left=18mm,right=18mm,top=21mm,bottom=19mm,headheight=14pt}
+\definecolor{navy}{HTML}{173750}\definecolor{teal}{HTML}{17685E}
+\definecolor{pale}{HTML}{E7F2EF}\definecolor{linec}{HTML}{6B8793}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Zintegrowany System Obsługi Lotniska}
+\fancyhead[R]{\small WBS produktowy}\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\etyk}[1]{{\bfseries\color{navy}#1}}
+\newcommand{\tytul}[1]{{\LARGE\bfseries\color{navy}#1}\par}
+\begin{document}\raggedright
+
+\hypersetup{pdftitle={WBS produktowy -- ZSOL},pdfauthor={Zespół ZSOL}}
+
+{\large\color{teal}Inżynieria systemów informacyjnych}\par
+
+\tytul{WBS produktowy}
+
+Struktura produktów i słownik pakietów roboczych • wersja 1.0\par\medskip\hrule\medskip
+
+\section*{Zakres projektu}
+
+Rezultatem projektu jest demonstracyjna aplikacja lotniska. Pasażer może przejść od wyszukania lotu do wejścia na pokład. Personel korzysta z tych samych identyfikatorów lotu, rezerwacji i podróżnego przy odprawie, obsłudze bagażu i organizowaniu pracy.
+
+\subsection*{Odbiorcy i interesariusze}
+
+Pasażer kupuje bilet i odprawia się. Pracownicy odprawy, terminala, ATC, obsługi naziemnej, technicznej, bezpieczeństwa i administracji obsługują lot. Administrator zarządza dostępem, a dyrektor korzysta z raportów. Interesariuszami są również zespół wytwórczy, kierownik projektu i prowadzący laboratorium jako odbiorca opracowania.
+
+\subsection*{Granice i założenia}
+
+Zakres obejmuje M1–M6, CORE, pulpit dyrektora, modele projektowe, testy oraz wydanie demonstracyjne. Aplikacja ma wspólny backend Java/Spring Boot, interfejs React/TypeScript i bazę PostgreSQL. Płatności, komunikacja z liniami, ATC, śledzenie bagażu i ratownictwo działają jako symulacje. Poza zakresem są rozliczenia bankowe, fizyczna infrastruktura lotniska i certyfikacja operacyjna.
+
+\subsection*{Odpowiedzialność i termin}
+
+Szymon Kaletka (kierownik projektu), Kacper Putyra, Daniel Ziobroń, Kacper Madziar, Karol Wójcik, Paweł Śmietana i Radosław Podgórski.
+
+KP oznacza Szymona Kaletkę. M1–M6 oznaczają zespoły odpowiedzialne za sześć modułów wymienionych na diagramie. M5 prowadzi Daniel Ziobroń. CORE koordynuje właściciel M6. Z oznacza cały zespół. Przydział do modułu stanowi odpowiedzialność zespołową tam, gdzie dokumentacja nie wskazuje nazwiska.
+
+\textbf{Termin oddania WBS produktowego:} 19 grudnia 2026 r., godz. 23:59. Status dokumentu: do przeglądu zespołu i zatwierdzenia przez kierownika.
+
+Podstawa zakresu: \href{https://github.com/SzymekK-lab/Airport-/tree/main/README.md}{opis projektu i podział odpowiedzialności}, \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium1}{katalog UC i HU}, \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Labolatorium2}{SRS 1.3} oraz \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie}{modele UML, ER i przepływ danych}.
+
+\clearpage
+
+\section*{Diagram produktowy 1/3}
+
+Korzeń 1 obejmuje cały projekt. Kolejne kolumny pokazują rodzinę produktów, produkt i pakiet roboczy. Numer liścia prowadzi do wpisu w słowniku.
+
+\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x1) at (12.1,0.00) {\textbf{1.1.1.1} Flota i przewoźnicy};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x2) at (12.1,-1.12) {\textbf{1.1.1.2} Rozkład i historia lotu};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x3) at (12.1,-2.24) {\textbf{1.1.1.3} Przydziały zasobów i zgody ATC};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g0) at (6.4,-1.12) {\textbf{1.1.1}\\Loty i ATC};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x1) at (12.1,-3.78) {\textbf{1.1.2.1} Portal pasażera i wyszukiwarka};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x2) at (12.1,-4.90) {\textbf{1.1.2.2} Rezerwacje i uczestnicy};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x3) at (12.1,-6.02) {\textbf{1.1.2.3} Płatności, bilety i rozliczenia};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g1) at (6.4,-4.90) {\textbf{1.1.2}\\Portal i sprzedaż};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x1) at (12.1,-7.56) {\textbf{1.1.3.1} Odprawa i przydział miejsc};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x2) at (12.1,-8.68) {\textbf{1.1.3.2} Karty pokładowe i boarding};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x3) at (12.1,-9.80) {\textbf{1.1.3.3} Stanowiska, bramki i tablice};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g2) at (6.4,-8.68) {\textbf{1.1.3}\\Odprawa i terminal};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.7cm,align=left,inner sep=4pt,font=\small] (b0) at (2.25,-4.90) {\textbf{1.1}\\Produkty modułów lotniska};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.05cm,align=left,inner sep=4pt,font=\small] (root) at (-1.05,-4.90) {\textbf{1 ZSOL}};
+\draw[linec] (g0.east) -- (8.77,0 |- g0.east);
+\draw[linec] (8.77,0 |- l0x1.west) -- (8.77,0 |- l0x3.west);
+\draw[linec] (8.77,0 |- l0x1.west) -- (l0x1.west);
+\draw[linec] (8.77,0 |- l0x2.west) -- (l0x2.west);
+\draw[linec] (8.77,0 |- l0x3.west) -- (l0x3.west);
+\draw[linec] (g1.east) -- (8.77,0 |- g1.east);
+\draw[linec] (8.77,0 |- l1x1.west) -- (8.77,0 |- l1x3.west);
+\draw[linec] (8.77,0 |- l1x1.west) -- (l1x1.west);
+\draw[linec] (8.77,0 |- l1x2.west) -- (l1x2.west);
+\draw[linec] (8.77,0 |- l1x3.west) -- (l1x3.west);
+\draw[linec] (g2.east) -- (8.77,0 |- g2.east);
+\draw[linec] (8.77,0 |- l2x1.west) -- (8.77,0 |- l2x3.west);
+\draw[linec] (8.77,0 |- l2x1.west) -- (l2x1.west);
+\draw[linec] (8.77,0 |- l2x2.west) -- (l2x2.west);
+\draw[linec] (8.77,0 |- l2x3.west) -- (l2x3.west);
+\draw[linec] (b0.east) -- (4.02,0 |- b0.east);
+\draw[linec] (4.02,0 |- g0.west) -- (4.02,0 |- g2.west);
+\draw[linec] (4.02,0 |- g0.west) -- (g0.west);
+\draw[linec] (4.02,0 |- g1.west) -- (g1.west);
+\draw[linec] (4.02,0 |- g2.west) -- (g2.west);
+\draw[linec] (root.east) -- (0.35,0 |- root.east);
+\draw[linec] (0.35,0 |- b0.west) -- (0.35,0 |- b0.west);
+\draw[linec] (0.35,0 |- b0.west) -- (b0.west);
+\end{tikzpicture}}\end{center}
+
+\clearpage
+
+\section*{Diagram produktowy 2/3}
+
+Korzeń 1 obejmuje cały projekt. Kolejne kolumny pokazują rodzinę produktów, produkt i pakiet roboczy. Numer liścia prowadzi do wpisu w słowniku.
+
+\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x1) at (12.1,0.00) {\textbf{1.1.4.1} Nadanie i etykieta bagażu};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x2) at (12.1,-1.12) {\textbf{1.1.4.2} Śledzenie i sprawy bagażowe};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x3) at (12.1,-2.24) {\textbf{1.1.4.3} Obsługa samolotu na ziemi};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g0) at (6.4,-1.12) {\textbf{1.1.4}\\Bagaż i obsługa naziemna};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x1) at (12.1,-3.78) {\textbf{1.1.5.1} Kadry, kwalifikacje i grafiki};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x2) at (12.1,-4.90) {\textbf{1.1.5.2} Zadania personelu i sprzątanie};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x3) at (12.1,-6.02) {\textbf{1.1.5.3} Wyposażenie, przeglądy i usterki};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g1) at (6.4,-4.90) {\textbf{1.1.5}\\Personel i infrastruktura};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x1) at (12.1,-7.56) {\textbf{1.1.6.1} Incydenty, przepustki i interwencje};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x2) at (12.1,-8.68) {\textbf{1.1.6.2} Usługi lotniskowe i parking};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x3) at (12.1,-9.80) {\textbf{1.1.6.3} Reklamacje i rzeczy znalezione};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g2) at (6.4,-8.68) {\textbf{1.1.6}\\Bezpieczeństwo i usługi};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.7cm,align=left,inner sep=4pt,font=\small] (b0) at (2.25,-4.90) {\textbf{1.1}\\Produkty modułów lotniska};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.05cm,align=left,inner sep=4pt,font=\small] (root) at (-1.05,-4.90) {\textbf{1 ZSOL}};
+\draw[linec] (g0.east) -- (8.77,0 |- g0.east);
+\draw[linec] (8.77,0 |- l0x1.west) -- (8.77,0 |- l0x3.west);
+\draw[linec] (8.77,0 |- l0x1.west) -- (l0x1.west);
+\draw[linec] (8.77,0 |- l0x2.west) -- (l0x2.west);
+\draw[linec] (8.77,0 |- l0x3.west) -- (l0x3.west);
+\draw[linec] (g1.east) -- (8.77,0 |- g1.east);
+\draw[linec] (8.77,0 |- l1x1.west) -- (8.77,0 |- l1x3.west);
+\draw[linec] (8.77,0 |- l1x1.west) -- (l1x1.west);
+\draw[linec] (8.77,0 |- l1x2.west) -- (l1x2.west);
+\draw[linec] (8.77,0 |- l1x3.west) -- (l1x3.west);
+\draw[linec] (g2.east) -- (8.77,0 |- g2.east);
+\draw[linec] (8.77,0 |- l2x1.west) -- (8.77,0 |- l2x3.west);
+\draw[linec] (8.77,0 |- l2x1.west) -- (l2x1.west);
+\draw[linec] (8.77,0 |- l2x2.west) -- (l2x2.west);
+\draw[linec] (8.77,0 |- l2x3.west) -- (l2x3.west);
+\draw[linec] (b0.east) -- (4.02,0 |- b0.east);
+\draw[linec] (4.02,0 |- g0.west) -- (4.02,0 |- g2.west);
+\draw[linec] (4.02,0 |- g0.west) -- (g0.west);
+\draw[linec] (4.02,0 |- g1.west) -- (g1.west);
+\draw[linec] (4.02,0 |- g2.west) -- (g2.west);
+\draw[linec] (root.east) -- (0.35,0 |- root.east);
+\draw[linec] (0.35,0 |- b0.west) -- (0.35,0 |- b0.west);
+\draw[linec] (0.35,0 |- b0.west) -- (b0.west);
+\end{tikzpicture}}\end{center}
+
+\clearpage
+
+\section*{Diagram produktowy 3/3}
+
+Korzeń 1 obejmuje cały projekt. Kolejne kolumny pokazują rodzinę produktów, produkt i pakiet roboczy. Numer liścia prowadzi do wpisu w słowniku.
+
+\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x1) at (12.1,0.00) {\textbf{1.2.1.1} Konta, sesje i role};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x2) at (12.1,-1.12) {\textbf{1.2.1.2} Konfiguracja i dzienniki};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l0x3) at (12.1,-2.24) {\textbf{1.2.1.3} Dostawa powiadomień};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g0) at (6.4,-1.12) {\textbf{1.2.1}\\Usługi wspólne CORE};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x1) at (12.1,-3.78) {\textbf{1.2.2.1} Pulpit operacyjny};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l1x2) at (12.1,-4.90) {\textbf{1.2.2.2} Raporty i eksport};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g1) at (6.4,-4.34) {\textbf{1.2.2}\\Panel dyrektora};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x1) at (12.1,-6.44) {\textbf{1.3.1.1} Zakres, SRS i scenariusze};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x2) at (12.1,-7.56) {\textbf{1.3.1.2} Modele i kontrakty modułów};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l2x3) at (12.1,-8.68) {\textbf{1.3.1.3} WBS, harmonogram i rejestr decyzji};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g2) at (6.4,-7.56) {\textbf{1.3.1}\\Dokumentacja i plan};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l3x1) at (12.1,-10.22) {\textbf{1.3.2.1} Pakiet uruchomieniowy};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l3x2) at (12.1,-11.34) {\textbf{1.3.2.2} Dowody jakości i integracji};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=5.9cm,align=left,inner sep=4pt,font=\small] (l3x3) at (12.1,-12.46) {\textbf{1.3.2.3} Instrukcje i protokół przekazania};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.85cm,align=left,inner sep=4pt,font=\small] (g3) at (6.4,-11.34) {\textbf{1.3.2}\\Wydanie i odbiór};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.7cm,align=left,inner sep=4pt,font=\small] (b0) at (2.25,-2.73) {\textbf{1.2}\\Usługi wspólne i analityka};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.7cm,align=left,inner sep=4pt,font=\small] (b1) at (2.25,-9.45) {\textbf{1.3}\\Dokumentacja i wydanie};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.05cm,align=left,inner sep=4pt,font=\small] (root) at (-1.05,-6.09) {\textbf{1 ZSOL}};
+\draw[linec] (g0.east) -- (8.77,0 |- g0.east);
+\draw[linec] (8.77,0 |- l0x1.west) -- (8.77,0 |- l0x3.west);
+\draw[linec] (8.77,0 |- l0x1.west) -- (l0x1.west);
+\draw[linec] (8.77,0 |- l0x2.west) -- (l0x2.west);
+\draw[linec] (8.77,0 |- l0x3.west) -- (l0x3.west);
+\draw[linec] (g1.east) -- (8.77,0 |- g1.east);
+\draw[linec] (8.77,0 |- l1x1.west) -- (8.77,0 |- l1x2.west);
+\draw[linec] (8.77,0 |- l1x1.west) -- (l1x1.west);
+\draw[linec] (8.77,0 |- l1x2.west) -- (l1x2.west);
+\draw[linec] (g2.east) -- (8.77,0 |- g2.east);
+\draw[linec] (8.77,0 |- l2x1.west) -- (8.77,0 |- l2x3.west);
+\draw[linec] (8.77,0 |- l2x1.west) -- (l2x1.west);
+\draw[linec] (8.77,0 |- l2x2.west) -- (l2x2.west);
+\draw[linec] (8.77,0 |- l2x3.west) -- (l2x3.west);
+\draw[linec] (g3.east) -- (8.77,0 |- g3.east);
+\draw[linec] (8.77,0 |- l3x1.west) -- (8.77,0 |- l3x3.west);
+\draw[linec] (8.77,0 |- l3x1.west) -- (l3x1.west);
+\draw[linec] (8.77,0 |- l3x2.west) -- (l3x2.west);
+\draw[linec] (8.77,0 |- l3x3.west) -- (l3x3.west);
+\draw[linec] (b0.east) -- (4.02,0 |- b0.east);
+\draw[linec] (4.02,0 |- g0.west) -- (4.02,0 |- g1.west);
+\draw[linec] (4.02,0 |- g0.west) -- (g0.west);
+\draw[linec] (4.02,0 |- g1.west) -- (g1.west);
+\draw[linec] (b1.east) -- (4.02,0 |- b1.east);
+\draw[linec] (4.02,0 |- g2.west) -- (4.02,0 |- g3.west);
+\draw[linec] (4.02,0 |- g2.west) -- (g2.west);
+\draw[linec] (4.02,0 |- g3.west) -- (g3.west);
+\draw[linec] (root.east) -- (0.35,0 |- root.east);
+\draw[linec] (0.35,0 |- b0.west) -- (0.35,0 |- b1.west);
+\draw[linec] (0.35,0 |- b0.west) -- (b0.west);
+\draw[linec] (0.35,0 |- b1.west) -- (b1.west);
+\end{tikzpicture}}\end{center}
+
+\clearpage
+
+\section*{Słownik WBS}
+
+\subsection*{Jak odbierać elementy nadrzędne}
+
+Pakiet roboczy jest najmniejszą jednostką odbioru i estymacji. Właściciel każdej pozycji gromadzi dowód odbioru. Produkt jest kompletny po przyjęciu wszystkich jego pakietów i potwierdzeniu, że działają razem.
+
+\begin{tabularx}{\linewidth}{@{}p{1.1cm}Yp{2.2cm}@{}}\toprule Kod & Zakres, wynik i kryterium odbioru & Koordynacja\\\midrule
+
+1 & ZSOL. Odbiór trzech rodzin produktów oraz przejście od wyszukania lotu do boardingu na wspólnych danych. & KP\\
+
+1.1 & Produkty modułów lotniska. Sześć modułów biznesowych dostarcza przyjęte funkcje i obsługuje przebiegi PU-01–PU-05. & KP i M1–M6\\
+
+1.2 & Usługi wspólne i analityka. Chronione operacje używają CORE, a pulpit odtwarza uzgodnione dane źródłowe. & M6 i KP\\
+
+1.3 & Dokumentacja i wydanie. Repozytorium zawiera uzgodnione modele, instrukcje, wersję demonstracyjną i decyzję odbiorcy. & KP\\\bottomrule\end{tabularx}
+
+\subsection*{Pomiar, estymacja i zmiana zakresu}
+
+Dla każdego liścia właściciel szacuje nakład w osobodniach, uwzględniając analizę rezultatu, jego wykonanie i sprawdzenie. Koszt planowany to suma nakładów według ról pomnożonych przez uzgodnione stawki. Koszty rodzica są sumą kosztów jego liści. Czas kalendarzowy wynika z zależności i dostępności osób w WBS fazowym.
+
+Postęp produktu można wyrazić jako udział sumy planowanych osobodni odebranych liści w planowanym nakładzie produktu. Przed estymacją raportuje się liczbę przyjętych pakietów. Zmiana zakresu otrzymuje nowy numer liścia i aktualizację mapowania wymagań. Numery wycofane pozostają w rejestrze zmian.
+
+\subsection*{Przegląd i zatwierdzenie}
+
+Weryfikacja opracowania objęła unikalność kodów oraz przypisanie każdego WF-001–WF-063 do jednego pakietu wiodącego. Wymagania jakościowe obowiązują przekrojowo, a ich wyniki zbiera pakiet 1.3.2.2.
+
+Do uzupełnienia po konsultacji: właściciele M1–M6 sprawdzają granice odpowiedzialności i zapisują uwagi według kodu WBS. Kierownik odnotowuje uzgodnione korekty, wersję, datę oraz decyzję. Status konsultacji i decyzji: oczekujące.
+
+\clearpage
+
+\section*{1.1.1  Loty i ATC}
+
+Rozkład oraz decyzje operacyjne dla pozostałych modułów.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M1. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.1.1  Flota i przewoźnicy}
+
+Zakres: Linie, samoloty i parametry floty.
+
+\textbf{Rezultat.} Kartoteka przewoźników oraz samolotów udostępniona w API M1.
+
+\textbf{Odbiór.} Kontroler przypisuje sprawny samolot do lotu i odczytuje jego przewoźnika.
+
+{\small\color{teal}WF-022, WF-040}\par
+
+\subsection*{1.1.1.2  Rozkład i historia lotu}
+
+Zakres: Przyloty, odloty, statusy, opóźnienia i odwołania.
+
+\textbf{Rezultat.} Plan lotów z dziennikiem zmian dla terminala i pasażerów.
+
+\textbf{Odbiór.} Po opóźnieniu tablica odczytuje nowy status, a historia zawiera poprzedni stan i autora.
+
+{\small\color{teal}WF-019, WF-020, WF-021, WF-023, WF-058}\par
+
+\subsection*{1.1.1.3  Przydziały zasobów i zgody ATC}
+
+Zakres: Pasy, stanowiska postojowe, drogi kołowania i symulowane zgody.
+
+\textbf{Rezultat.} Panel kontroli z przydziałami w czasie.
+
+\textbf{Odbiór.} Próba nałożenia przydziałów tego samego pasa zostaje odrzucona. Zgoda zapisuje się dla właściwego lotu.
+
+{\small\color{teal}WF-024, WF-056, WF-057, WF-059}\par
+
+\clearpage
+
+\section*{1.1.2  Portal i sprzedaż}
+
+Podróż od wyszukania połączenia do zakupu i obsługi rezerwacji.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M2. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.2.1  Portal pasażera i wyszukiwarka}
+
+Zakres: Profil podróżnego, filtry połączeń, taryfy i dane podróży. CORE dostarcza tożsamość konta.
+
+\textbf{Rezultat.} Widok połączeń z formularzem podróżnych.
+
+\textbf{Odbiór.} Po podaniu portów i daty wynik zawiera lot zgodny z filtrami oraz jego szczegóły.
+
+{\small\color{teal}WF-004, WF-006, WF-007}\par
+
+\subsection*{1.1.2.2  Rezerwacje i uczestnicy}
+
+Zakres: PNR, pula miejsc, zmiany, anulowanie i historia podróży.
+
+\textbf{Rezultat.} Rezerwacja z listą uczestników i statusem.
+
+\textbf{Odbiór.} Zakup dla dwóch osób daje jeden PNR i dwóch uczestników. Anulowanie zwalnia pulę.
+
+{\small\color{teal}WF-008, WF-010, WF-011, WF-054}\par
+
+\subsection*{1.1.2.3  Płatności, bilety i rozliczenia}
+
+Zakres: Symulowane płatności i zwroty, wynik operatora oraz ewidencja wpływów.
+
+\textbf{Rezultat.} Historia transakcji i bilety przypisane do osób.
+
+\textbf{Odbiór.} Powtórzenie potwierdzenia nie podwaja wpływu ani liczby biletów. Odmowa pozostawia zakup oczekujący.
+
+{\small\color{teal}WF-012, WF-013, WF-014, WF-049}\par
+
+\clearpage
+
+\section*{1.1.3  Odprawa i terminal}
+
+Obsługa pasażera od wyboru fotela do wejścia na pokład.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M3. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.3.1  Odprawa i przydział miejsc}
+
+Zakres: Odprawa online i przy stanowisku, dokumenty, mapa foteli i okno odprawy.
+
+\textbf{Rezultat.} Rekord odprawy uczestnika z wybranym miejscem.
+
+\textbf{Odbiór.} Dwóch podróżnych na tym samym locie nie może otrzymać tego samego aktywnego fotela.
+
+{\small\color{teal}WF-009, WF-015, WF-016, WF-018}\par
+
+\subsection*{1.1.3.2  Karty pokładowe i boarding}
+
+Zakres: Karta PDF z QR, kontrola bramki, lista osób na pokładzie.
+
+\textbf{Rezultat.} Karta i zapis jednokrotnego wejścia.
+
+\textbf{Odbiór.} Pierwszy poprawny skan dopisuje jedną osobę do listy. Ponowny skan nie zmienia listy.
+
+{\small\color{teal}WF-017, WF-029, WF-055}\par
+
+\subsection*{1.1.3.3  Stanowiska, bramki i tablice}
+
+Zakres: Obsada stanowisk odprawy, terminal, FIDS, mapa terminala i monitorowanie przepływu osób.
+
+\textbf{Rezultat.} Panel terminala z aktualnym przydziałem i tablicą lotów.
+
+\textbf{Odbiór.} Zmiana bramki dla lotu jest widoczna na tablicy i na stanowisku do obsługi boardingu.
+
+{\small\color{teal}WF-025, WF-026, WF-061}\par
+
+\clearpage
+
+\section*{1.1.4  Bagaż i obsługa naziemna}
+
+Identyfikacja bagażu, jego droga oraz operacje przy samolocie.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M4. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.4.1  Nadanie i etykieta bagażu}
+
+Zakres: Zgłoszenie w portalu, limity, ważenie i rejestracja bagażu uczestnika.
+
+\textbf{Rezultat.} Oznaczona sztuka bagażu powiązana z podróżnym.
+
+\textbf{Odbiór.} Ponowny wydruk etykiety zachowuje kod tej samej sztuki bagażu.
+
+{\small\color{teal}WF-027, WF-051, WF-060}\par
+
+\subsection*{1.1.4.2  Śledzenie i sprawy bagażowe}
+
+Zakres: Sortowanie, transport, załadunek, rozładunek oraz sprawa zagubienia lub uszkodzenia.
+
+\textbf{Rezultat.} Historia skanów i rejestr spraw bagażowych.
+
+\textbf{Odbiór.} Po skanie widać lot i etap obsługi. Sprawę zagubienia można odszukać po identyfikatorze.
+
+{\small\color{teal}WF-028, WF-043, WF-062}\par
+
+\subsection*{1.1.4.3  Obsługa samolotu na ziemi}
+
+Zakres: Plan obsługi przylotu i odlotu, tankowanie, catering, holowanie i użycie sprzętu.
+
+\textbf{Rezultat.} Karta operacji naziemnych dla lotu.
+
+\textbf{Odbiór.} Dla lotu testowego dyspozytor widzi gotowość po wykonaniu przypisanych operacji.
+
+{\small\color{teal}WF-041, WF-042}\par
+
+\clearpage
+
+\section*{1.1.5  Personel i infrastruktura}
+
+Dostępność ludzi, zadań i sprzętu lotniska.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M5. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.5.1  Kadry, kwalifikacje i grafiki}
+
+Zakres: Ewidencja pracowników, działów, zmian, nieobecności i szkoleń.
+
+\textbf{Rezultat.} Grafik z dostępnością i kwalifikacjami pracownika.
+
+\textbf{Odbiór.} Nieobecność wyklucza przydział w tym samym okresie.
+
+{\small\color{teal}WF-030}\par
+
+\subsection*{1.1.5.2  Zadania personelu i sprzątanie}
+
+Zakres: Obsady zadań, strefy i harmonogram sprzątania, materiały, stan realizacji.
+
+\textbf{Rezultat.} Lista zadań pracownika z terminem i statusem.
+
+\textbf{Odbiór.} Pracownik widzi przypisane zadanie, a dyspozytor odczytuje zmianę jego stanu.
+
+{\small\color{teal}WF-031, WF-032, WF-033, WF-044}\par
+
+\subsection*{1.1.5.3  Wyposażenie, przeglądy i usterki}
+
+Zakres: Ewidencja sprzętu, zgłoszenia usterek, naprawy, przeglądy i dostępność.
+
+\textbf{Rezultat.} Kartoteka urządzeń z historią i informacją dla M1.
+
+\textbf{Odbiór.} Po zgłoszeniu usterki widać ją w historii urządzenia i można ustalić termin przeglądu.
+
+{\small\color{teal}WF-034, WF-045, WF-046}\par
+
+\clearpage
+
+\section*{1.1.6  Bezpieczeństwo i usługi}
+
+Ochrona, symulowane interwencje oraz obsługa usług pasażerskich.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} M6. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.1.6.1  Incydenty, przepustki i interwencje}
+
+Zakres: Strefy chronione, alarmy, ratownictwo i ewakuacja w symulacji.
+
+\textbf{Rezultat.} Rejestr incydentów, działań i uprawnień do stref.
+
+\textbf{Odbiór.} Ochrona odrzuca nieważną przepustkę. Zamknięty incydent zachowuje czas i wykonawcę interwencji.
+
+{\small\color{teal}WF-037, WF-047}\par
+
+\subsection*{1.1.6.2  Usługi lotniskowe i parking}
+
+Zakres: Katalog i zamówienia, w tym asysta, VIP, parking oraz symulowane usługi komercyjne.
+
+\textbf{Rezultat.} Zamówienie powiązane z podróżą lub zasobem.
+
+\textbf{Odbiór.} Zajęte miejsce parkingowe jest niedostępne dla drugiej rezerwacji w tym samym okresie.
+
+{\small\color{teal}WF-052}\par
+
+\subsection*{1.1.6.3  Reklamacje i rzeczy znalezione}
+
+Zakres: Kontakt z pasażerem, status reklamacji i ewidencja znalezionych przedmiotów.
+
+\textbf{Rezultat.} Sprawa z numerem, historią i odpowiedzią.
+
+\textbf{Odbiór.} Pasażer widzi status własnej reklamacji po aktualizacji przez uprawnionego pracownika.
+
+{\small\color{teal}WF-053}\par
+
+\clearpage
+
+\section*{1.2.1  Usługi wspólne CORE}
+
+Wspólna tożsamość, audyt i komunikacja techniczna modułów.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} CORE. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.2.1.1  Konta, sesje i role}
+
+Zakres: Rejestracja, uwierzytelnianie, odzyskiwanie dostępu, role i dezaktywacja.
+
+\textbf{Rezultat.} Usługa dostępu używana przez wszystkie panele.
+
+\textbf{Odbiór.} Wylogowana sesja i konto zdezaktywowane nie otwierają chronionej operacji.
+
+{\small\color{teal}WF-001, WF-002, WF-003, WF-005, WF-035, WF-063}\par
+
+\subsection*{1.2.1.2  Konfiguracja i dzienniki}
+
+Zakres: Parametry systemu, rejestr zdarzeń, monitoring i filtrowanie wpisów.
+
+\textbf{Rezultat.} Panel administratora z historią i konfiguracją.
+
+\textbf{Odbiór.} Uprawniony administrator zmienia parametr i odszukuje wpis z czasem i kontem.
+
+{\small\color{teal}WF-036, WF-039, WF-048}\par
+
+\subsection*{1.2.1.3  Dostawa powiadomień}
+
+Zakres: Integracja z symulowanym dostawcą i ponowienia. Treść zdarzenia ustala moduł źródłowy.
+
+\textbf{Rezultat.} Historia dostawy komunikatu do odbiorcy.
+
+\textbf{Odbiór.} Po awarii dostawcy ponowienie powiadamia odbiorcę raz dla tego samego zdarzenia.
+
+{\small\color{teal}WF-050}\par
+
+\clearpage
+
+\section*{1.2.2  Panel dyrektora}
+
+Przekrojowy odczyt informacji udostępnianych przez moduły.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} KP. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.2.2.1  Pulpit operacyjny}
+
+Zakres: Liczby lotów, rezerwacji, opóźnień, zadań i incydentów na podstawie danych modułów.
+
+\textbf{Rezultat.} Widok wskaźników dla kadry zarządzającej.
+
+\textbf{Odbiór.} Dla znanego zestawu danych liczba opóźnionych lotów zgadza się z rozkładem M1.
+
+\subsection*{1.2.2.2  Raporty i eksport}
+
+Zakres: Zestawienia według okresu i zakresu. M2 odpowiada za ewidencję finansową.
+
+\textbf{Rezultat.} Raport operacyjny i jego eksport dla uprawnionej roli.
+
+\textbf{Odbiór.} Liczba pozycji oraz okres w eksporcie zgadzają się z zastosowanymi filtrami na ekranie.
+
+{\small\color{teal}WF-038}\par
+
+\clearpage
+
+\section*{1.3.1  Dokumentacja i plan}
+
+Wspólny opis potrzeb, modeli oraz zakresu przedsięwzięcia.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} KP. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.3.1.1  Zakres, SRS i scenariusze}
+
+Zakres: Interesariusze, granice symulacji, przypadki użycia i wymagania jakościowe.
+
+\textbf{Rezultat.} Laboratoria 1–2 z powiązaniami HU, UC i WF.
+
+\textbf{Odbiór.} Katalog zawiera 40 UC i 91 HU. SRS określa 63 WF oraz 25 WNF z kryteriami weryfikacji.
+
+\subsection*{1.3.1.2  Modele i kontrakty modułów}
+
+Zakres: BPMN procesów, modele UML i ER, prototypy ekranów oraz interfejsy usług.
+
+\textbf{Rezultat.} Dokumentacja modelu i kontraktów dla M1–M6.
+
+\textbf{Odbiór.} Dla PU-01 można prześledzić ekran, operacje usług, zapis encji i odpowiedź dla pasażera.
+
+\subsection*{1.3.1.3  WBS, harmonogram i rejestr decyzji}
+
+Zakres: Obie struktury WBS, zależności, odpowiedzialność i uzgodnienia zespołu.
+
+\textbf{Rezultat.} Wersjonowany plan zakresu i terminów z historią decyzji.
+
+\textbf{Odbiór.} Każdy liść ma właściciela i kryterium odbioru. Zespół rejestruje decyzję i datę przeglądu.
+
+\clearpage
+
+\section*{1.3.2  Wydanie i odbiór}
+
+Artefakty wspólnej aplikacji, dowody jakości i przekazanie projektu.
+
+\textbf{Odpowiedzialność za produkt i jego pakiety:} KP. Odbiór produktu wymaga spełnienia poniższych kryteriów.
+
+\subsection*{1.3.2.1  Pakiet uruchomieniowy}
+
+Zakres: Wspólny backend, frontend, migracje PostgreSQL, Docker i dane demonstracyjne.
+
+\textbf{Rezultat.} Wersjonowany pakiet aplikacji i instrukcja instalacji.
+
+\textbf{Odbiór.} Na czystym środowisku uruchamia się aplikacja i można odszukać demonstracyjny lot.
+
+\subsection*{1.3.2.2  Dowody jakości i integracji}
+
+Zakres: Zbiorcze wyniki testów między modułami, regresji i wymagań jakościowych. Testy jednostkowe należą do właścicieli funkcji.
+
+\textbf{Rezultat.} Macierz testów oraz wyniki dla scenariuszy i jakości.
+
+\textbf{Odbiór.} Każde WF i WNF ma metodę sprawdzenia i wynik lub jawnie odnotowaną przeszkodę.
+
+\subsection*{1.3.2.3  Instrukcje i protokół przekazania}
+
+Zakres: Dokumentacja techniczna modułów, instrukcje ról, prezentacja, protokół i znane ograniczenia.
+
+\textbf{Rezultat.} Pakiet przekazania wersji z identyfikatorem w repozytorium.
+
+\textbf{Odbiór.} Odbierający wykonuje scenariusz pokazowy z instrukcji i zapisuje decyzję w protokole.
+
+\end{document}
