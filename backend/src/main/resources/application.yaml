@@ -1,0 +1,37 @@
+# Plik wspólny. Ustawienia modułu trzymaj w tabeli core.setting (SettingsApi).
+spring:
+  application:
+    name: zsol
+  autoconfigure:
+    # Konta są w tabeli core.account, więc domyślny użytkownik Springa jest zbędny
+    exclude: org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
+  datasource:
+    url: ${ZSOL_DB_URL:jdbc:postgresql://localhost:5432/zsol}
+    username: ${ZSOL_DB_USER:zsol}
+    password: ${ZSOL_DB_PASSWORD:zsol}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate.jdbc.time_zone: UTC
+  flyway:
+    # db/demo zawiera wyłącznie fikcyjne dane testowe
+    locations: ${ZSOL_FLYWAY_LOCATIONS:classpath:db/migration,classpath:db/demo}
+    # Gałęzie są scalane w różnej kolejności, więc starszy numer może dojść później
+    out-of-order: true
+server:
+  forward-headers-strategy: framework
+springdoc:
+  # Ta sama nazwa DTO w dwóch modułach nie nadpisze się w OpenAPI
+  use-fqn: true
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+zsol:
+  session:
+    ttl: 8h
+    # Za serwerem HTTPS ustaw true
+    secure-cookie: ${ZSOL_SECURE_COOKIE:false}
