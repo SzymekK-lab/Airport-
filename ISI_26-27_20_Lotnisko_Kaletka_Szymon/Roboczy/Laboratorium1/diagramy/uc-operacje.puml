@@ -1,0 +1,52 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 14
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam rectangle {
+  BorderColor #355070
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+actor "Pracownik odprawy" as Checkin
+actor "Pracownik obsługi\nnaziemnej" as Ground
+actor "Kontroler ruchu\nlotniczego" as ATC
+actor "Pracownik terminala" as Terminal
+rectangle "Zintegrowany System Obsługi Lotniska" {
+package "Operacje lotnicze i terminal" {
+usecase "UC20\nPrzeglądanie harmonogramu lotów" as UC20
+usecase "UC21\nZarządzanie danymi i statusem lotu" as UC21
+usecase "UC22\nPrzydzielanie zasobów lotniczych" as UC22
+usecase "UC23\nWykrywanie konfliktów operacyjnych" as UC23
+usecase "UC24\nZarządzanie bramkami\ni stanowiskami odprawy" as UC24
+usecase "UC25\nMonitorowanie przepływu pasażerów" as UC25
+usecase "UC26\nObsługa samolotu po lądowaniu" as UC26
+usecase "UC27\nPrzygotowanie samolotu do kolejnego lotu" as UC27
+usecase "UC28\nRejestrowanie załadunku\ni rozładunku bagażu" as UC28
+usecase "UC38\nPrzeglądanie i realizacja zadań" as UC38
+}
+}
+Checkin -- UC20
+Ground -- UC20
+Ground -- UC26
+Ground -- UC27
+Ground -- UC28
+Ground -- UC38
+ATC -- UC20
+ATC -- UC21
+ATC -- UC22
+ATC -- UC23
+Terminal -- UC20
+Terminal -- UC24
+Terminal -- UC25
+UC22 .> UC23 : <<include>>
+@enduml

@@ -1,0 +1,210 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,geometry,array,tabularx,booktabs,tikz,hyperref,fancyhdr,microtype}
+\usetikzlibrary{arrows.meta}
+\geometry{left=18mm,right=18mm,top=21mm,bottom=19mm,headheight=14pt}
+\definecolor{navy}{HTML}{173750}\definecolor{teal}{HTML}{17685E}
+\definecolor{pale}{HTML}{E7F2EF}\definecolor{linec}{HTML}{6B8793}
+\hypersetup{colorlinks=true,urlcolor=teal,linkcolor=teal}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small Zintegrowany System Obsługi Lotniska}
+\fancyhead[R]{\small WBS produktowy}\fancyfoot[R]{\small\thepage}
+\renewcommand{\headrulewidth}{0.3pt}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcommand{\etyk}[1]{{\bfseries\color{navy}#1}}
+\newcommand{\tytul}[1]{{\LARGE\bfseries\color{navy}#1}\par}
+\begin{document}\raggedright
+\hypersetup{pdftitle={WBS produktowy -- ZSOL},pdfauthor={Zespół ZSOL}}
+{\large\color{teal}Inżynieria systemów informacyjnych}\par
+\tytul{WBS produktowy}
+Zadanie 1. Co ma dostarczyć zespół?\par\medskip\hrule\medskip
+\section*{Projekt i jego zakres}
+Projektujemy aplikację do obsługi lotniska. Pasażer ma w niej znaleźć lot, kupić bilet i pobrać kartę pokładową. Personel ma obsłużyć tę samą podróż przy odprawie, w sortowni bagażu i przy bramce. Dyrektor otrzyma podsumowanie lotów, a administrator będzie zarządzać kontami i rolami.
+Z projektu korzystają też kontrolerzy ruchu, pracownicy obsługi naziemnej, technicznej, administracji i ochrony. Za wykonanie odpowiada zespół studencki, a opracowanie otrzymuje prowadzący laboratorium.
+Przyjmujemy wspólny backend w Javie, interfejs w React i bazę PostgreSQL. Płatności, ATC, kontakt z liniami, skanowanie bagażu i akcje ratunkowe symulujemy. Rzeczywiste przelewy, urządzenia lotniskowe i certyfikacja pozostają poza zakresem.
+\subsection*{Podział produktów}
+Na diagramie na następnej stronie produkt końcowy ma numer 1. Dzieli się na trzy części. W słowniku podajemy zakres pakietu, jego rezultat, właściciela i prosty sposób sprawdzenia.
+\begin{tabularx}{\linewidth}{@{}p{1cm}p{4.2cm}Y@{}}\toprule
+\textbf{Kod} & \textbf{Część projektu} & \textbf{Kiedy uznamy ją za gotową?}\\\midrule
+1.1 & Moduły lotniska & Sześć modułów obsługuje wspólne scenariusze z SRS, od sprzedaży po interwencję.\\[2pt]
+1.2 & Usługi wspólne i raporty & Panele sprawdzają role przez CORE, a raport dyrektora zgadza się z danymi modułów.\\[2pt]
+1.3 & Dokumentacja i wydanie & Zespół przekazuje działającą wersję demonstracyjną, wyniki testów i instrukcję.\\[2pt]
+\bottomrule\end{tabularx}\par
+\subsection*{Zespół i odbiór}
+Szymon Kaletka (kierownik projektu), Kacper Putyra, Daniel Ziobroń, Kacper Madziar, Karol Wójcik, Paweł Śmietana i Radosław Podgórski.
+Właściciele pakietów są podani przy grupach w słowniku. Moduły prowadzą: M1 Radosław Podgórski, M2 Kacper Putyra, M3 Paweł Śmietana, M4 Kacper Madziar, M5 Daniel Ziobroń i M6 Karol Wójcik, który odpowiada też za wspólną infrastrukturę CORE. Całość koordynuje Szymon Kaletka.
+Przykład pomiaru: jeśli przyjęto dwa z trzech pakietów terminala, zapisujemy 2/3. Nakład szacujemy oddzielnie dla każdego pakietu w osobodniach. Po zmianie zakresu nowy pakiet dostaje kolejny numer.
+\textbf{Status:} do konsultacji z zespołem i zatwierdzenia przez kierownika. Termin oddania WBS produktowego: 19.12.2026, godz. 23:59.
+Podstawa: \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Kaletka_Szymon/Roboczy/Laboratorium2}{SRS z Laboratorium 2} i \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Kaletka_Szymon/Roboczy/Laboratorium3/Opracowanie}{diagramy z Laboratorium 3}.
+\clearpage
+\section*{Diagram WBS produktowego}
+W ostatniej kolumnie podano numery pakietów w obrębie produktu. Przykładowo pakiet 2 w produkcie 1.1.3 ma kod 1.1.3.2.
+\begin{center}\resizebox{\linewidth}{!}{\begin{tikzpicture}
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g0) at (6.7,0.00) {\textbf{1.1.1}\\Loty i ATC};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l0) at (12.9,0.00) {\textbf{1}\ Flota i przewoźnicy\\\textbf{2}\ Rozkład i historia lotu\\\textbf{3}\ Przydziały zasobów i zgody ATC};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g1) at (6.7,-2.18) {\textbf{1.1.2}\\Portal i sprzedaż};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l1) at (12.9,-2.18) {\textbf{1}\ Portal pasażera i wyszukiwarka\\\textbf{2}\ Rezerwacje i uczestnicy\\\textbf{3}\ Płatności, bilety i rozliczenia};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g2) at (6.7,-4.36) {\textbf{1.1.3}\\Odprawa i terminal};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l2) at (12.9,-4.36) {\textbf{1}\ Odprawa i przydział miejsc\\\textbf{2}\ Karty pokładowe i boarding\\\textbf{3}\ Stanowiska, bramki i tablice};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g3) at (6.7,-6.54) {\textbf{1.1.4}\\Bagaż i obsługa naziemna};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l3) at (12.9,-6.54) {\textbf{1}\ Nadanie i etykieta bagażu\\\textbf{2}\ Śledzenie i sprawy bagażowe\\\textbf{3}\ Obsługa samolotu na ziemi};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g4) at (6.7,-8.72) {\textbf{1.1.5}\\Personel i infrastruktura};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l4) at (12.9,-8.72) {\textbf{1}\ Kadry, kwalifikacje i grafiki\\\textbf{2}\ Zadania personelu i sprzątanie\\\textbf{3}\ Wyposażenie, przeglądy i usterki};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g5) at (6.7,-10.90) {\textbf{1.1.6}\\Bezpieczeństwo i usługi};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l5) at (12.9,-10.90) {\textbf{1}\ Incydenty, przepustki i interwencje\\\textbf{2}\ Usługi lotniskowe i parking\\\textbf{3}\ Reklamacje i rzeczy znalezione};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g6) at (6.7,-13.08) {\textbf{1.2.1}\\Usługi wspólne CORE};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l6) at (12.9,-13.08) {\textbf{1}\ Konta, sesje i role\\\textbf{2}\ Konfiguracja i dzienniki\\\textbf{3}\ Dostawa powiadomień};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g7) at (6.7,-15.26) {\textbf{1.2.2}\\Panel dyrektora};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l7) at (12.9,-15.26) {\textbf{1}\ Pulpit operacyjny\\\textbf{2}\ Raporty i eksport};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g8) at (6.7,-17.44) {\textbf{1.3.1}\\Dokumentacja i plan};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l8) at (12.9,-17.44) {\textbf{1}\ Zakres, SRS i scenariusze\\\textbf{2}\ Modele i kontrakty modułów\\\textbf{3}\ WBS, harmonogram i rejestr decyzji};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=3.8cm,align=left,font=\small,inner sep=4pt] (g9) at (6.7,-19.62) {\textbf{1.3.2}\\Wydanie i odbiór};
+\node[draw=linec,fill=white,rounded corners=2pt,text width=6.7cm,align=left,font=\small,inner sep=4pt] (l9) at (12.9,-19.62) {\textbf{1}\ Pakiet uruchomieniowy\\\textbf{2}\ Dowody jakości i integracji\\\textbf{3}\ Instrukcje i protokół przekazania};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.6cm,align=left,font=\small,inner sep=4pt] (b0) at (2.65,-5.45) {\textbf{1.1}\\Moduły lotniska};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.6cm,align=left,font=\small,inner sep=4pt] (b1) at (2.65,-14.17) {\textbf{1.2}\\Usługi wspólne i raporty};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=2.6cm,align=left,font=\small,inner sep=4pt] (b2) at (2.65,-18.53) {\textbf{1.3}\\Dokumentacja i wydanie};
+\node[draw=linec,fill=pale,rounded corners=2pt,text width=1.55cm,align=left,font=\small,inner sep=4pt] (root) at (-0.45,-12.17) {\textbf{1 ZSOL}};
+\draw[linec] (root.east)--(0.91,0 |- root.east);
+\draw[linec] (0.91,0 |- b0.west)--(0.91,0 |- b2.west);
+\draw[linec] (0.91,0 |- b0.west)--(b0.west);
+\draw[linec] (0.91,0 |- b1.west)--(b1.west);
+\draw[linec] (0.91,0 |- b2.west)--(b2.west);
+\draw[linec] (g0.east)--(l0.west);
+\draw[linec] (g1.east)--(l1.west);
+\draw[linec] (g2.east)--(l2.west);
+\draw[linec] (g3.east)--(l3.west);
+\draw[linec] (g4.east)--(l4.west);
+\draw[linec] (g5.east)--(l5.west);
+\draw[linec] (g6.east)--(l6.west);
+\draw[linec] (g7.east)--(l7.west);
+\draw[linec] (g8.east)--(l8.west);
+\draw[linec] (g9.east)--(l9.west);
+\draw[linec] (b0.east)--(4.4,0 |- b0.east);
+\draw[linec] (4.4,0 |- g0.west)--(4.4,0 |- g5.west);
+\draw[linec] (4.4,0 |- g0.west)--(g0.west);
+\draw[linec] (4.4,0 |- g1.west)--(g1.west);
+\draw[linec] (4.4,0 |- g2.west)--(g2.west);
+\draw[linec] (4.4,0 |- g3.west)--(g3.west);
+\draw[linec] (4.4,0 |- g4.west)--(g4.west);
+\draw[linec] (4.4,0 |- g5.west)--(g5.west);
+\draw[linec] (b1.east)--(4.4,0 |- b1.east);
+\draw[linec] (4.4,0 |- g6.west)--(4.4,0 |- g7.west);
+\draw[linec] (4.4,0 |- g6.west)--(g6.west);
+\draw[linec] (4.4,0 |- g7.west)--(g7.west);
+\draw[linec] (b2.east)--(4.4,0 |- b2.east);
+\draw[linec] (4.4,0 |- g8.west)--(4.4,0 |- g9.west);
+\draw[linec] (4.4,0 |- g8.west)--(g8.west);
+\draw[linec] (4.4,0 |- g9.west)--(g9.west);
+\end{tikzpicture}}\end{center}
+\clearpage
+\section*{Słownik pakietów roboczych}
+\subsection*{1.1.1  Loty i ATC}
+\textbf{Odpowiada:} Radosław Podgórski (M1). Rozkład oraz decyzje operacyjne dla pozostałych modułów.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.1.1 Flota i przewoźnicy}\par Linie, samoloty i parametry floty. & Kartoteka przewoźników oraz samolotów udostępniona w API M1.\par {\footnotesize\color{teal}WF: 022, 040} & Kontroler przypisuje sprawny samolot do lotu i odczytuje jego przewoźnika.\\[2pt]
+\textbf{1.1.1.2 Rozkład i historia lotu}\par Przyloty, odloty, statusy, opóźnienia i odwołania. & Plan lotów z dziennikiem zmian dla terminala i pasażerów.\par {\footnotesize\color{teal}WF: 019, 020, 021, 023, 058} & Po opóźnieniu tablica odczytuje nowy status, a historia zawiera poprzedni stan i autora.\\[2pt]
+\textbf{1.1.1.3 Przydziały zasobów i zgody ATC}\par Pasy, stanowiska postojowe, drogi kołowania i symulowane zgody. & Panel kontroli z przydziałami w czasie.\par {\footnotesize\color{teal}WF: 024, 056, 057, 059} & Próba nałożenia przydziałów tego samego pasa zostaje odrzucona. Zgoda zapisuje się dla właściwego lotu.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\subsection*{1.1.2  Portal i sprzedaż}
+\textbf{Odpowiada:} Kacper Putyra (M2). Podróż od wyszukania połączenia do zakupu i obsługi rezerwacji.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.2.1 Portal pasażera i wyszukiwarka}\par Profil podróżnego, filtry połączeń, taryfy i dane podróży. CORE dostarcza tożsamość konta. & Widok połączeń z formularzem podróżnych.\par {\footnotesize\color{teal}WF: 004, 006, 007} & Po podaniu portów i daty wynik zawiera lot zgodny z filtrami oraz jego szczegóły.\\[2pt]
+\textbf{1.1.2.2 Rezerwacje i uczestnicy}\par PNR, pula miejsc, zmiany, anulowanie i historia podróży. & Rezerwacja z listą uczestników i statusem.\par {\footnotesize\color{teal}WF: 008, 010, 011, 054} & Zakup dla dwóch osób daje jeden PNR i dwóch uczestników. Anulowanie zwalnia pulę.\\[2pt]
+\textbf{1.1.2.3 Płatności, bilety i rozliczenia}\par Symulowane płatności i zwroty, wynik operatora oraz ewidencja wpływów. & Historia transakcji i bilety przypisane do osób.\par {\footnotesize\color{teal}WF: 012, 013, 014, 049} & Powtórzenie potwierdzenia nie podwaja wpływu ani liczby biletów. Odmowa pozostawia zakup oczekujący.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\clearpage
+\section*{Słownik pakietów roboczych}
+\subsection*{1.1.3  Odprawa i terminal}
+\textbf{Odpowiada:} Paweł Śmietana (M3). Obsługa pasażera od wyboru fotela do wejścia na pokład.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.3.1 Odprawa i przydział miejsc}\par Odprawa online i przy stanowisku, dokumenty, mapa foteli i okno odprawy. & Rekord odprawy uczestnika z wybranym miejscem.\par {\footnotesize\color{teal}WF: 009, 015, 016, 018} & Dwóch podróżnych na tym samym locie nie może otrzymać tego samego aktywnego fotela.\\[2pt]
+\textbf{1.1.3.2 Karty pokładowe i boarding}\par Karta PDF z QR, kontrola bramki, lista osób na pokładzie. & Karta i zapis jednokrotnego wejścia.\par {\footnotesize\color{teal}WF: 017, 029, 055} & Pierwszy poprawny skan dopisuje jedną osobę do listy. Ponowny skan nie zmienia listy.\\[2pt]
+\textbf{1.1.3.3 Stanowiska, bramki i tablice}\par Obsada stanowisk odprawy, terminal, FIDS, mapa terminala i monitorowanie przepływu osób. & Panel terminala z aktualnym przydziałem i tablicą lotów.\par {\footnotesize\color{teal}WF: 025, 026, 061} & Zmiana bramki dla lotu jest widoczna na tablicy i na stanowisku do obsługi boardingu.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\subsection*{1.1.4  Bagaż i obsługa naziemna}
+\textbf{Odpowiada:} Kacper Madziar (M4). Identyfikacja bagażu, jego droga oraz operacje przy samolocie.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.4.1 Nadanie i etykieta bagażu}\par Zgłoszenie w portalu, limity, ważenie i rejestracja bagażu uczestnika. & Oznaczona sztuka bagażu powiązana z podróżnym.\par {\footnotesize\color{teal}WF: 027, 051, 060} & Ponowny wydruk etykiety zachowuje kod tej samej sztuki bagażu.\\[2pt]
+\textbf{1.1.4.2 Śledzenie i sprawy bagażowe}\par Sortowanie, transport, załadunek, rozładunek oraz sprawa zagubienia lub uszkodzenia. & Historia skanów i rejestr spraw bagażowych.\par {\footnotesize\color{teal}WF: 028, 043, 062} & Po skanie widać lot i etap obsługi. Sprawę zagubienia można odszukać po identyfikatorze.\\[2pt]
+\textbf{1.1.4.3 Obsługa samolotu na ziemi}\par Plan obsługi przylotu i odlotu, tankowanie, catering, holowanie i użycie sprzętu. & Karta operacji naziemnych dla lotu.\par {\footnotesize\color{teal}WF: 041, 042} & Dla lotu testowego dyspozytor widzi gotowość po wykonaniu przypisanych operacji.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\clearpage
+\section*{Słownik pakietów roboczych}
+\subsection*{1.1.5  Personel i infrastruktura}
+\textbf{Odpowiada:} Daniel Ziobroń (M5). Dostępność ludzi, zadań i sprzętu lotniska.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.5.1 Kadry, kwalifikacje i grafiki}\par Ewidencja pracowników, działów, zmian, nieobecności i szkoleń. & Grafik z dostępnością i kwalifikacjami pracownika.\par {\footnotesize\color{teal}WF: 030} & Nieobecność wyklucza przydział w tym samym okresie.\\[2pt]
+\textbf{1.1.5.2 Zadania personelu i sprzątanie}\par Obsady zadań, strefy i harmonogram sprzątania, materiały, stan realizacji. & Lista zadań pracownika z terminem i statusem.\par {\footnotesize\color{teal}WF: 031, 032, 033, 044} & Pracownik widzi przypisane zadanie, a dyspozytor odczytuje zmianę jego stanu.\\[2pt]
+\textbf{1.1.5.3 Wyposażenie, przeglądy i usterki}\par Ewidencja sprzętu, zgłoszenia usterek, naprawy, przeglądy i dostępność. & Kartoteka urządzeń z historią i informacją dla M1.\par {\footnotesize\color{teal}WF: 034, 045, 046} & Po zgłoszeniu usterki widać ją w historii urządzenia i można ustalić termin przeglądu.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\subsection*{1.1.6  Bezpieczeństwo i usługi}
+\textbf{Odpowiada:} Karol Wójcik (M6). Ochrona, symulowane interwencje oraz obsługa usług pasażerskich.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.1.6.1 Incydenty, przepustki i interwencje}\par Strefy chronione, alarmy, ratownictwo i ewakuacja w symulacji. & Rejestr incydentów, działań i uprawnień do stref.\par {\footnotesize\color{teal}WF: 037, 047} & Ochrona odrzuca nieważną przepustkę. Zamknięty incydent zachowuje czas i wykonawcę interwencji.\\[2pt]
+\textbf{1.1.6.2 Usługi lotniskowe i parking}\par Katalog i zamówienia, w tym asysta, VIP, parking oraz symulowane usługi komercyjne. & Zamówienie powiązane z podróżą lub zasobem.\par {\footnotesize\color{teal}WF: 052} & Zajęte miejsce parkingowe jest niedostępne dla drugiej rezerwacji w tym samym okresie.\\[2pt]
+\textbf{1.1.6.3 Reklamacje i rzeczy znalezione}\par Kontakt z pasażerem, status reklamacji i ewidencja znalezionych przedmiotów. & Sprawa z numerem, historią i odpowiedzią.\par {\footnotesize\color{teal}WF: 053} & Pasażer widzi status własnej reklamacji po aktualizacji przez uprawnionego pracownika.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\clearpage
+\section*{Słownik pakietów roboczych}
+\subsection*{1.2.1  Usługi wspólne CORE}
+\textbf{Odpowiada:} Karol Wójcik (CORE). Wspólna tożsamość, audyt i komunikacja techniczna modułów.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.2.1.1 Konta, sesje i role}\par Rejestracja, uwierzytelnianie, odzyskiwanie dostępu, role i dezaktywacja. & Usługa dostępu używana przez wszystkie panele.\par {\footnotesize\color{teal}WF: 001, 002, 003, 005, 035, 063} & Wylogowana sesja i konto zdezaktywowane nie otwierają chronionej operacji.\\[2pt]
+\textbf{1.2.1.2 Konfiguracja i dzienniki}\par Parametry systemu, rejestr zdarzeń, monitoring i filtrowanie wpisów. & Panel administratora z historią i konfiguracją.\par {\footnotesize\color{teal}WF: 036, 039, 048} & Uprawniony administrator zmienia parametr i odszukuje wpis z czasem i kontem.\\[2pt]
+\textbf{1.2.1.3 Dostawa powiadomień}\par Integracja z symulowanym dostawcą i ponowienia. Treść zdarzenia ustala moduł źródłowy. & Historia dostawy komunikatu do odbiorcy.\par {\footnotesize\color{teal}WF: 050} & Po awarii dostawcy ponowienie powiadamia odbiorcę raz dla tego samego zdarzenia.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\subsection*{1.2.2  Panel dyrektora}
+\textbf{Odpowiada:} Szymon Kaletka (kierownik projektu). Przekrojowy odczyt informacji udostępnianych przez moduły.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.2.2.1 Pulpit operacyjny}\par Liczby lotów, rezerwacji, opóźnień, zadań i incydentów na podstawie danych modułów. & Widok wskaźników dla kadry zarządzającej. & Dla znanego zestawu danych liczba opóźnionych lotów zgadza się z rozkładem M1.\\[2pt]
+\textbf{1.2.2.2 Raporty i eksport}\par Zestawienia według okresu i zakresu. M2 odpowiada za ewidencję finansową. & Raport operacyjny i jego eksport dla uprawnionej roli.\par {\footnotesize\color{teal}WF: 038} & Liczba pozycji oraz okres w eksporcie zgadzają się z zastosowanymi filtrami na ekranie.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\clearpage
+\section*{Słownik pakietów roboczych}
+\subsection*{1.3.1  Dokumentacja i plan}
+\textbf{Odpowiada:} Szymon Kaletka (kierownik projektu). Wspólny opis potrzeb, modeli oraz zakresu przedsięwzięcia.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.3.1.1 Zakres, SRS i scenariusze}\par Interesariusze, granice symulacji, przypadki użycia i wymagania jakościowe. & Laboratoria 1–2 z powiązaniami HU, UC i WF. & Katalog zawiera 40 UC i 91 HU. SRS określa 63 WF oraz 25 WNF z kryteriami weryfikacji.\\[2pt]
+\textbf{1.3.1.2 Modele i kontrakty modułów}\par BPMN procesów, modele UML i ER, prototypy ekranów oraz interfejsy usług. & Dokumentacja modelu i kontraktów dla M1–M6. & Dla PU-01 można prześledzić ekran, operacje usług, zapis encji i odpowiedź dla pasażera.\\[2pt]
+\textbf{1.3.1.3 WBS, harmonogram i rejestr decyzji}\par Obie struktury WBS, zależności, odpowiedzialność i uzgodnienia zespołu. & Wersjonowany plan zakresu i terminów z historią decyzji. & Każdy liść ma właściciela i kryterium odbioru. Zespół rejestruje decyzję i datę przeglądu.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\subsection*{1.3.2  Wydanie i odbiór}
+\textbf{Odpowiada:} Szymon Kaletka (kierownik projektu). Artefakty wspólnej aplikacji, dowody jakości i przekazanie projektu.
+{\small
+\begin{tabularx}{\linewidth}{@{}p{4.35cm}Yp{5.45cm}@{}}\toprule
+\textbf{Pakiet i zakres} & \textbf{Co dostarczamy} & \textbf{Jak to sprawdzimy}\\\midrule
+\textbf{1.3.2.1 Pakiet uruchomieniowy}\par Wspólny backend, frontend, migracje PostgreSQL, Docker i dane demonstracyjne. & Wersjonowany pakiet aplikacji i instrukcja instalacji. & Na czystym środowisku uruchamia się aplikacja i można odszukać demonstracyjny lot.\\[2pt]
+\textbf{1.3.2.2 Dowody jakości i integracji}\par Zbiorcze wyniki testów między modułami, regresji i wymagań jakościowych. Testy jednostkowe należą do właścicieli funkcji. & Macierz testów oraz wyniki dla scenariuszy i jakości. & Każde WF i WNF ma metodę sprawdzenia i wynik lub jawnie odnotowaną przeszkodę.\\[2pt]
+\textbf{1.3.2.3 Instrukcje i protokół przekazania}\par Dokumentacja techniczna modułów, instrukcje ról, prezentacja, protokół i znane ograniczenia. & Pakiet przekazania wersji z identyfikatorem w repozytorium. & Odbierający wykonuje scenariusz pokazowy z instrukcji i zapisuje decyzję w protokole.\\[2pt]
+\bottomrule\end{tabularx}\par
+}
+\end{document}
