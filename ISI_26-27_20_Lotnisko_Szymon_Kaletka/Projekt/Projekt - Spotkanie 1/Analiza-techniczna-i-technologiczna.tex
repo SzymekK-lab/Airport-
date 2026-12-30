@@ -1,0 +1,262 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,microtype,geometry,array,longtable,booktabs,ragged2e,enumitem,tikz,fancyhdr,lastpage}
+\usepackage[table]{xcolor}
+\usepackage{float,caption}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\usetikzlibrary{arrows.meta,positioning}
+\geometry{left=2.3cm,right=2.1cm,top=2.4cm,bottom=2.2cm,headheight=17pt}
+\definecolor{navy}{RGB}{25,48,78}
+\definecolor{lightblue}{RGB}{232,239,247}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.2}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}}
+\newcommand{\nag}[1]{\textbf{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Zintegrowany System Obsługi Lotniska}
+\fancyhead[R]{\small Analiza techniczna i technologiczna}
+\fancyfoot[L]{\small Projekt -- Spotkanie 1}
+\fancyfoot[R]{\small Strona \thepage\ z \pageref{LastPage}}
+\hypersetup{pdftitle={Analiza techniczna i technologiczna -- ZSOL},pdfauthor={Zespół ZSOL}}
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.5cm}
+{\Large\textbf{STUDIUM WYKONALNOŚCI PROJEKTU}\par}\vspace{1.8cm}
+{\Huge\bfseries\color{navy} ZINTEGROWANY SYSTEM\\[0.3cm] OBSŁUGI LOTNISKA\par}\vspace{1cm}
+{\LARGE Analiza techniczna i technologiczna\par}\vfill
+\begin{tabular}{rl}
+\textbf{Etap:} & Projekt -- Spotkanie 1\\
+\textbf{Prowadzący:} & Dariusz Dorota\\
+\textbf{Kierownik zespołu:} & Szymon Kaletka\\
+\textbf{Członkowie zespołu:} & Kacper Putyra, Daniel Ziobroń, Kacper Madziar,\\
+& Karol Wójcik, Paweł Śmietana, Radosław Podgórski\\
+\textbf{Wersja:} & 1.0 -- do zatwierdzenia przez zespół\\
+\textbf{Data:} & 30 grudnia 2026 r.\\
+\end{tabular}\vfill{\large 2026\par}
+\end{titlepage}
+\tableofcontents
+\clearpage
+
+\section{Cel i wynik analizy}
+Analiza odpowiada na pytanie, czy Zintegrowany System Obsługi Lotniska (ZSOL) da się wykonać w założonym zakresie, dostępnymi technologiami i siłami siedmioosobowego zespołu. Jest częścią studium wykonalności. Opiera się na specyfikacji SRS z Laboratorium 2 \cite{srs}, modelach z Laboratorium 3 i harmonogramie WBS \cite{wbs}. Układ rozdziałów nawiązuje do studium wykonalności projektu P1 \cite{p1} oraz wytycznych do studiów wykonalności POIiŚ \cite{poiis}.
+
+\textbf{Wniosek.} Projekt jest wykonalny technicznie. Zalecamy jedną aplikację podzieloną na moduły (modularny monolit): Java 21 i Spring Boot 4.2 po stronie serwera, React i TypeScript w przeglądarce oraz bazę PostgreSQL 18. Warunkiem jest utrzymanie symulacji w miejscu systemów zewnętrznych i potwierdzenie dostępności zespołu przyjętej w harmonogramie (rozdział~\ref{sec:zasoby}).
+
+\section{Stan obecny i ograniczenia}
+\subsection{Punkt wyjścia}
+Zespół ma opisane wymagania (63 funkcjonalne i 25 niefunkcjonalnych), 40 przypadków użycia, model klas i model danych z 51 encjami oraz podział prac. Kod aplikacji jeszcze nie powstał. Nie ma więc starszego systemu do przeniesienia ani danych do migracji, a wybór technologii nie jest ograniczony wcześniejszymi rozwiązaniami.
+
+Projekt odnosi się do sytuacji, w której informacje o rezerwacjach, odprawie, bagażu i zasobach lotniska są prowadzone oddzielnie. Skutkiem są ręczne uzgodnienia i ryzyko sprzecznych danych. ZSOL ma dać wszystkim działom wspólne źródło danych.
+
+\subsection{Ograniczenia}
+\begin{itemize}
+\item ZSOL wspomaga obsługę lotniska. Nie zastępuje certyfikowanych systemów kontroli ruchu lotniczego.
+\item Płatności, operacje ATC, łączność z liniami, skanowanie bagażu i działania ratunkowe są symulowane.
+\item Wersja demonstracyjna używa wyłącznie danych testowych.
+\item Zespół liczy siedem osób. Harmonogram WBS zakłada 46 dni roboczych.
+\item System powstaje jako jeden backend i jedna baza danych, zgodnie ze specyfikacją integracji projektu.
+\end{itemize}
+
+\section{Wymagania istotne dla wyboru technologii}
+Tabela~\ref{tab:wymagania} pokazuje, które wymagania SRS mają największy wpływ na rozwiązanie techniczne.
+\begin{longtable}{P{2.7cm}P{5.7cm}P{7.3cm}}
+\caption{Wymagania SRS i ich skutki techniczne}\label{tab:wymagania}\\\toprule
+\nag{Wymaganie} & \nag{Treść} & \nag{Skutek dla rozwiązania}\\\midrule\endfirsthead
+\toprule\nag{Wymaganie} & \nag{Treść} & \nag{Skutek dla rozwiązania}\\\midrule\endhead
+\bottomrule\endfoot
+WNF-001--003 & 100 aktywnych sesji, 95\% odczytów do 2~s i zapisów do 3~s & Wystarcza jedna instancja aplikacji. Potrzebne są indeksy, stronicowanie list i test obciążeniowy.\\
+WNF-004, WF-011 & Brak podwójnej sprzedaży miejsca & Transakcje i ograniczenia unikalności muszą działać w bazie danych, a nie tylko w kodzie.\\
+WF-024, WF-056, WF-057 & Wykrywanie kolizji zasobów w czasie & Baza powinna odrzucać nakładające się przedziały czasu dla tego samego zasobu.\\
+WNF-005--008, WNF-011 & Role, skróty haseł, TLS, ograniczenie prób logowania & Potrzebny jest sprawdzony moduł bezpieczeństwa i wspólne konta w CORE.\\
+WNF-012--014 & Dostępność 99\%, kopia co 24~h, odtworzenie do 4~h & Automatyczna kopia bazy, monitoring i przećwiczona procedura odtworzenia.\\
+WNF-015, WF-050 & Awaria usługi zewnętrznej nie psuje danych & Operacje z kluczem jednokrotnego wykonania, zapis prób i ponawianie.\\
+WNF-019, WNF-025 & Modułowa budowa i możliwość rozbudowy & Wyraźne granice M1--M6 i CORE oraz komunikacja przez interfejsy.\\
+WNF-022, WNF-023 & Instalacja na czystym środowisku, trzy przeglądarki & Kontenery i interfejs WWW bez instalacji po stronie użytkownika.\\
+\end{longtable}
+
+\section{Analiza wariantów}
+\subsection{Rozważane warianty}
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[W0 -- bez realizacji] Działy nadal korzystają z osobnych arkuszy i ręcznych uzgodnień. Nie ma kosztu wytworzenia, ale pozostają rozproszone dane i nie są spełnione wymagania SRS.
+\item[W1 -- minimum] Wspólne arkusze i formularze online. Pozwalają szybko zebrać dane, lecz nie zapewnią transakcyjnej rezerwacji miejsc, kontroli kolizji ani pełnych ról.
+\item[W2 -- modularny monolit] Jedna aplikacja serwerowa z sześcioma modułami i CORE, jedna baza PostgreSQL oraz wspólny interfejs WWW. Moduły komunikują się przez interfejsy w obrębie aplikacji.
+\item[W3 -- mikrousługi] Osobna usługa i baza dla każdego modułu oraz broker komunikatów. Moduły można skalować niezależnie, ale rezerwacja, płatność i odprawa wymagają spójności między usługami.
+\end{description}
+
+\subsection{Porównanie}
+Warianty oceniono w skali od 1 (słabo) do 5 (bardzo dobrze). Wagi i oceny są szacunkiem na podstawie wymagań SRS i harmonogramu, a nie wynikiem pomiaru. Zespół powinien je potwierdzić przy zatwierdzaniu dokumentu.
+\begin{table}[H]\centering
+\caption{Ocena wariantów}\label{tab:warianty}
+\begin{tabular}{P{6.6cm}rrrrr}\toprule
+\nag{Kryterium} & \nag{Waga} & \nag{W0} & \nag{W1} & \nag{W2} & \nag{W3}\\\midrule
+Pokrycie wymagań SRS & 30\% & 1 & 2 & 5 & 5\\
+Wykonalność w czasie i składzie zespołu & 25\% & 5 & 4 & 4 & 2\\
+Spójność danych i transakcji & 20\% & 1 & 2 & 5 & 3\\
+Łatwość wdrożenia i utrzymania & 15\% & 2 & 3 & 4 & 2\\
+Skalowanie i rozbudowa & 10\% & 1 & 2 & 3 & 5\\\midrule
+\nag{Ocena ważona} & 100\% & 2,15 & 2,65 & \nag{4,40} & 3,40\\\bottomrule
+\end{tabular}\end{table}
+Przy równych wagach wyniki wynoszą odpowiednio 2,0, 2,6, 4,2 i 3,4, więc kolejność się nie zmienia.
+
+\subsection{Wybór}
+Zalecamy \textbf{wariant W2}. Zakup biletu, przydział miejsca i wejście na pokład można wtedy zapisać w jednej transakcji. Zespół utrzymuje jedno wdrożenie, a granice modułów pozwalają pracować równolegle. Przy wymaganych 100 sesjach niezależne skalowanie usług z wariantu W3 nie uzasadnia dodatkowej pracy. Moduł można wydzielić później, jeśli jego obciążenie tego wymaga.
+
+\section{Architektura rozwiązania}
+\begin{figure}[H]\centering
+\begin{tikzpicture}[b/.style={draw=navy,rounded corners,fill=lightblue,align=center,font=\small,minimum height=1.05cm},
+zew/.style={b,densely dashed,fill=white},s/.style={-{Stealth[length=2.3mm]},navy,semithick},o/.style={font=\footnotesize,fill=white,inner sep=1.5pt}]
+\node[b,text width=5.2cm] (ui) at (0,0) {\textbf{Przeglądarka}\\portal pasażera i panele ról (React)};
+\node[b,text width=5.2cm] (px) at (0,-2.0) {\textbf{Serwer pośredniczący}\\TLS i pliki interfejsu};
+\node[b,text width=9.3cm,minimum height=2.5cm] (be) at (0,-4.75) {\textbf{Backend Spring Boot} (jedna aplikacja)\\[3pt]M1 Loty i ATC \;$\cdot$\; M2 Rezerwacje \;$\cdot$\; M3 Odprawa\\M4 Bagaż \;$\cdot$\; M5 Personel \;$\cdot$\; M6 Bezpieczeństwo\\[3pt]CORE: konta, sesje, role, dziennik, powiadomienia};
+\node[b,text width=5.2cm] (db) at (0,-7.65) {\textbf{PostgreSQL}\\schematy modułów i CORE};
+\node[zew,text width=2.9cm] (ext) at (7.0,-4.75) {\textbf{Symulatory}\\płatności, powiadomienia, drukarka etykiet};
+\node[zew,text width=2.9cm] (bk) at (7.0,-7.65) {\textbf{Kopia zapasowa}\\co 24 h};
+\draw[s] (ui)--node[o,right]{HTTPS}(px);
+\draw[s] (px)--node[o,right]{REST / JSON}(be);
+\draw[s] (be)--node[o,right]{SQL, transakcje}(db);
+\draw[s] (be)--(ext);\draw[s] (db)--(bk);
+\end{tikzpicture}
+\caption{Architektura wariantu W2}\label{fig:arch}
+\end{figure}
+
+\begin{description}[leftmargin=1.2cm,style=nextline]
+\item[Warstwa biznesowa] Obejmuje podróż pasażera od rezerwacji do wejścia na pokład, obsługę samolotu i bagażu, pracę personelu oraz obsługę incydentów. Każdy proces ma moduł odpowiedzialny za jego dane.
+\item[Warstwa danych] Każdy obiekt ma jednego właściciela i identyfikator UUID. Inne moduły korzystają z jego interfejsu i nie zapisują bezpośrednio do cudzych tabel. Czas jest przechowywany w UTC.
+\item[Warstwa aplikacji] Backend udostępnia REST API pod adresem \texttt{/api/v1/}, opisane w OpenAPI. W module rozdzielone są kontrolery, usługi i repozytoria. Zmiany istotne dla innych modułów przekazują zdarzenia wewnątrz aplikacji. Zewnętrzny broker nie jest potrzebny.
+\item[Warstwa technologiczna] Aplikacja, baza i serwer pośredniczący działają w kontenerach Docker uruchamianych jedną konfiguracją Compose.
+\end{description}
+
+\subsection{Ochrona spójności danych}
+\begin{itemize}
+\item Aktywny przydział fotela chroni częściowy indeks unikalny na parze lot i miejsce.
+\item Nakładanie się rezerwacji bramki lub pasa blokuje ograniczenie \texttt{EXCLUDE} na przedziale czasu. Dla kluczy UUID wymaga ono rozszerzenia \texttt{btree\_gist}.
+\item Potwierdzenie płatności, zmiana stanu rezerwacji i wystawienie biletów tworzą jedną transakcję.
+\item Unikalny identyfikator transakcji zapobiega podwójnemu zaksięgowaniu tego samego komunikatu.
+\end{itemize}
+
+\section{Dobór technologii}
+Wersje i terminy wsparcia sprawdzono 30 grudnia 2026 r. w źródłach podanych w bibliografii.
+\begin{longtable}{P{2.4cm}P{3.1cm}P{5.6cm}P{4.2cm}}
+\caption{Wybrane technologie i alternatywy}\label{tab:tech}\\\toprule
+\nag{Obszar} & \nag{Wybór} & \nag{Uzasadnienie} & \nag{Alternatywa}\\\midrule\endfirsthead
+\toprule\nag{Obszar} & \nag{Wybór} & \nag{Uzasadnienie} & \nag{Alternatywa}\\\midrule\endhead
+\bottomrule\endfoot
+Język serwera & Java 21 LTS & Przyjęta w założeniach projektu. Zgodna ze Spring Boot 4.2. Bezpłatna dystrybucja Eclipse Temurin. & Java 25 LTS ma dłuższe wsparcie i jest naturalnym następcą.\\
+Szkielet serwera & Spring Boot 4.2 & Zawiera REST, transakcje, walidację i Spring Security. Wymaga co najmniej Javy 17 \cite{spring}. & Quarkus lub Jakarta EE bez wyraźnej korzyści dla tego zakresu.\\
+Baza danych & PostgreSQL 18 & Ma transakcje, indeksy częściowe, ograniczenia przedziałów i typ JSONB użyty w modelu. & MySQL nie ma ograniczeń \texttt{EXCLUDE}. PostgreSQL 19 ukazał się w listopadzie 2026 r.\\
+Interfejs & React 19 i TypeScript & Komponenty wspólne dla paneli ról. Typy pomagają utrzymać zgodność z API. & Angular lub Vue również spełniają wymagania.\\
+Migracje bazy & Flyway & Zmiany schematu są wersjonowane razem z kodem. & Liquibase\\
+Uwierzytelnianie & Spring Security, Argon2id, sesje w bazie & Model danych przechowuje skrót tokenu sesji. Wylogowanie i blokada konta działają od razu. & Samodzielne tokeny JWT trudniej unieważnić przed upływem ważności.\\
+Testy & JUnit, Testcontainers, test przeglądarkowy & Kolizje i transakcje są sprawdzane na prawdziwej bazie PostgreSQL. & Baza w pamięci nie odtworzy ograniczeń PostgreSQL.\\
+Uruchomienie & Docker Compose & To samo środowisko u członków zespołu i na pokazie. & Kubernetes jest zbędny przy jednej instancji.\\
+Kod i kontrola zmian & Git, GitHub, GitHub Actions & Repozytorium już działa. Budowanie i testy można uruchamiać przy każdej zmianie. & GitLab\\
+\end{longtable}
+
+\begin{table}[H]\centering
+\caption{Terminy bezpłatnego wsparcia}\label{tab:wsparcie}
+\begin{tabular}{P{4.2cm}P{4.6cm}P{6.3cm}}\toprule
+\nag{Składnik} & \nag{Koniec wsparcia} & \nag{Znaczenie dla projektu}\\\midrule
+Spring Boot 3.5 & 30.06.2026 & Nie rozpoczynać na tej wersji \cite{eol}.\\
+Spring Boot 4.0 & 31.12.2026 & Kończy się przed startem implementacji \cite{eol}.\\
+Spring Boot 4.2 & 31.12.2027 & Wersja zalecana \cite{eol}.\\
+PostgreSQL 18 & 14.11.2030 & Zapas po zakończeniu projektu \cite{pg}.\\
+Java 21 (Temurin) & co najmniej wrzesień 2031 & Pozwala pozostać przy wersji z założeń projektu \cite{temurin}.\\\bottomrule
+\end{tabular}\end{table}
+Wszystkie wybrane składniki można używać bez opłat licencyjnych w projekcie studenckim. Oracle JDK 21 ma odrębne warunki licencji dla nowszych aktualizacji \cite{oracle}, dlatego wskazujemy dystrybucję Temurin.
+
+\section{Integracje i symulacje}
+\begin{longtable}{P{3.4cm}P{6.1cm}P{6.2cm}}
+\caption{Systemy zewnętrzne}\label{tab:integracje}\\\toprule
+\nag{Element} & \nag{Rozwiązanie w projekcie} & \nag{Zachowanie przy awarii}\\\midrule\endfirsthead
+\toprule\nag{Element} & \nag{Rozwiązanie w projekcie} & \nag{Zachowanie przy awarii}\\\midrule\endhead
+\bottomrule\endfoot
+Operator płatności & Symulator zwraca zgodę, odmowę lub powtórzony komunikat. & Rezerwacja pozostaje w stanie PENDING. Można rozpocząć nową próbę.\\
+Powiadomienia & Symulator dostawcy z historią prób wysyłki. & Zmiana w systemie pozostaje zapisana, a wysyłka jest ponawiana.\\
+Drukarka etykiet & Etykieta z kodem udostępniona do wydruku. & Ponowny wydruk zachowuje ten sam kod.\\
+Kontrola ruchu i linie & Dane wprowadza uprawniony kontroler. & Brak zależności od zewnętrznej usługi.\\
+Czytnik kart i bagażu & Kod wprowadzany w panelu lub odczytany kamerą urządzenia. & Pracownik wpisuje numer ręcznie.\\
+\end{longtable}
+Każda integracja jest ukryta za interfejsem. Symulator można zastąpić prawdziwą usługą bez zmiany logiki modułów.
+
+\section{Bezpieczeństwo i dane osobowe}
+\begin{itemize}
+\item Serwer sprawdza rolę przy każdej operacji chronionej. Ukrycie przycisku w interfejsie nie jest zabezpieczeniem.
+\item Pasażer widzi tylko własne rezerwacje, a pracownik dane potrzebne do zadania.
+\item Hasła są zapisane jako skróty Argon2id z solą. Po 5 błędnych próbach w ciągu 15 minut logowanie jest czasowo ograniczane.
+\item Połączenie użytkownika z serwerem korzysta z TLS 1.2 lub nowszego.
+\item Dziennik zawiera czas, konto i rodzaj zdarzenia. Nie zapisuje haseł, tokenów ani pełnych danych płatniczych.
+\item Numer dokumentu i data urodzenia są danymi osobowymi. Przed użyciem prawdziwych danych trzeba ustalić podstawę przetwarzania, okres przechowywania i obsługę praw osób zgodnie z RODO. W wersji demonstracyjnej występują tylko dane fikcyjne.
+\end{itemize}
+
+\section{Infrastruktura i eksploatacja}
+\subsection{Środowiska}
+\begin{itemize}
+\item \textbf{Lokalne:} komputer członka zespołu z Dockerem i danymi demonstracyjnymi.
+\item \textbf{Testowe:} środowisko tworzone automatycznie na czas testów.
+\item \textbf{Demonstracyjne:} jeden komputer lub maszyna wirtualna z aplikacją, bazą i serwerem pośredniczącym.
+\end{itemize}
+
+\subsection{Szacunek zasobów}
+Przyjęto, że każda ze 100 aktywnych sesji wysyła średnio jedno żądanie na 5 sekund. Daje to około 20 żądań na sekundę. Jeśli obsługa jednego żądania trwa 0,2~s, w danej chwili przetwarzane są średnio 4 żądania. Taki ruch powinna obsłużyć jedna instancja.
+
+Dla środowiska demonstracyjnego proponujemy 4 vCPU, 8~GB pamięci i 40~GB dysku. Są to wartości początkowe. Potwierdzi je lub skoryguje test obciążeniowy w zadaniu F6.2.
+
+\subsection{Utrzymanie}
+Kopia bazy powstaje co 24 godziny i trafia poza maszynę z bazą. W najgorszym przypadku można utracić dane z ostatniej doby, na co pozwala WNF-013. Odtworzenie do 4 godzin trzeba przećwiczyć przed odbiorem. Dostępność 99\% dopuszcza około 7,2 godziny niedostępności w 30-dniowym miesiącu, więc jedna instancja jest wystarczająca.
+
+\section{Zasoby zespołu i harmonogram}\label{sec:zasoby}
+Projekt wymaga umiejętności w zakresie Javy i Spring Boot, SQL, Reacta z TypeScriptem, testowania oraz Dockera. Podział na moduły pozwala przypisać jedną osobę do każdego obszaru, a kierownikowi pulpit i koordynację.
+
+Harmonogram WBS ma 31 zadań i 46 dni roboczych. Suma czasu zadań daje około \textbf{121 osobodni}, jeśli zadanie wykonuje jedna osoba, a zadanie F6.3 cały siedmioosobowy zespół. Najwięcej pracy przypada na implementację (51 osobodni). Najdłuższy ciąg w tej fazie ma właściciel M6, który buduje CORE, a potem moduł bezpieczeństwa.
+
+\textbf{Założenie do sprawdzenia:} dzień w harmonogramie oznacza 8 godzin pracy. Jeśli członkowie zespołu pracują nad projektem tylko przez część dnia, termin kalendarzowy wydłuży się proporcjonalnie. Przy połowie etatu plan zajmie około 92 dni roboczych.
+
+Oprogramowanie nie wymaga zakupu licencji. Koszt hostingu pojawi się tylko wtedy, gdy pokaz nie odbędzie się na sprzęcie zespołu. Kwoty należy ustalić w analizie finansowej.
+
+\section{Ryzyka techniczne}
+\begin{longtable}{P{3.9cm}P{2.0cm}P{2.0cm}P{7.4cm}}
+\caption{Ryzyka i działania}\label{tab:ryzyka}\\\toprule
+\nag{Ryzyko} & \nag{Szansa} & \nag{Skutek} & \nag{Działanie}\\\midrule\endfirsthead
+\toprule\nag{Ryzyko} & \nag{Szansa} & \nag{Skutek} & \nag{Działanie}\\\midrule\endhead
+\bottomrule\endfoot
+Zakres za duży na dostępny czas & Wysoka & Wysoki & Najpierw wykonać wymagania o priorytecie wysokim i podróż PU-01--PU-03 oraz PU-06. Usługi dodatkowe dołączyć później.\\
+Opóźnienie CORE blokuje inne moduły & Średnia & Wysoki & Uzgodnić interfejs kont i ról w F3.4. Do czasu gotowości CORE używać zastępczej implementacji.\\
+Moduły łączą się dopiero na końcu & Średnia & Wysoki & Uruchamiać wspólne testy przy każdej zmianie i co tydzień sprawdzać jeden pełny przebieg.\\
+Podwójny przydział miejsca lub zasobu & Średnia & Wysoki & Ograniczenia w bazie i testy równoczesnych zapisów.\\
+Małe doświadczenie z częścią technologii & Średnia & Średni & Przed F4 wykonać mały prototyp: logowanie, jeden ekran i zapis do bazy.\\
+Niejednolity schemat bazy & Średnia & Średni & Ustalić nazwy tabel i kolumn przed pierwszą migracją (rozdział~\ref{sec:decyzje}).\\
+Koniec wsparcia składnika & Niska & Średni & Zacząć od wersji z tabeli~\ref{tab:wsparcie} i instalować poprawki.\\
+\end{longtable}
+
+\section{Trwałość i rozwój}
+Rozwiązanie używa otwartych standardów: HTTP, JSON, OpenAPI i SQL. Interfejsy modułów ograniczają zależność od konkretnego dostawcy usług. Część ograniczeń bazy jest właściwa dla PostgreSQL, więc zmiana bazy wymagałaby ich zastąpienia.
+
+Gdy obciążenie wzrośnie, najpierw można zwiększyć zasoby maszyny, a następnie uruchomić kolejne instancje aplikacji. Sesje są w bazie, więc żądanie może obsłużyć dowolna instancja. Zadania cykliczne i ponawianie powiadomień będą wtedy wymagały blokady, aby nie wykonały się dwa razy.
+
+\section{Decyzje do zatwierdzenia}\label{sec:decyzje}
+\begin{enumerate}
+\item Wybór wariantu W2 oraz wag i ocen z tabeli~\ref{tab:warianty}.
+\item Spring Boot 4.2 i PostgreSQL 18 jako wersje początkowe.
+\item Nazwy w bazie. Specyfikacja integracji podaje \texttt{snake\_case}, a przykłady SQL z Laboratoriów 2 i 3 używają nazw takich jak \texttt{"rezerwacjaId"}. Zalecamy \texttt{snake\_case}.
+\item Liczba godzin, które każda osoba może przeznaczyć na projekt w tygodniu.
+\end{enumerate}
+
+\section{Podsumowanie}
+Wymagania ZSOL można spełnić dojrzałymi i bezpłatnymi technologiami. Wariant W2 najlepiej łączy spójność danych z możliwościami zespołu. Największym zagrożeniem jest szeroki zakres, a nie technologia. Przed implementacją należy zatwierdzić decyzje z rozdziału~\ref{sec:decyzje}, a potem sprawdzić architekturę na małym prototypie rezerwacji.
+
+\begin{thebibliography}{9}\RaggedRight
+\bibitem{p1} Centrum Systemów Informacyjnych Ochrony Zdrowia, \textit{Studium wykonalności projektu P1}, wersja 2.2.3, 21.12.2009, \url{https://www.cez.gov.pl/fileadmin/user_upload/projekty/studium_wykonalnosci_p1_v2_2_3_20091221_cz1_566ad8aa2049e.pdf}.
+\bibitem{poiis} \textit{Wytyczne do przygotowania studium wykonalności -- projekty w ramach VIII osi priorytetowej POIiŚ 2014--2020}, \url{https://poiis.mkidn.gov.pl/media/219/download/wytyczne-do-przygotowania-studium-wykonalnosci.pdf}.
+\bibitem{spring} Spring, \textit{Spring Boot 4.2 -- System Requirements}, \url{https://docs.spring.io/spring-boot/system-requirements.html}.
+\bibitem{eol} endoflife.date, \textit{Spring Boot}, \url{https://endoflife.date/spring-boot}.
+\bibitem{pg} PostgreSQL Global Development Group, \textit{Versioning Policy}, \url{https://www.postgresql.org/support/versioning}.
+\bibitem{oracle} Oracle, \textit{Java SE Support Roadmap}, \url{https://www.oracle.com/pl/java/technologies/java-se-support-roadmap.html}.
+\bibitem{temurin} Eclipse Adoptium, \textit{Temurin Support}, \url{https://adoptium.net/support}.
+\bibitem{srs} Zespół ZSOL, \textit{Specyfikacja wymagań systemowych}, Laboratorium 2, wersja 1.4, 2026.
+\bibitem{wbs} Zespół ZSOL, \textit{WBS produktowy i WBS fazowy}, 2026.
+\end{thebibliography}
+\end{document}

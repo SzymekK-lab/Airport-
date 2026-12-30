@@ -83,8 +83,8 @@
     \vfill
     \begin{tabular}{rl}
         \textbf{Przedmiot:} & Laboratorium 2 -- Specyfikacja przypadków użycia i SRS\\
-        \textbf{Wersja dokumentu:} & 1.3 -- przepływ danych w ZSOL\\
-        \textbf{Data:} & 28 listopada 2026 r.\\
+        \textbf{Wersja dokumentu:} & 1.4 -- szczegółowe przypadki użycia\\
+        \textbf{Data:} & 30 grudnia 2026 r.\\
         \textbf{Prowadzący:} & Dariusz Dorota\\
         \textbf{Kierownik zespołu:} & Szymon Kaletka\\
         \textbf{Członkowie zespołu:} & Kacper Putyra, Daniel Ziobroń,\\
@@ -139,7 +139,7 @@ UML & Unified Modeling Language -- język modelowania systemów.\\\hline
 HU & Historia użytkownika z Laboratorium 1, np. HU-PAS-05.\\\hline
 UC & Przypadek użycia z diagramu Laboratorium 1, np. UC07.\\\hline
 S & Scenariusz uzupełniający z Laboratorium 3, np. S04 (sprzątanie).\\\hline
-PU & Przebieg przekrojowy łączący operacje i przypadki użycia.\\\hline
+PU & Szczegółowo opisany przypadek użycia, który może łączyć kilka przypadków UC.\\\hline
 WF & Wymaganie funkcjonalne.\\\hline
 WNF & Wymaganie niefunkcjonalne.\\\hline
 GUI & Graficzny interfejs użytkownika.\\\hline
@@ -158,7 +158,7 @@ Obsługa naziemna & Czynności wykonywane na rzecz samolotu i pasażerów na ter
 Wymagania i sposób organizacji niniejszej specyfikacji opracowano z uwzględnieniem standardu inżynierii wymagań ISO/IEC/IEEE 29148 \cite{iso29148}. Model jakości produktu odniesiono do normy ISO/IEC 25010 \cite{iso25010}. Do opisu struktury i zachowania systemu wykorzystywana jest notacja UML \cite{uml}. Przy formułowaniu wymagań bezpieczeństwa uwzględniono zalecenia OWASP ASVS \cite{owasp} oraz przepisy RODO \cite{rodo}. Dokument jest również powiązany z dokumentacją i diagramem przypadków użycia przygotowanymi podczas Laboratorium 1.
 
 \section{Omówienie dokumentu}
-Rozdział pierwszy przedstawia cel, zakres i terminologię projektu. Rozdział drugi opisuje ogólną charakterystykę produktu, jego otoczenie oraz użytkowników. Rozdział trzeci zawiera wymagania funkcjonalne określające operacje realizowane przez system. Rozdział czwarty przedstawia wymagania niefunkcjonalne dotyczące jakości, bezpieczeństwa i wydajności. Rozdział piąty przedstawia przepływ danych (sekcja~\ref{sec:przeplyw}), przebiegi PU i reguły spójności. Rozdział szósty obejmuje indeks identyfikatorów wymagań.
+Rozdział pierwszy przedstawia cel, zakres i terminologię projektu. Rozdział drugi opisuje ogólną charakterystykę produktu, jego otoczenie oraz użytkowników. Rozdział trzeci zawiera wymagania funkcjonalne określające operacje realizowane przez system. Rozdział czwarty przedstawia wymagania niefunkcjonalne dotyczące jakości, bezpieczeństwa i wydajności. Rozdział piąty przedstawia przepływ danych (sekcja~\ref{sec:przeplyw}), szczegółową specyfikację przypadków użycia PU (sekcja~\ref{sec:przypadki}) i reguły spójności. Rozdział szósty obejmuje indeks identyfikatorów wymagań.
 
 % ================= 2. OPIS PRODUKTU =================
 \chapter{Ogólny opis produktu}
@@ -376,7 +376,7 @@ WF-025 & Zarządzanie bramkami & System musi umożliwiać przypisywanie i zmian�
 WF-026 & Zarządzanie stanowiskami odprawy & System musi umożliwiać przydzielanie stanowisk odprawy do obsługiwanych lotów. & Pracownik terminala & Średni & \textbf{Źródło:} UC24, HU-TER-05, HU-TER-06\par\textbf{Akceptacja:} Pracownik może przypisać dostępne stanowisko do lotu, a system zapisuje przypisanie i wykrywa konflikt czasowy.\\\hline
 WF-027 & Rejestrowanie bagażu & System musi umożliwiać rejestrowanie bagażu przypisanego do pasażera i jego rezerwacji. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC17, PU-03, HU-ODP-05\par\textbf{Akceptacja:} Każdy przyjęty bagaż otrzymuje unikalny identyfikator powiązany z pasażerem i lotem.\\\hline
 WF-028 & Status bagażu & System musi umożliwiać aktualizowanie i przeglądanie statusu bagażu na kolejnych etapach obsługi. & Pracownik obsługi naziemnej & Średni & \textbf{Źródło:} UC19, UC28, HU-NAZ-06, HU-NAZ-07\par\textbf{Akceptacja:} Uprawniony pracownik może odczytać aktualny status bagażu i zarejestrować dozwoloną zmianę statusu.\\\hline
-WF-029 & Wejście na pokład & System musi umożliwiać weryfikację karty pokładowej podczas wejścia pasażera na pokład. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC18, S07\par\textbf{Akceptacja:} System potwierdza wejście pasażera tylko raz i tylko dla ważnej karty przypisanej do danego lotu.\\\hline
+WF-029 & Wejście na pokład & System musi umożliwiać weryfikację karty pokładowej podczas wejścia pasażera na pokład. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC18, S07, PU-06\par\textbf{Akceptacja:} System potwierdza wejście pasażera tylko raz i tylko dla ważnej karty przypisanej do danego lotu.\\\hline
 WF-060 & Drukowanie etykiet bagażowych & System musi umożliwiać generowanie i drukowanie etykiet bagażowych z unikalnym identyfikatorem i powiązaniem z lotem. & Pracownik odprawy & Wysoki & \textbf{Źródło:} UC17, HU-ODP-06\par\textbf{Akceptacja:} Dla zarejestrowanego bagażu system generuje etykietę z unikalnym identyfikatorem możliwą do wydrukowania.\\\hline
 WF-061 & Zarządzanie przepływem pasażerów & System musi umożliwiać pracownikowi terminala monitorowanie i wspomaganie organizacji przepływu pasażerów w terminalu. & Pracownik terminala & Średni & \textbf{Źródło:} UC25, HU-TER-07, HU-TER-09\par\textbf{Akceptacja:} Pracownik może przeglądać informacje o obsługiwanych obszarach i aktualizować dane dotyczące organizacji przepływu.\\\hline
 WF-062 & Obsługa zagubionego bagażu & System musi umożliwiać rejestrowanie zgłoszeń zagubionego bagażu, wyszukiwanie informacji i aktualizowanie statusu zgłoszenia. & Pracownik odprawy & Średni & \textbf{Źródło:} UC19, HU-ODP-10\par\textbf{Akceptacja:} Pracownik może zarejestrować zgłoszenie, wyszukać je po identyfikatorze i zmienić jego status.\\\hline
@@ -563,16 +563,143 @@ ORDER BY u.id;
 
 \textbf{Przykład weryfikacji.} Dla jednego PNR z dwiema osobami raport ma dwa wiersze. Jeżeli pierwsza osoba weszła na pokład, a druga jeszcze się nie odprawiła, tylko pierwszy wiersz zawiera numer karty i czas wejścia. Powtórny skan tej samej karty pozostawia jeden zapis wejścia. Pełny \href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie/Stan-podrozy.sql}{przykład z biletem i liczbą sztuk bagażu} znajduje się w Laboratorium 3.
 
-\section{Przebiegi przekrojowe PU}
-Pełne diagramy sekwencji zawiera \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie}{Laboratorium 3}. Poniższe przebiegi określają warunki rozpoczęcia, operacje użytkownika i wynik możliwy do sprawdzenia w teście.
+\section{Specyfikacja przypadków użycia PU}
+\label{sec:przypadki}
+Sekcja zawiera szczegółowy opis sześciu przypadków użycia. Przebiegi PU-01--PU-05 łączą kilka przypadków z diagramu Laboratorium 1, a PU-06 rozwija UC18. Oznaczenie A wskazuje scenariusz alternatywny, a W scenariusz wyjątkowy. Numer w nawiasie określa krok scenariusza podstawowego, w którym następuje odejście. Diagramy sekwencji PU-01--PU-05 i UC18 zawiera \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Szymon_Kaletka/Roboczy/Laboratorium3/Opracowanie}{Laboratorium 3}.
 
-\begin{description}
-\item[PU-01. Rezerwacja i płatność.] Pasażer wybiera dostępny lot (UC06). Utworzenie rezerwacji zajmuje pulę miejsc dla uczestników i nadaje PNR (UC07). Po potwierdzeniu kwoty i waluty przez symulowanego operatora system księguje płatność, potwierdza rezerwację i wystawia bilety (UC10). Odmowa pozostawia rezerwację oczekującą, a powtórny komunikat nie wystawia kolejnych biletów.
-\item[PU-02. Odprawa online i karta pokładowa.] Pasażer wskazuje osobę z potwierdzonej rezerwacji. W otwartym oknie odprawy system potwierdza wolne miejsce lub przydziela je automatycznie (UC09, UC11). Zakończona odprawa umożliwia pobranie karty z kodem QR (UC12). Zamknięte okno lub brak miejsca wstrzymują wydanie karty tej osobie.
-\item[PU-03. Odprawa stanowiskowa z bagażem.] Pracownik wyszukuje PNR i porównuje dokument podróżnego z rezerwacją (UC14, UC15). Po udanej odprawie wydaje kartę (UC16). Jeżeli pasażer nadaje bagaż, pracownik waży go, rejestruje i drukuje etykietę (UC17). Niezgodność dokumentu zatrzymuje odprawę. Ponowienie wydruku wykorzystuje ten sam kod etykiety.
-\item[PU-04. Zmiana statusu lotu i powiadomienie.] Uprawniony kontroler zapisuje dozwoloną zmianę statusu (UC21). Terminal aktualizuje tablicę, a obsługa naziemna i kadry sprawdzają zadania i przydziały. System przekazuje wiadomość odbiorcom (UC35). Awaria dostawcy pozostawia zapis zmiany lotu i pozwala ponowić wysyłkę.
-\item[PU-05. Obsługa incydentu bezpieczeństwa.] Dyżurny rejestruje zgłoszenie, nadaje kategorię i priorytet, a następnie wybiera prowadzącego (UC31). Działania interwencyjne zapisuje z czasem, wykonawcą i stanem sprawy. Jeżeli potrzebny jest alarm, system zleca powiadomienie zespołu (UC35).
-\end{description}
+Zestawienie szczegółowych opisów obejmują tabele \ref{tab:pu-01}--\ref{tab:pu-06}.
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-01 -- Rezerwacja i płatność}\label{tab:pu-01}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-01\\\hline
+\textbf{Nazwa} & Rezerwacja i płatność\\\hline
+\textbf{Cel} & Zakup biletów na wybrany lot dla co najmniej jednej osoby.\\\hline
+\textbf{Aktor główny} & Pasażer\\\hline
+\textbf{Aktorzy pomocniczy} & Zewnętrzny system płatności (symulowany operator)\\\hline
+\textbf{Warunki początkowe} & -- Pasażer jest zalogowany. \par -- Lot jest zaplanowany i ma wolne miejsca.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Pasażer podaje trasę, datę i liczbę podróżnych. \par 2. System pokazuje pasujące loty, a pasażer wybiera jeden z nich. \par 3. Pasażer podaje dane podróżnych i zatwierdza rezerwację. \par 4. System sprawdza dostępność i zajmuje miejsca z puli lotu. \par 5. System nadaje PNR, zapisuje rezerwację jako \texttt{PENDING} i podaje kwotę. \par 6. Pasażer wybiera metodę płatności. \par 7. System przekazuje operatorowi transakcję i kwotę. \par 8. Operator potwierdza płatność. \par 9. System sprawdza transakcję, kwotę i walutę, księguje płatność, potwierdza rezerwację i wystawia bilety. \par 10. Pasażer otrzymuje potwierdzenie zakupu.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Brak pasujących lotów (krok 2). System wyświetla komunikat, a pasażer zmienia kryteria. \par \textbf{A2.} Pasażer kupuje bilet wyłącznie dla innej osoby (krok 3). Podaje jej dane i pozostaje nabywcą rezerwacji. \par \textbf{A3.} Operator odmawia płatności (krok 8). Próba otrzymuje stan \texttt{FAILED}, rezerwacja pozostaje \texttt{PENDING}. Pasażer może rozpocząć nową próbę.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Ostatnie miejsca zajęto w trakcie zakupu (krok 4). System odrzuca rezerwację bez utworzenia PNR. \par \textbf{W2.} Operator nie odpowiada (krok 7). Rezerwacja pozostaje \texttt{PENDING}, a zapisane dane nie są tracone. \par \textbf{W3.} Komunikat operatora jest powtórzony albo ma nieznany identyfikator (krok 9). System nie księguje go ponownie i nie zmienia rezerwacji.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: płatność ma stan \texttt{COMPLETED}, rezerwacja \texttt{CONFIRMED}, a każdy uczestnik ma jeden bilet. \par -- Niepowodzenie: nie ma zaksięgowanej płatności ani biletów.\\\hline
+\textbf{Powiązania} & UC06, UC07, UC10; WF-006, WF-008, WF-011--WF-014; HU-PAS-03, HU-PAS-05, HU-PAS-06\\\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-02 -- Odprawa online i karta pokładowa}\label{tab:pu-02}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-02\\\hline
+\textbf{Nazwa} & Odprawa online i karta pokładowa\\\hline
+\textbf{Cel} & Samodzielna odprawa i pobranie karty pokładowej.\\\hline
+\textbf{Aktor główny} & Pasażer\\\hline
+\textbf{Aktorzy pomocniczy} & Brak\\\hline
+\textbf{Warunki początkowe} & -- Pasażer jest zalogowany i ma dostęp do rezerwacji. \par -- Rezerwacja ma stan \texttt{CONFIRMED}. \par -- Okno odprawy lotu jest otwarte.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Pasażer otwiera rezerwację i wskazuje osoby do odprawy. \par 2. System sprawdza stan rezerwacji i okno odprawy. \par 3. System pokazuje mapę miejsc. \par 4. Pasażer wybiera wolne miejsce dla każdej osoby. \par 5. System przydziela miejsca i sprawdza dane podróżnych. \par 6. System kończy odprawę i wystawia każdej osobie kartę z kodem QR. \par 7. Pasażer pobiera kartę w formacie PDF.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Pasażer nie wybiera miejsca (krok 4). System przydziela wolne miejsce automatycznie. \par \textbf{A2.} Pasażer odprawia tylko część osób (krok 1). Pozostałe można odprawić później, dopóki okno jest otwarte. \par \textbf{A3.} Dane jednej osoby są niezgodne (krok 5). System podaje powód odmowy dla tej osoby i kontynuuje odprawę pozostałych.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Rezerwacja jest nieopłacona lub okno zamknięte (krok 2). System odmawia odprawy i podaje przyczynę. \par \textbf{W2.} Wybrane miejsce zajęto w tym samym czasie (krok 5). System odświeża mapę i prosi o inny wybór. \par \textbf{W3.} Brak wolnych miejsc (krok 5). System nie wydaje karty tej osobie i kieruje ją do stanowiska odprawy.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: odprawa ma stan \texttt{COMPLETED}, miejsce jest przydzielone, a karta ma stan \texttt{ACTIVE}. \par -- Niepowodzenie: karta nie zostaje wydana.\\\hline
+\textbf{Powiązania} & UC09, UC11, UC12; WF-009, WF-015, WF-017, WF-055; HU-PAS-07, HU-PAS-09, HU-PAS-10\\\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-03 -- Odprawa stanowiskowa z bagażem}\label{tab:pu-03}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-03\\\hline
+\textbf{Nazwa} & Odprawa stanowiskowa z bagażem\\\hline
+\textbf{Cel} & Odprawa pasażera przy stanowisku i przyjęcie jego bagażu.\\\hline
+\textbf{Aktor główny} & Pracownik odprawy\\\hline
+\textbf{Aktorzy pomocniczy} & Brak. Pasażer przekazuje dokument i bagaż pracownikowi, a etykietę drukuje drukarka stanowiska.\\\hline
+\textbf{Warunki początkowe} & -- Pracownik jest zalogowany i ma rolę pracownika odprawy. \par -- Rezerwacja ma stan \texttt{CONFIRMED}, a okno odprawy jest otwarte.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Pracownik wyszukuje rezerwację po PNR i nazwisku. \par 2. System pokazuje lot i uczestników rezerwacji. \par 3. Pracownik wprowadza dane dokumentu podróżnego. \par 4. System potwierdza zgodność dokumentu z danymi uczestnika. \par 5. System potwierdza lub przydziela miejsce i kończy odprawę. \par 6. System wystawia kartę pokładową, a pracownik przekazuje ją pasażerowi. \par 7. Pracownik waży bagaż i wprowadza jego parametry. \par 8. System sprawdza limit, rejestruje bagaż i nadaje unikalny kod. \par 9. System drukuje etykietę, a pracownik oznacza bagaż.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Pasażer nie nadaje bagażu. Przypadek kończy się po kroku 6. \par \textbf{A2.} Pasażer odprawił się online. Pracownik potwierdza tożsamość i przechodzi do kroku 7. \par \textbf{A3.} Pasażer nadaje kilka sztuk bagażu. Kroki 7--9 są powtarzane dla każdej sztuki.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Nie znaleziono rezerwacji (krok 1). System informuje o braku wyniku, a odprawa się nie rozpoczyna. \par \textbf{W2.} Dokument jest niezgodny z rezerwacją (krok 4). System wstrzymuje odprawę i podaje powód. \par \textbf{W3.} Przekroczono limit bagażu (krok 8). System nie przyjmuje sztuki do czasu wyjaśnienia. \par \textbf{W4.} Drukarka zgłasza błąd (krok 9). Bagaż pozostaje zarejestrowany, a ponowny wydruk ma ten sam kod.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: odprawa ma stan \texttt{COMPLETED}, karta \texttt{ACTIVE}, a każda przyjęta sztuka bagażu ma etykietę i jest powiązana z uczestnikiem. \par -- Niepowodzenie przed krokiem 5: nie ma odprawy ani karty.\\\hline
+\textbf{Powiązania} & UC14--UC17; WF-016--WF-018, WF-027, WF-060; HU-ODP-02--HU-ODP-06, HU-ODP-08\\\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-04 -- Zmiana statusu lotu i powiadomienie}\label{tab:pu-04}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-04\\\hline
+\textbf{Nazwa} & Zmiana statusu lotu i powiadomienie\\\hline
+\textbf{Cel} & Zapis zmiany lotu i przekazanie jej wszystkim zainteresowanym.\\\hline
+\textbf{Aktor główny} & Kontroler ruchu lotniczego\\\hline
+\textbf{Aktorzy pomocniczy} & Zewnętrzny system powiadomień\\\hline
+\textbf{Warunki początkowe} & -- Kontroler jest zalogowany i ma uprawnienie do zmiany lotu. \par -- Lot istnieje w harmonogramie.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Kontroler wybiera lot i podaje nowy status lub czas. \par 2. System sprawdza, czy zmiana jest dozwolona i nie powoduje kolizji zasobów. \par 3. System zapisuje zmianę oraz jej czas i autora w historii lotu. \par 4. System aktualizuje tablicę lotów w terminalu. \par 5. System aktualizuje plan obsługi naziemnej i sprawdza obsadę. \par 6. System zleca wysłanie powiadomień. \par 7. System powiadomień potwierdza dostarczenie.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Lot zostaje odwołany (krok 1). System ustawia \texttt{CANCELLED}, blokuje nowe odprawy i przekazuje rezerwacje do dalszej obsługi. \par \textbf{A2.} Zmiana nie wpływa na odbiorców (krok 6). System zapisuje ją bez wysyłania powiadomień.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Przejście statusu jest niedozwolone lub powstaje kolizja (krok 2). System odrzuca zmianę i podaje powód. \par \textbf{W2.} Dostawca powiadomień nie działa (krok 7). Zmiana lotu pozostaje zapisana. System odnotowuje błąd i ponawia wysyłkę.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: nowy status i wpis historii są zapisane, a tablica pokazuje aktualne dane. \par -- Niepowodzenie: lot zachowuje poprzedni status.\\\hline
+\textbf{Powiązania} & UC21, UC35; WF-020, WF-021, WF-024, WF-050; HU-KON-04, HU-KON-06, HU-NAZ-05\\\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-05 -- Obsługa incydentu bezpieczeństwa}\label{tab:pu-05}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-05\\\hline
+\textbf{Nazwa} & Obsługa incydentu bezpieczeństwa\\\hline
+\textbf{Cel} & Zarejestrowanie incydentu i udokumentowanie działań do jego zamknięcia.\\\hline
+\textbf{Aktor główny} & Pracownik bezpieczeństwa\\\hline
+\textbf{Aktorzy pomocniczy} & Zewnętrzny system powiadomień\\\hline
+\textbf{Warunki początkowe} & -- Pracownik jest zalogowany i ma rolę pracownika bezpieczeństwa. \par -- Pracownik otrzymał zgłoszenie lub zauważył zdarzenie.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Pracownik wprowadza opis i miejsce zdarzenia. \par 2. System nadaje numer i zapisuje incydent jako \texttt{REPORTED}. \par 3. Pracownik określa kategorię i priorytet. \par 4. System pokazuje dostępnych pracowników z odpowiednimi kwalifikacjami. \par 5. Pracownik wyznacza prowadzącego. \par 6. Pracownik zapisuje kolejne działania i zmiany stanu. \par 7. System dodaje do każdego wpisu czas i wykonawcę. \par 8. Po zakończeniu działań pracownik oznacza incydent jako \texttt{RESOLVED}, a następnie \texttt{CLOSED}.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Potrzebny jest alarm (po kroku 3). System zleca natychmiastowe powiadomienie zespołu. \par \textbf{A2.} Incydent dotyczy lotu, pasażera lub zasobu (krok 1). Pracownik wskazuje powiązany obiekt.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Brakuje wymaganych danych (krok 1). System wskazuje pola do uzupełnienia i nie tworzy incydentu. \par \textbf{W2.} Nie ma dostępnego pracownika (krok 4). Incydent pozostaje bez prowadzącego i jest widoczny na liście do przydzielenia. \par \textbf{W3.} Powiadomienie nie zostało dostarczone (A1). System zapisuje błąd i ponawia wysyłkę, a incydent pozostaje zapisany.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: incydent ma stan \texttt{CLOSED} i pełną historię działań. \par -- W trakcie obsługi: incydent zachowuje ostatni zapisany stan.\\\hline
+\textbf{Powiązania} & UC31, UC35; WF-037, WF-047, WF-050; HU-BEZ-03--HU-BEZ-06, HU-BEZ-08, HU-BEZ-10\\\hline
+\end{longtable}
+\endgroup
+
+\clearpage
+\begingroup\small\singlespacing
+\begin{longtable}{|P{3.1cm}|P{11.6cm}|}
+\caption{Przypadek użycia PU-06 -- Weryfikacja wejścia na pokład}\label{tab:pu-06}\\\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endfirsthead\hline
+\rowcolor{lightblue}\textbf{Element} & \textbf{Opis}\\\hline
+\endhead
+\textbf{Identyfikator} & PU-06\\\hline
+\textbf{Nazwa} & Weryfikacja wejścia na pokład\\\hline
+\textbf{Cel} & Wpuszczenie na pokład wyłącznie osoby z ważną kartą na dany lot.\\\hline
+\textbf{Aktor główny} & Pracownik odprawy\\\hline
+\textbf{Aktorzy pomocniczy} & Brak. Pasażer okazuje kartę pracownikowi.\\\hline
+\textbf{Warunki początkowe} & -- Pracownik jest zalogowany. \par -- Lot ma przydzieloną bramkę i stan \texttt{BOARDING}. \par -- Pasażer ma kartę pokładową.\\\hline
+\textbf{Scenariusz podstawowy} & 1. Pracownik wybiera lot i bramkę. \par 2. Pracownik skanuje kod QR karty. \par 3. System odczytuje lot, uczestnika i stan karty. \par 4. System sprawdza zgodność lotu i bramki oraz otwarty boarding. \par 5. System zapisuje wejście i oznacza kartę jako \texttt{USED}. \par 6. System potwierdza wejście i zwiększa liczbę osób na pokładzie.\\\hline
+\textbf{Scenariusze alternatywne} & \textbf{A1.} Kodu nie można odczytać (krok 2). Pracownik wpisuje numer karty ręcznie i przechodzi do kroku 3.\\\hline
+\textbf{Scenariusze wyjątkowe} & \textbf{W1.} Karta dotyczy innego lotu lub bramki (krok 4). System odmawia wejścia i podaje powód. \par \textbf{W2.} Karta została już użyta (krok 5). System odmawia ponownego wejścia, a liczba osób się nie zmienia. \par \textbf{W3.} Karta jest anulowana lub boarding zamknięty (krok 4). System odmawia wejścia.\\\hline
+\textbf{Warunki końcowe} & -- Sukces: istnieje jeden zapis wejścia, a karta ma stan \texttt{USED}. \par -- Niepowodzenie: nie powstaje zapis wejścia, a stan karty się nie zmienia.\\\hline
+\textbf{Powiązania} & UC18; WF-029; scenariusz S07 otwiera boarding\\\hline
+\end{longtable}
+\endgroup
 
 \section{Zasady spójności danych}
 \begin{enumerate}
