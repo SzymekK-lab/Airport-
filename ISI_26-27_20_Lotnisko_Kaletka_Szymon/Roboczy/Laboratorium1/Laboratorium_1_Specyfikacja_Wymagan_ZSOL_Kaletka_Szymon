@@ -1,0 +1,330 @@
+\documentclass[12pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,microtype}
+\usepackage[a4paper,left=2.7cm,right=2.2cm,top=2.5cm,bottom=2.5cm]{geometry}
+\usepackage{setspace}\onehalfspacing
+\usepackage{parskip}
+\usepackage{titlesec}
+\usepackage[table]{xcolor}
+\usepackage{array,longtable,tabularx,booktabs}
+\usepackage{enumitem}
+\usepackage{fancyhdr,lastpage}
+\usepackage{graphicx,float}
+\usepackage[hidelinks]{hyperref}
+\definecolor{navy}{RGB}{25,48,78}
+\definecolor{lightblue}{RGB}{232,239,247}
+\titleformat{\chapter}[display]{\normalfont\bfseries\color{navy}}{\filright\Large\chaptername\ \thechapter}{1ex}{\titlerule\vspace{1ex}\Huge}[\vspace{1ex}\titlerule]
+\titleformat{\section}{\normalfont\Large\bfseries\color{navy}}{\thesection}{1em}{}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{Zintegrowany System Obsługi Lotniska}
+\fancyhead[R]{Laboratorium 1}
+\fancyfoot[L]{Specyfikacja wymagań -- Laboratorium 1}
+\fancyfoot[R]{Strona \thepage\ z \pageref{LastPage}}
+\setlength{\headheight}{17pt}
+\setlength{\tabcolsep}{3pt}
+\usepackage{ragged2e}
+\newcolumntype{P}[1]{>{\RaggedRight\arraybackslash\hspace{0pt}}p{#1}}
+\renewcommand{\arraystretch}{1.25}
+\setlist[enumerate]{leftmargin=1.1cm,itemsep=0.25em}
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.5cm}
+{\Large\textbf{DOKUMENTACJA PROJEKTOWA}\par}
+\vspace{2cm}
+{\Huge\bfseries\color{navy} ZINTEGROWANY SYSTEM\\[0.3cm] OBSŁUGI LOTNISKA\par}
+\vspace{1cm}
+{\LARGE Specyfikacja wymagań -- Laboratorium 1\par}
+\vfill
+\begin{tabular}{rl}
+\textbf{Przedmiot:} & Inżynieria systemów informatycznych\\
+\textbf{Kierownik zespołu:} & Szymon Kaletka\\
+\textbf{Członkowie zespołu:} & Kacper Putyra, Daniel Ziobroń, Kacper Madziar,\\
+& Karol Wójcik, Paweł Śmietana, Radosław Podgórski\\
+\textbf{Data:} & 30 grudnia 2026 r.\\
+\end{tabular}
+\vfill {\large 2026\par}
+\end{titlepage}
+\pagenumbering{Roman}\tableofcontents\clearpage\pagenumbering{arabic}
+\chapter{Cel i przeznaczenie projektowanego systemu}
+Zintegrowany System Obsługi Lotniska (ZSOL) jest projektowanym systemem informatycznym przeznaczonym do wspomagania i koordynowania najważniejszych procesów operacyjnych realizowanych na terenie lotniska. Jego głównym celem jest centralizacja informacji oraz usprawnienie współpracy pomiędzy pasażerami i jednostkami organizacyjnymi lotniska.
+
+System ma wspierać obsługę pasażerów, wyszukiwanie lotów, tworzenie i obsługę rezerwacji, płatności, odprawę online i stanowiskową, generowanie kart pokładowych, rejestrowanie i monitorowanie bagażu, zarządzanie harmonogramami lotów, przydzielanie zasobów terminala, koordynowanie zadań obsługi naziemnej, obsługę usterek i incydentów oraz generowanie raportów administracyjnych.
+
+Rozwiązanie będzie udostępniało poszczególnym grupom użytkowników funkcje odpowiednie do ich obowiązków. Dostęp do danych i operacji będzie kontrolowany na podstawie ról i uprawnień. System ma ograniczać rozproszenie informacji, zmniejszać ryzyko błędów wynikających z ręcznego przekazywania danych oraz ułatwiać monitorowanie przebiegu operacji lotniskowych.
+
+\textbf{Granice systemu:} ZSOL będzie systemem wspomagającym obsługę operacyjną lotniska. Nie będzie zastępował certyfikowanych systemów kontroli ruchu lotniczego, systemów nawigacyjnych ani decyzji podejmowanych przez uprawnione służby. Może natomiast udostępniać informacje operacyjne i wspierać zarządzanie harmonogramami oraz zasobami lotniska.
+
+Rezerwacja dotyczy jednego lotu. Nabywca może zarezerwować podróż dla siebie i współpasażerów. Numer PNR identyfikuje całą rezerwację. Miejsce w samolocie, odprawę, kartę pokładową i bagaż przypisuje się do konkretnego uczestnika tej podróży.
+
+\chapter{Role użytkowników (aktorzy)}
+W systemie wyróżniono dziewięć podstawowych ról użytkowników. Diagram obejmuje także dwóch aktorów zewnętrznych. Symulowany operator płatności zwraca wynik transakcji, a dostawca powiadomień przyjmuje komunikaty dla odbiorców. Historie HU opisują cele dziewięciu ról ludzkich.
+\begin{longtable}{|P{3.5cm}|P{10.7cm}|}\hline
+\rowcolor{lightblue}\textbf{Aktor} & \textbf{Charakterystyka roli}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{Aktor} & \textbf{Charakterystyka roli}\\\hline
+\endhead
+Pasażer & Osoba korzystająca z usług lotniska, która wyszukuje połączenia, rezerwuje loty i realizuje odprawę.\\\hline
+Pracownik odprawy & Pracownik obsługujący pasażerów przy stanowiskach odprawy i rejestrujący bagaż.\\\hline
+Pracownik obsługi naziemnej & Pracownik realizujący operacyjne czynności związane z obsługą samolotów i bagażu.\\\hline
+Kontroler ruchu lotniczego & Uprawniony pracownik korzystający z systemu do zarządzania informacjami operacyjnymi i harmonogramem lotów. System nie zastępuje certyfikowanych systemów kontroli ruchu lotniczego.\\\hline
+Pracownik terminala & Pracownik odpowiedzialny za organizację wykorzystania infrastruktury terminalowej, w tym bramek i stanowisk odprawy.\\\hline
+Pracownik techniczny & Pracownik odpowiedzialny za stan techniczny infrastruktury i wyposażenia lotniska.\\\hline
+Pracownik bezpieczeństwa & Pracownik monitorujący zdarzenia dotyczące bezpieczeństwa i odpowiedzialny za rejestrowanie oraz obsługę incydentów.\\\hline
+Pracownik administracji & Pracownik realizujący zadania administracyjne, rozliczeniowe i sprawozdawcze.\\\hline
+Administrator systemu & Osoba odpowiedzialna za administrację techniczną systemu, konta użytkowników, role, konfigurację i monitoring.\\\hline
+\end{longtable}
+
+\chapter{Historie użytkowników (User Stories)}
+Historie użytkowników opisują potrzeby poszczególnych aktorów z perspektywy osób korzystających z systemu. Każda historia ma identyfikator w formacie HU--[SKRÓT ROLI]--[NUMER] i została zapisana według wzoru: „Jako [rola] chcę [potrzeba], aby [uzasadnienie]”.
+\section{Pasażer}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-PAS-01}] Jako pasażer chcę założyć konto, aby korzystać z usług systemu.
+\item[\textbf{HU-PAS-02}] Jako pasażer chcę zalogować się do systemu, aby uzyskać dostęp do swoich rezerwacji.
+\item[\textbf{HU-PAS-03}] Jako pasażer chcę wyszukiwać loty według miejsca wylotu, celu podróży i daty, aby znaleźć odpowiednie połączenie.
+\item[\textbf{HU-PAS-04}] Jako pasażer chcę przeglądać szczegóły lotu, aby poznać jego trasę, godziny i aktualny status.
+\item[\textbf{HU-PAS-05}] Jako pasażer chcę tworzyć rezerwację, aby zarezerwować miejsce na wybranym locie.
+\item[\textbf{HU-PAS-06}] Jako pasażer chcę opłacić rezerwację, aby uzyskać jej potwierdzenie.
+\item[\textbf{HU-PAS-07}] Jako pasażer chcę wybrać dostępne miejsce w samolocie, aby podróżować na preferowanym miejscu.
+\item[\textbf{HU-PAS-08}] Jako pasażer chcę przeglądać i zarządzać swoimi rezerwacjami, aby kontrolować ich status.
+\item[\textbf{HU-PAS-09}] Jako pasażer chcę wykonać odprawę online, aby ograniczyć czas obsługi na lotnisku.
+\item[\textbf{HU-PAS-10}] Jako pasażer chcę pobrać kartę pokładową, aby przedstawić ją podczas wejścia na pokład.
+\item[\textbf{HU-PAS-11}] Jako pasażer chcę złożyć reklamację dotyczącą usług lotniska lub obsługi rezerwacji, aby zgłosić problem i uzyskać odpowiedź.
+\end{description}
+\section{Pracownik odprawy}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-ODP-01}] Jako pracownik odprawy chcę zalogować się do systemu, aby korzystać z funkcji stanowiska odprawy.
+\item[\textbf{HU-ODP-02}] Jako pracownik odprawy chcę wyszukiwać rezerwacje pasażerów, aby szybko odnaleźć ich dane.
+\item[\textbf{HU-ODP-03}] Jako pracownik odprawy chcę weryfikować dane pasażera, aby potwierdzić jego uprawnienie do odprawy.
+\item[\textbf{HU-ODP-04}] Jako pracownik odprawy chcę wykonywać odprawę stanowiskową, aby obsługiwać pasażerów, którzy nie odprawili się online.
+\item[\textbf{HU-ODP-05}] Jako pracownik odprawy chcę rejestrować bagaż pasażera, aby przekazać go do dalszej obsługi.
+\item[\textbf{HU-ODP-06}] Jako pracownik odprawy chcę drukować etykiety bagażowe, aby umożliwić identyfikację bagażu.
+\item[\textbf{HU-ODP-07}] Jako pracownik odprawy chcę sprawdzać przydzielone miejsce pasażera, aby potwierdzić dane podróży.
+\item[\textbf{HU-ODP-08}] Jako pracownik odprawy chcę generować kartę pokładową, aby przekazać ją pasażerowi.
+\item[\textbf{HU-ODP-09}] Jako pracownik odprawy chcę sprawdzać status lotu, aby informować pasażerów o zmianach.
+\item[\textbf{HU-ODP-10}] Jako pracownik odprawy chcę rejestrować problemy związane z bagażem, aby umożliwić ich dalszą obsługę.
+\end{description}
+\section{Pracownik obsługi naziemnej}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-NAZ-01}] Jako pracownik obsługi naziemnej chcę zalogować się do systemu, aby uzyskać dostęp do przydzielonych zadań.
+\item[\textbf{HU-NAZ-02}] Jako pracownik obsługi naziemnej chcę przeglądać listę przydzielonych zadań, aby znać zakres swoich obowiązków.
+\item[\textbf{HU-NAZ-03}] Jako pracownik obsługi naziemnej chcę aktualizować status wykonywanego zadania, aby informować o postępie prac.
+\item[\textbf{HU-NAZ-04}] Jako pracownik obsługi naziemnej chcę przeglądać harmonogram przylotów i odlotów, aby planować czynności operacyjne.
+\item[\textbf{HU-NAZ-05}] Jako pracownik obsługi naziemnej chcę otrzymywać informacje o zmianach w harmonogramie, aby dostosować swoją pracę.
+\item[\textbf{HU-NAZ-06}] Jako pracownik obsługi naziemnej chcę rejestrować załadunek bagażu, aby potwierdzić jego umieszczenie w samolocie.
+\item[\textbf{HU-NAZ-07}] Jako pracownik obsługi naziemnej chcę rejestrować rozładunek bagażu, aby aktualizować jego status.
+\item[\textbf{HU-NAZ-08}] Jako pracownik obsługi naziemnej chcę sprawdzać informacje o samolocie, aby przygotować go do obsługi.
+\item[\textbf{HU-NAZ-09}] Jako pracownik obsługi naziemnej chcę zgłaszać problemy podczas realizacji zadań, aby umożliwić ich rozwiązanie.
+\item[\textbf{HU-NAZ-10}] Jako pracownik obsługi naziemnej chcę potwierdzać zakończenie obsługi samolotu, aby poinformować inne działy o gotowości operacyjnej.
+\end{description}
+\section{Kontroler ruchu lotniczego}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-KON-01}] Jako kontroler ruchu lotniczego chcę zalogować się do systemu, aby uzyskać dostęp do informacji operacyjnych.
+\item[\textbf{HU-KON-02}] Jako kontroler ruchu lotniczego chcę przeglądać harmonogram lotów, aby monitorować zaplanowane operacje.
+\item[\textbf{HU-KON-03}] Jako kontroler ruchu lotniczego chcę dodawać nowe loty, aby aktualizować plan operacyjny lotniska.
+\item[\textbf{HU-KON-04}] Jako kontroler ruchu lotniczego chcę edytować informacje o lotach, aby uwzględniać zmiany w rozkładzie.
+\item[\textbf{HU-KON-05}] Jako kontroler ruchu lotniczego chcę przypisywać samoloty do lotów, aby zapewnić prawidłowe wykorzystanie floty.
+\item[\textbf{HU-KON-06}] Jako kontroler ruchu lotniczego chcę aktualizować status lotu, aby inne działy miały dostęp do aktualnych informacji.
+\item[\textbf{HU-KON-07}] Jako kontroler ruchu lotniczego chcę sprawdzać opóźnienia lotów, aby reagować na zmiany operacyjne.
+\item[\textbf{HU-KON-08}] Jako kontroler ruchu lotniczego chcę sprawdzać dostępność zasobów lotniska, aby unikać konfliktów w harmonogramie.
+\item[\textbf{HU-KON-09}] Jako kontroler ruchu lotniczego chcę otrzymywać informacje o konfliktach przypisania zasobów, aby móc je rozwiązać.
+\item[\textbf{HU-KON-10}] Jako kontroler ruchu lotniczego chcę przeglądać historię zmian lotów, aby analizować przebieg operacji.
+\end{description}
+\section{Pracownik terminala}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-TER-01}] Jako pracownik terminala chcę zalogować się do systemu, aby korzystać z modułu zarządzania terminalem.
+\item[\textbf{HU-TER-02}] Jako pracownik terminala chcę przeglądać dostępne bramki, aby sprawdzić ich aktualny status.
+\item[\textbf{HU-TER-03}] Jako pracownik terminala chcę przypisywać bramki do lotów, aby organizować wejście pasażerów na pokład.
+\item[\textbf{HU-TER-04}] Jako pracownik terminala chcę zmieniać status bramek, aby informować o ich dostępności.
+\item[\textbf{HU-TER-05}] Jako pracownik terminala chcę zarządzać stanowiskami odprawy, aby zapewnić ich właściwe wykorzystanie.
+\item[\textbf{HU-TER-06}] Jako pracownik terminala chcę przypisywać stanowiska odprawy do lotów, aby usprawnić obsługę pasażerów.
+\item[\textbf{HU-TER-07}] Jako pracownik terminala chcę monitorować przepływ pasażerów, aby zapobiegać przeciążeniu obszarów terminala.
+\item[\textbf{HU-TER-08}] Jako pracownik terminala chcę aktualizować informacje o rozpoczęciu boardingu, aby udostępniać aktualne informacje.
+\item[\textbf{HU-TER-09}] Jako pracownik terminala chcę monitorować wykorzystanie zasobów terminala, aby wykrywać problemy organizacyjne.
+\item[\textbf{HU-TER-10}] Jako pracownik terminala chcę otrzymywać powiadomienia o zmianach przydziału bramek, aby odpowiednio reagować.
+\end{description}
+\section{Pracownik techniczny}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-TEC-01}] Jako pracownik techniczny chcę zalogować się do systemu, aby uzyskać dostęp do informacji technicznych.
+\item[\textbf{HU-TEC-02}] Jako pracownik techniczny chcę przeglądać listę urządzeń i zasobów, aby monitorować ich stan.
+\item[\textbf{HU-TEC-03}] Jako pracownik techniczny chcę rejestrować usterki, aby dokumentować problemy techniczne.
+\item[\textbf{HU-TEC-04}] Jako pracownik techniczny chcę aktualizować status usterek, aby informować o postępie napraw.
+\item[\textbf{HU-TEC-05}] Jako pracownik techniczny chcę otrzymywać zgłoszenia awarii, aby szybko podejmować działania.
+\item[\textbf{HU-TEC-06}] Jako pracownik techniczny chcę planować przeglądy techniczne, aby utrzymywać urządzenia w odpowiednim stanie.
+\item[\textbf{HU-TEC-07}] Jako pracownik techniczny chcę rejestrować wykonane przeglądy, aby zachować historię konserwacji.
+\item[\textbf{HU-TEC-08}] Jako pracownik techniczny chcę zarządzać informacjami o wyposażeniu, aby kontrolować stan zasobów.
+\item[\textbf{HU-TEC-09}] Jako pracownik techniczny chcę oznaczać urządzenia jako niedostępne, aby zapobiegać ich wykorzystaniu podczas awarii.
+\item[\textbf{HU-TEC-10}] Jako pracownik techniczny chcę generować zestawienia usterek, aby analizować powtarzające się problemy.
+\end{description}
+\section{Pracownik bezpieczeństwa}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-BEZ-01}] Jako pracownik bezpieczeństwa chcę zalogować się do systemu, aby uzyskać dostęp do modułu bezpieczeństwa.
+\item[\textbf{HU-BEZ-02}] Jako pracownik bezpieczeństwa chcę przeglądać rejestrowane zdarzenia, aby monitorować sytuację na lotnisku.
+\item[\textbf{HU-BEZ-03}] Jako pracownik bezpieczeństwa chcę rejestrować incydenty, aby dokumentować niebezpieczne sytuacje.
+\item[\textbf{HU-BEZ-04}] Jako pracownik bezpieczeństwa chcę przypisywać kategorię do incydentu, aby określić jego rodzaj i ważność.
+\item[\textbf{HU-BEZ-05}] Jako pracownik bezpieczeństwa chcę aktualizować status incydentu, aby informować o przebiegu jego obsługi.
+\item[\textbf{HU-BEZ-06}] Jako pracownik bezpieczeństwa chcę przypisywać incydenty do odpowiednich pracowników, aby zapewnić ich obsługę.
+\item[\textbf{HU-BEZ-07}] Jako pracownik bezpieczeństwa chcę przeglądać historię incydentów, aby analizować wcześniejsze zdarzenia.
+\item[\textbf{HU-BEZ-08}] Jako pracownik bezpieczeństwa chcę otrzymywać powiadomienia o nowych incydentach, aby szybko reagować.
+\item[\textbf{HU-BEZ-09}] Jako pracownik bezpieczeństwa chcę generować raporty dotyczące incydentów, aby analizować poziom bezpieczeństwa.
+\item[\textbf{HU-BEZ-10}] Jako pracownik bezpieczeństwa chcę dokumentować działania podjęte w związku z incydentem, aby zachować historię jego obsługi.
+\end{description}
+\section{Pracownik administracji}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-ADM-01}] Jako pracownik administracji chcę zalogować się do systemu, aby korzystać z funkcji administracyjnych.
+\item[\textbf{HU-ADM-02}] Jako pracownik administracji chcę przeglądać dane operacyjne lotniska, aby kontrolować przebieg jego funkcjonowania.
+\item[\textbf{HU-ADM-03}] Jako pracownik administracji chcę generować raporty dotyczące lotów, aby analizować działalność lotniska.
+\item[\textbf{HU-ADM-04}] Jako pracownik administracji chcę przeglądać zestawienia rezerwacji, aby monitorować zainteresowanie połączeniami.
+\item[\textbf{HU-ADM-05}] Jako pracownik administracji chcę analizować informacje o płatnościach, aby kontrolować rozliczenia.
+\item[\textbf{HU-ADM-06}] Jako pracownik administracji chcę przeglądać reklamacje pasażerów, aby kontrolować proces ich obsługi.
+\item[\textbf{HU-ADM-07}] Jako pracownik administracji chcę aktualizować status reklamacji, aby informować o postępie jej rozpatrywania.
+\item[\textbf{HU-ADM-08}] Jako pracownik administracji chcę zarządzać danymi personelu, aby utrzymywać aktualną ewidencję pracowników.
+\item[\textbf{HU-ADM-09}] Jako pracownik administracji chcę przeglądać zestawienia zadań pracowników, aby kontrolować ich realizację.
+\item[\textbf{HU-ADM-10}] Jako pracownik administracji chcę eksportować raporty, aby wykorzystywać dane poza systemem.
+\end{description}
+\section{Administrator systemu}
+\begin{description}[leftmargin=3.15cm,labelwidth=2.95cm,align=left,itemsep=0.25em]
+\item[\textbf{HU-SYS-01}] Jako administrator systemu chcę zalogować się do panelu administracyjnego, aby zarządzać systemem.
+\item[\textbf{HU-SYS-02}] Jako administrator systemu chcę tworzyć konta użytkowników, aby umożliwiać im korzystanie z systemu.
+\item[\textbf{HU-SYS-03}] Jako administrator systemu chcę edytować dane użytkowników, aby utrzymywać aktualność informacji.
+\item[\textbf{HU-SYS-04}] Jako administrator systemu chcę dezaktywować konta, aby blokować dostęp osobom nieuprawnionym.
+\item[\textbf{HU-SYS-05}] Jako administrator systemu chcę przypisywać role użytkownikom, aby określać zakres ich uprawnień.
+\item[\textbf{HU-SYS-06}] Jako administrator systemu chcę modyfikować uprawnienia, aby dostosowywać dostęp do funkcji systemu.
+\item[\textbf{HU-SYS-07}] Jako administrator systemu chcę przeglądać dzienniki zdarzeń, aby kontrolować aktywność użytkowników.
+\item[\textbf{HU-SYS-08}] Jako administrator systemu chcę monitorować błędy systemowe, aby identyfikować problemy techniczne.
+\item[\textbf{HU-SYS-09}] Jako administrator systemu chcę konfigurować parametry systemu, aby dostosowywać jego działanie.
+\item[\textbf{HU-SYS-10}] Jako administrator systemu chcę monitorować stan usług systemowych, aby wykrywać problemy z ich dostępnością.
+\end{description}
+\section{Katalog przypadków użycia}
+Oznaczenia UC01--UC40 odpowiadają przypadkom na \href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Kaletka_Szymon/Roboczy/Laboratorium1/diagram_przypadk%C3%B3w_u%C5%BCycia.png}{diagramie przypadków użycia}. Tabela wskazuje historie korzystające z danego przebiegu. Jedna historia może opisywać tylko jego fragment, np. odczyt statusu lotu. Dodatkowe oznaczenia S pochodzą z Laboratorium 3. Pełny przebieg każdej historii można odnaleźć w aneksie według jej identyfikatora HU.
+\begin{longtable}{|P{1.35cm}|P{5.4cm}|P{8.0cm}|}
+\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Przypadek użycia lub scenariusz} & \textbf{Historie użytkowników}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Przypadek użycia lub scenariusz} & \textbf{Historie użytkowników}\\\hline
+\endhead
+UC01 & Rejestracja pasażera & HU-PAS-01\\\hline
+UC02 & Logowanie i wylogowanie & HU-PAS-02, HU-ODP-01, HU-NAZ-01, HU-KON-01, HU-TER-01, HU-TEC-01, HU-BEZ-01, HU-ADM-01, HU-SYS-01\\\hline
+UC03 & Zarządzanie kontami oraz rolami & HU-SYS-02, HU-SYS-03, HU-SYS-04, HU-SYS-05, HU-SYS-06\\\hline
+UC04 & Konfiguracja systemu & HU-SYS-09\\\hline
+UC05 & Przeglądanie dziennika zdarzeń & HU-SYS-07, HU-SYS-08\\\hline
+UC06 & Wyszukiwanie lotów i przeglądanie szczegółów & HU-PAS-03, HU-PAS-04\\\hline
+UC07 & Utworzenie rezerwacji & HU-PAS-05\\\hline
+UC08 & Przeglądanie i anulowanie rezerwacji & HU-PAS-08\\\hline
+UC09 & Wybór miejsca & HU-PAS-07\\\hline
+UC10 & Obsługa płatności & HU-PAS-06\\\hline
+UC11 & Odprawa online & HU-PAS-09\\\hline
+UC12 & Pobranie karty pokładowej & HU-PAS-10\\\hline
+UC13 & Zamawianie usług dodatkowych i zgłaszanie bagażu & Przebieg opisany bezpośrednio w SRS.\\\hline
+UC14 & Wyszukanie rezerwacji & HU-ODP-02\\\hline
+UC15 & Weryfikacja danych pasażera & HU-ODP-03\\\hline
+UC16 & Odprawa stanowiskowa & HU-ODP-04, HU-ODP-07, HU-ODP-08\\\hline
+UC17 & Rejestracja bagażu i druk etykiety & HU-ODP-05, HU-ODP-06\\\hline
+UC18 & Weryfikacja wejścia na pokład & Przebieg opisany bezpośrednio w SRS.\\\hline
+UC19 & Obsługa zagubionego bagażu & HU-ODP-10\\\hline
+UC20 & Przeglądanie harmonogramu lotów & HU-ODP-09, HU-NAZ-04, HU-KON-02, HU-KON-07\\\hline
+UC21 & Zarządzanie danymi i statusem lotu & HU-KON-03, HU-KON-04, HU-KON-06\\\hline
+UC22 & Przydzielanie zasobów lotniczych & HU-KON-05\\\hline
+UC23 & Wykrywanie konfliktów operacyjnych & HU-KON-08, HU-KON-09\\\hline
+UC24 & Zarządzanie bramkami i stanowiskami odprawy & HU-TER-02, HU-TER-03, HU-TER-04, HU-TER-05, HU-TER-06, HU-TER-09\\\hline
+UC25 & Monitorowanie przepływu pasażerów & HU-TER-07\\\hline
+UC26 & Obsługa samolotu po lądowaniu & HU-NAZ-08\\\hline
+UC27 & Przygotowanie samolotu do kolejnego lotu & HU-NAZ-10\\\hline
+UC28 & Rejestrowanie załadunku i rozładunku bagażu & HU-NAZ-06, HU-NAZ-07\\\hline
+UC29 & Obsługa zgłoszeń technicznych & HU-TEC-03, HU-TEC-04, HU-TEC-09\\\hline
+UC30 & Przeglądy i ewidencja wyposażenia & HU-TEC-02, HU-TEC-06, HU-TEC-07, HU-TEC-08\\\hline
+UC31 & Rejestrowanie i obsługa incydentów & HU-BEZ-02, HU-BEZ-03, HU-BEZ-04, HU-BEZ-05, HU-BEZ-06, HU-BEZ-07, HU-BEZ-10\\\hline
+UC32 & Zarządzanie personelem & HU-ADM-08\\\hline
+UC33 & Generowanie i eksport raportów & HU-TEC-10, HU-BEZ-09, HU-ADM-02, HU-ADM-03, HU-ADM-04, HU-ADM-10\\\hline
+UC34 & Analiza finansów i rozliczeń & HU-ADM-05\\\hline
+UC35 & Przekazanie powiadomienia & Przebieg opisany bezpośrednio w SRS.\\\hline
+UC36 & Złożenie reklamacji & HU-PAS-11\\\hline
+UC37 & Przeglądanie powiadomień & Przebieg opisany bezpośrednio w SRS.\\\hline
+UC38 & Przeglądanie i realizacja zadań & HU-NAZ-02, HU-NAZ-03, HU-NAZ-09\\\hline
+UC39 & Przydzielanie zadań pracownikom & HU-ADM-09\\\hline
+UC40 & Obsługa reklamacji & HU-ADM-06, HU-ADM-07\\\hline
+S05 & Monitorowanie stanu usług & HU-SYS-10\\\hline
+S06 & Historia zmian lotu & HU-KON-10\\\hline
+S07 & Rozpoczęcie boardingu & HU-TER-08\\\hline
+S10 & Odbiór zmian operacyjnych & HU-NAZ-05, HU-TER-10, HU-TEC-05, HU-BEZ-08\\\hline
+\end{longtable}
+
+\chapter{Diagram przypadków użycia UML}
+Diagram obejmuje 40 przypadków użycia, dziewięć ról i dwa systemy zewnętrzne. Dla czytelności podzielono go na sześć widoków według obszarów systemu (rysunki \ref{fig:uc-konta}--\ref{fig:uc-komunikacja}). Razem zawierają wszystkie powiązania z \href{https://github.com/SzymekK-lab/Airport-/blob/main/ISI_26-27_20_Lotnisko_Kaletka_Szymon/Roboczy/Laboratorium1/diagram_przypadk\%C3\%B3w_u\%C5\%BCycia.png}{diagramu zbiorczego}.
+
+Linia ciągła łączy aktora z przypadkiem użycia. Relacja \textit{include} oznacza czynność wykonywaną zawsze, a \textit{extend} czynność dodatkową, zależną od sytuacji.
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-konta.pdf}
+\caption{Przypadki użycia -- Konta i dostęp}\label{fig:uc-konta}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-rezerwacje.pdf}
+\caption{Przypadki użycia -- Rezerwacje i obsługa pasażera}\label{fig:uc-rezerwacje}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-odprawa.pdf}
+\caption{Przypadki użycia -- Odprawa i bagaż}\label{fig:uc-odprawa}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-operacje.pdf}
+\caption{Przypadki użycia -- Operacje lotnicze i terminal}\label{fig:uc-operacje}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-utrzymanie.pdf}
+\caption{Przypadki użycia -- Utrzymanie, bezpieczeństwo i administracja}\label{fig:uc-utrzymanie}
+\end{figure}
+\begin{figure}[H]\centering
+\includegraphics[width=\linewidth,height=.80\textheight,keepaspectratio]{diagramy/uc-komunikacja.pdf}
+\caption{Przypadki użycia -- Powiadomienia i rozszerzane przypadki}\label{fig:uc-komunikacja}
+\end{figure}
+
+\chapter{Wymagania funkcjonalne}
+Wymagania funkcjonalne określają konkretne usługi i operacje, które system musi realizować. W tym dokumencie wymagania zbiorcze mają dwucyfrowe oznaczenia WF-01--WF-13. Laboratorium 2 opisuje je na poziomie szczegółowym pod identyfikatorami WF-001--WF-063. Numery porządkowe w obu zbiorach są niezależne. Każde wymaganie zbiorcze otrzymało identyfikator WF, wskazanie aktorów oraz odwołania do historii użytkowników stanowiących jego źródło.
+\begin{longtable}{|P{1.25cm}|P{2.6cm}|P{6.0cm}|P{2.3cm}|P{2.6cm}|}\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis wymagania} & \textbf{Aktorzy} & \textbf{Źródło (HU)}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Nazwa} & \textbf{Opis wymagania} & \textbf{Aktorzy} & \textbf{Źródło (HU)}\\\hline
+\endhead
+WF-01 & Rejestracja i logowanie & System musi umożliwiać rejestrację pasażera oraz uwierzytelnianie użytkowników i udostępniać funkcje zgodne z przypisaną rolą. & Pasażer, wszyscy pracownicy & HU-PAS-01, HU-PAS-02 oraz historie logowania ośmiu ról pracowniczych\\\hline
+WF-02 & Wyszukiwanie i prezentacja lotów & System musi umożliwiać wyszukiwanie lotów według lotniska wylotu, lotniska docelowego i daty oraz prezentować szczegóły i aktualny status lotu. & Pasażer, pracownik odprawy, kontroler ruchu lotniczego & HU-PAS-03, HU-PAS-04, HU-ODP-09, HU-KON-02\\\hline
+WF-03 & Tworzenie i obsługa rezerwacji & System musi umożliwiać pasażerowi utworzenie rezerwacji na wybrany lot, przeglądanie jej szczegółów oraz anulowanie jej zgodnie z obowiązującymi zasadami. & Pasażer, uprawniony pracownik & HU-PAS-05, HU-PAS-08\\\hline
+WF-04 & Obsługa płatności & System inicjuje symulowaną płatność za PNR i zapisuje wynik. Dopiero zaksięgowanie płatności potwierdza rezerwację i powoduje wystawienie biletów jej uczestnikom. & Pasażer, zewnętrzny system płatności & HU-PAS-06\\\hline
+WF-05 & Wybór miejsca & System musi prezentować dostępne miejsca w samolocie i uniemożliwiać przypisanie miejsca, które przydzielono już na tym samym locie. & Pasażer & HU-PAS-07\\\hline
+WF-06 & Odprawa i karta pokładowa & System musi umożliwiać odprawę online i stanowiskową oraz generować i udostępniać kartę pokładową po poprawnym zakończeniu odprawy. & Pasażer, pracownik odprawy & HU-PAS-09, HU-PAS-10, HU-ODP-03, HU-ODP-04, HU-ODP-08\\\hline
+WF-07 & Rejestrowanie i monitorowanie bagażu & System musi umożliwiać rejestrowanie bagażu, drukowanie etykiet oraz aktualizowanie statusu bagażu podczas załadunku i rozładunku. & Pasażer, pracownik odprawy, pracownik obsługi naziemnej & HU-ODP-05, HU-ODP-06, HU-ODP-10, HU-NAZ-06, HU-NAZ-07\\\hline
+WF-08 & Zarządzanie lotami i statusem operacji & System musi umożliwiać uprawnionym pracownikom dodawanie i edytowanie lotów, przypisywanie samolotów oraz aktualizowanie statusów operacyjnych. & Kontroler ruchu lotniczego & HU-KON-03, HU-KON-04, HU-KON-05, HU-KON-06\\\hline
+WF-09 & Zarządzanie zasobami terminala & System musi umożliwiać przeglądanie dostępności, przypisywanie i aktualizowanie statusu bramek oraz stanowisk odprawy. & Pracownik terminala & HU-TER-02, HU-TER-03, HU-TER-04, HU-TER-05, HU-TER-06\\\hline
+WF-10 & Obsługa zadań naziemnych i technicznych & System musi umożliwiać przydzielanie i aktualizowanie zadań operacyjnych, rejestrowanie usterek oraz dokumentowanie przeglądów technicznych. & Pracownik obsługi naziemnej, pracownik techniczny & HU-NAZ-02, HU-NAZ-03, HU-NAZ-09, HU-NAZ-10, HU-TEC-03, HU-TEC-04, HU-TEC-06, HU-TEC-07\\\hline
+WF-11 & Obsługa incydentów bezpieczeństwa & System musi umożliwiać rejestrowanie incydentów, przypisywanie kategorii i osób odpowiedzialnych, aktualizowanie statusów oraz przeglądanie historii obsługi. & Pracownik bezpieczeństwa & HU-BEZ-02, HU-BEZ-03, HU-BEZ-04, HU-BEZ-05, HU-BEZ-06, HU-BEZ-07, HU-BEZ-10\\\hline
+WF-12 & Raportowanie i administracja systemem & System musi umożliwiać generowanie raportów operacyjnych i administracyjnych oraz zarządzanie kontami, rolami i uprawnieniami użytkowników. & Pracownik administracji, administrator systemu & HU-ADM-03, HU-ADM-05, HU-ADM-10, HU-SYS-02, HU-SYS-03, HU-SYS-04, HU-SYS-05, HU-SYS-06, HU-SYS-07\\\hline
+WF-13 & Obsługa reklamacji & System musi umożliwiać pasażerowi złożenie reklamacji, a uprawnionemu pracownikowi administracji jej przeglądanie, rozpatrywanie i aktualizowanie statusu. & Pasażer, pracownik administracji & HU-PAS-11, HU-ADM-06, HU-ADM-07\\\hline
+\end{longtable}
+
+\chapter{Wymagania niefunkcjonalne}
+Wymagania niefunkcjonalne określają oczekiwane właściwości jakościowe systemu i warunki jego działania. Zostały podzielone na różne kategorie, tak aby obejmowały między innymi wydajność, bezpieczeństwo, niezawodność, użyteczność, kompatybilność oraz utrzymywalność.
+\begin{longtable}{|P{1.35cm}|P{2.7cm}|P{7.0cm}|P{4.0cm}|}\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Kategoria} & \textbf{Wymaganie} & \textbf{Sposób weryfikacji}\\\hline
+\endfirsthead
+\hline
+\rowcolor{lightblue}\textbf{ID} & \textbf{Kategoria} & \textbf{Wymaganie} & \textbf{Sposób weryfikacji}\\\hline
+\endhead
+WNF-01 & Wydajność & Przy obciążeniu do 100 jednoczesnych aktywnych sesji 95\% standardowych operacji odczytu powinno kończyć się w czasie nie dłuższym niż 2 sekundy. & Test obciążeniowy i pomiar czasu odpowiedzi dla reprezentatywnego zestawu operacji.\\\hline
+WNF-02 & Wydajność & 95\% operacji zapisu i aktualizacji danych powinno kończyć się w czasie do 3 sekund, z wyłączeniem czasu odpowiedzi systemów zewnętrznych. & Test wydajności operacji zapisu i aktualizacji.\\\hline
+WNF-03 & Bezpieczeństwo & Dostęp do funkcji chronionych musi wymagać uwierzytelnienia, a uprawnienia muszą być weryfikowane zgodnie z rolą użytkownika (RBAC). & Test prób dostępu dla wszystkich ról, w tym prób wykonania operacji niedozwolonych.\\\hline
+WNF-04 & Bezpieczeństwo & Hasła użytkowników muszą być przechowywane wyłącznie w postaci bezpiecznych skrótów z unikalną solą, z wykorzystaniem algorytmu przeznaczonego do haszowania haseł, np. Argon2id. & Kontrola sposobu przechowywania haseł i konfiguracji algorytmu.\\\hline
+WNF-05 & Bezpieczeństwo & Komunikacja pomiędzy przeglądarką użytkownika a serwerem musi być szyfrowana z wykorzystaniem HTTPS i TLS 1.2 lub nowszego. & Test konfiguracji protokołu TLS i certyfikatu serwera.\\\hline
+WNF-06 & Niezawodność i dostępność & System powinien zapewniać dostępność na poziomie co najmniej 99\% w miesięcznym okresie pomiarowym, z wyłączeniem zaplanowanych prac serwisowych. & Analiza danych z monitoringu dostępności za pełny miesiąc.\\\hline
+WNF-07 & Niezawodność i odtwarzanie & System musi wykonywać kopię zapasową bazy danych co najmniej raz na 24 godziny i umożliwiać odtworzenie danych w czasie do 4 godzin. & Kontrola harmonogramu kopii i test odtworzenia środowiska.\\\hline
+WNF-08 & Użyteczność & Interfejs użytkownika musi być spójny i czytelny, a najważniejsze operacje właściwe dla danej roli powinny być dostępne bez konieczności przechodzenia przez więcej niż 5 kolejnych ekranów. & Test użyteczności z przedstawicielami wybranych ról.\\\hline
+WNF-09 & Kompatybilność & Interfejs systemu powinien działać poprawnie w aktualnych, stabilnych wersjach przeglądarek Chrome, Firefox i Edge. & Testy funkcjonalne i wizualne w wymienionych przeglądarkach.\\\hline
+WNF-10 & Utrzymywalność i skalowalność & System powinien mieć modułową strukturę, umożliwiającą rozwijanie i testowanie poszczególnych obszarów bez konieczności przebudowy całego rozwiązania. & Przegląd architektury oraz test wprowadzenia zmiany w wybranym module.\\\hline
+\end{longtable}
+
+\chapter*{Podsumowanie}
+\addcontentsline{toc}{chapter}{Podsumowanie}
+W ramach Laboratorium 1 określono cel i przeznaczenie Zintegrowanego Systemu Obsługi Lotniska, zidentyfikowano dziewięć ról użytkowników, opracowano 91 historii użytkowników, 13 wymagań funkcjonalnych oraz 10 wymagań niefunkcjonalnych obejmujących różne kategorie jakościowe. Wymagania funkcjonalne powiązano z historiami użytkowników za pomocą identyfikatorów HU, co ułatwia sprawdzenie, z jakich potrzeb wynikają funkcje systemu. Diagram przypadków użycia przedstawiono w rozdziale 4. Laboratorium 2 rozwija te potrzeby w wymagania SRS, a \href{https://github.com/SzymekK-lab/Airport-/tree/main/ISI_26-27_20_Lotnisko_Kaletka_Szymon/Roboczy/Laboratorium3/Opracowanie}{Laboratorium 3} pokazuje odpowiadające im klasy, dane i przebiegi.
+\end{document}

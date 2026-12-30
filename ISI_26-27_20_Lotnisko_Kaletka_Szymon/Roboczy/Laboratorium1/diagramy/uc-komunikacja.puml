@@ -1,0 +1,37 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 40
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam rectangle {
+  BorderColor #355070
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+actor "Zewnętrzny system\npowiadomień" as Notification
+rectangle "Zintegrowany System Obsługi Lotniska" {
+package "Komunikacja" {
+usecase "UC35\nPrzekazanie powiadomienia" as UC35
+}
+package "Operacje lotnicze i terminal" {
+usecase "UC21\nZarządzanie danymi i statusem lotu" as UC21
+}
+package "Rezerwacje i obsługa pasażera" {
+usecase "UC08\nPrzeglądanie i anulowanie\nrezerwacji" as UC08
+usecase "UC11\nOdprawa online" as UC11
+}
+}
+UC35 -- Notification
+UC35 .> UC21 : <<extend>>
+UC35 .> UC08 : <<extend>>
+UC35 .> UC11 : <<extend>>
+@enduml

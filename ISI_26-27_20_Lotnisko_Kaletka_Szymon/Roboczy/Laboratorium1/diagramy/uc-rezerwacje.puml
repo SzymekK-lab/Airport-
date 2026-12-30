@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 14
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam rectangle {
+  BorderColor #355070
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+actor "Pasażer" as Passenger
+actor "Zewnętrzny system\npłatności" as Payment
+rectangle "Zintegrowany System Obsługi Lotniska" {
+package "Rezerwacje i obsługa pasażera" {
+usecase "UC06\nWyszukiwanie lotów\ni przeglądanie szczegółów" as UC06
+usecase "UC07\nUtworzenie rezerwacji" as UC07
+usecase "UC08\nPrzeglądanie i anulowanie\nrezerwacji" as UC08
+usecase "UC09\nWybór miejsca" as UC09
+usecase "UC10\nObsługa płatności" as UC10
+usecase "UC11\nOdprawa online" as UC11
+usecase "UC12\nPobranie karty pokładowej" as UC12
+usecase "UC13\nZamawianie usług dodatkowych\ni zgłaszanie bagażu" as UC13
+usecase "UC36\nZłożenie reklamacji" as UC36
+usecase "UC37\nPrzeglądanie powiadomień" as UC37
+}
+}
+Passenger -- UC06
+Passenger -- UC07
+Passenger -- UC08
+Passenger -- UC09
+Passenger -- UC10
+Passenger -- UC11
+Passenger -- UC12
+Passenger -- UC13
+Passenger -- UC36
+Passenger -- UC37
+UC10 -- Payment
+@enduml

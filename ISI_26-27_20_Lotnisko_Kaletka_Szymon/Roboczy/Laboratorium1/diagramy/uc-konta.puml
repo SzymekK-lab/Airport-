@@ -1,0 +1,51 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 14
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam rectangle {
+  BorderColor #355070
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+actor "Pasażer" as Passenger
+actor "Pracownik odprawy" as Checkin
+actor "Pracownik obsługi\nnaziemnej" as Ground
+actor "Kontroler ruchu\nlotniczego" as ATC
+actor "Pracownik terminala" as Terminal
+actor "Pracownik techniczny" as Tech
+actor "Pracownik\nbezpieczeństwa" as Security
+actor "Pracownik\nadministracji" as Admin
+actor "Administrator\nsystemu" as SysAdmin
+rectangle "Zintegrowany System Obsługi Lotniska" {
+package "Konta i dostęp" {
+usecase "UC01\nRejestracja pasażera" as UC01
+usecase "UC02\nLogowanie i wylogowanie" as UC02
+usecase "UC03\nZarządzanie kontami\noraz rolami" as UC03
+usecase "UC04\nKonfiguracja systemu" as UC04
+usecase "UC05\nPrzeglądanie dziennika zdarzeń" as UC05
+}
+}
+Passenger -- UC01
+Passenger -- UC02
+Checkin -- UC02
+Ground -- UC02
+ATC -- UC02
+Terminal -- UC02
+Tech -- UC02
+Security -- UC02
+Admin -- UC02
+SysAdmin -- UC02
+SysAdmin -- UC03
+SysAdmin -- UC04
+SysAdmin -- UC05
+@enduml

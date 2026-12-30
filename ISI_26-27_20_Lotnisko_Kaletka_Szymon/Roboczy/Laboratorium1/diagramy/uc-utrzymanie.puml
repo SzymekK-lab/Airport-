@@ -1,0 +1,47 @@
+@startuml
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam actorStyle awesome
+skinparam defaultFontName DejaVu Sans
+skinparam nodesep 14
+skinparam usecase {
+  BackgroundColor #F4F7FB
+  BorderColor #355070
+  ArrowColor #52677D
+}
+skinparam rectangle {
+  BorderColor #355070
+}
+skinparam package {
+  BorderColor #8A9BAE
+  FontStyle bold
+}
+actor "Pracownik techniczny" as Tech
+actor "Pracownik\nbezpieczeństwa" as Security
+actor "Pracownik\nadministracji" as Admin
+rectangle "Zintegrowany System Obsługi Lotniska" {
+package "Utrzymanie i bezpieczeństwo" {
+usecase "UC29\nObsługa zgłoszeń technicznych" as UC29
+usecase "UC30\nPrzeglądy i ewidencja wyposażenia" as UC30
+usecase "UC31\nRejestrowanie i obsługa incydentów" as UC31
+}
+package "Administracja i raportowanie" {
+usecase "UC32\nZarządzanie personelem" as UC32
+usecase "UC33\nGenerowanie i eksport raportów" as UC33
+usecase "UC34\nAnaliza finansów i rozliczeń" as UC34
+usecase "UC39\nPrzydzielanie zadań pracownikom" as UC39
+usecase "UC40\nObsługa reklamacji" as UC40
+}
+}
+Tech -- UC29
+Tech -- UC30
+Tech -- UC33
+Security -- UC31
+Security -- UC33
+Admin -- UC32
+Admin -- UC33
+Admin -- UC34
+Admin -- UC39
+Admin -- UC40
+@enduml
