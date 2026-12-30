@@ -1,5 +1,6 @@
 import type { ModuleDefinition } from '../../shared/module'
-import { Page } from '../../shared/ui'
+import { DashboardPage } from './DashboardPage'
+import { ReportsPage } from './ReportsPage'
 
 export default {
   id: 'dashboard',
@@ -8,8 +9,14 @@ export default {
     {
       path: '/panel',
       label: 'Panel dyrektora',
-      element: <Page title="Panel dyrektora">Tu powstaną wskaźniki i raporty z modułów.</Page>,
+      element: <DashboardPage />,
       roles: ['DIRECTOR', 'ADMINISTRATION'],
+    },
+    {
+      path: '/panel/raporty',
+      label: 'Raporty',
+      element: <ReportsPage />,
+      roles: ['DIRECTOR', 'ADMINISTRATION', 'TECHNICIAN', 'SECURITY_OFFICER'],
     },
   ],
 } satisfies ModuleDefinition
