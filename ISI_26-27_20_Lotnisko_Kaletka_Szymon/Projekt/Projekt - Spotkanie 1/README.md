@@ -4,4 +4,4 @@
 
 Element studium wykonalności ZSOL: warianty, architektura, dobór technologii, zasoby, ryzyka i decyzje do zatwierdzenia przez zespół.
 
-[Wymagania SRS](../../Roboczy/Laboratorium2/README.md) · [WBS](../../Roboczy/LaboratoriumWBS/README.md)
+[Wymagania SRS](../../Roboczy/Laboratorium2/README.md) · [WBS](../../Roboczy/Laboratorium4/README.md)
