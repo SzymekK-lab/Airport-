@@ -12,6 +12,22 @@
 
 ---
 
+## Uruchomienie aplikacji
+
+Wymagane: Git, Docker, Java 21 i Node.js 22.22 lub nowszy z linii 22.
+
+```bash
+docker compose up -d --wait db          # baza PostgreSQL
+cd backend && ./mvnw spring-boot:run    # http://localhost:8080/swagger-ui.html
+cd frontend && npm ci && npm run dev    # w drugim terminalu, http://localhost:5173
+```
+
+Zaloguj się jako `atc@zsol.test` z hasłem `Demo1234!` i otwórz ekran „Lotniska”. To wzór, na którym opiera się każdy moduł.
+
+Dokumentacja dla zespołu: [zasady współpracy](docs/ZASADY-WSPOLPRACY.md) · [kontrakty między modułami](docs/KONTRAKTY.md) · [słownik danych](docs/SLOWNIK-DANYCH.md)
+
+---
+
 ## 1. Opis projektu
 
 **Airport Management System** to rozbudowany system informatyczny przeznaczony do kompleksowego zarządzania portem lotniczym. Projekt zakłada stworzenie zintegrowanego środowiska, które umożliwi obsługę pasażerów, zarządzanie operacjami lotniczymi oraz koordynowanie pracy wszystkich najważniejszych działów lotniska.
