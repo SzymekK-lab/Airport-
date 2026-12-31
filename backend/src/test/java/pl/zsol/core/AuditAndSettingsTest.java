@@ -93,4 +93,29 @@ class AuditAndSettingsTest extends IntegrationTest {
                                 {"value":"enabled"}"""))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void invalidSettingKeysAreRejectedWithBadRequest() throws Exception {
+        mvc.perform(put("/api/v1/settings/   ")
+                        .with(as(Role.SYSTEM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"value":"enabled"}"""))
+                .andExpect(status().isBadRequest());
+
+        String tooLongKey = "core." + "a".repeat(96);
+        mvc.perform(put("/api/v1/settings/{key}", tooLongKey)
+                        .with(as(Role.SYSTEM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"value":"enabled"}"""))
+                .andExpect(status().isBadRequest());
+
+        mvc.perform(put("/api/v1/settings/core.Demo.Flag")
+                        .with(as(Role.SYSTEM_ADMIN))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {"value":"enabled"}"""))
+                .andExpect(status().isBadRequest());
+    }
 }

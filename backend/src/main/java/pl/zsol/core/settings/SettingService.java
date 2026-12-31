@@ -43,7 +43,7 @@ class SettingService implements SettingsApi {
         } else {
             setting.update(value, author.accountId(), changedAt);
         }
-        var saved = settings.save(setting);
+        var saved = settings.saveAndFlush(setting);
         audit.log(AuditApi.Level.INFO, author.accountId(), "core", "SETTING_CHANGED", saved.getId(),
                 "Zmieniono parametr " + key + ".");
         return SettingResponse.of(saved);
