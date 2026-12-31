@@ -9,6 +9,11 @@ spring:
     url: ${ZSOL_DB_URL:jdbc:postgresql://localhost:5432/zsol}
     username: ${ZSOL_DB_USER:zsol}
     password: ${ZSOL_DB_PASSWORD:zsol}
+    hikari:
+      # WNF-001: 100 aktywnych sesji. Wpis do dziennika zajmuje drugie połączenie obok operacji,
+      # więc pula musi być większa niż liczba wątków serwera. PostgreSQL przyjmuje domyślnie 100 połączeń.
+      maximum-pool-size: 50
+      minimum-idle: 10
   jpa:
     open-in-view: false
     hibernate:
@@ -22,6 +27,10 @@ spring:
     out-of-order: true
 server:
   forward-headers-strategy: framework
+  tomcat:
+    threads:
+      # Mniej niż maximum-pool-size, żeby żądania nie zablokowały się nawzajem w oczekiwaniu na połączenie
+      max: 40
 springdoc:
   # Ta sama nazwa DTO w dwóch modułach nie nadpisze się w OpenAPI
   use-fqn: true
