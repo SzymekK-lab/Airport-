@@ -1,0 +1,133 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[polish]{babel}
+\usepackage{lmodern,microtype,geometry,array,longtable,booktabs,ragged2e,enumitem,tikz,fancyhdr,lastpage}
+\usepackage[table]{xcolor}
+\usepackage{float,caption}
+\usepackage[hidelinks]{hyperref}
+\geometry{left=2.3cm,right=2.1cm,top=2.2cm,bottom=1.9cm,headheight=17pt}
+\definecolor{navy}{RGB}{25,48,78}
+\definecolor{lightblue}{RGB}{232,239,247}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{4pt}\renewcommand{\arraystretch}{1.12}
+\setlist{itemsep=2pt,topsep=3pt}
+\newcolumntype{P}[1]{>{\RaggedRight\hyphenpenalty=10000\arraybackslash\hspace{0pt}}p{#1}}
+\newcommand{\nag}[1]{\textbf{#1}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small Zintegrowany System Obsługi Lotniska}
+\fancyhead[R]{\small Podział zadań i harmonogram}
+\fancyfoot[L]{\small Projekt -- Spotkanie 2}
+\fancyfoot[R]{\small Strona \thepage\ z \pageref{LastPage}}
+\hypersetup{pdftitle={Podział zadań i harmonogram -- ZSOL},pdfauthor={Zespół ZSOL}}
+\begin{document}
+\begin{titlepage}
+\centering\vspace*{1.5cm}
+{\Large\textbf{USTALENIA ZE SPOTKANIA PROJEKTOWEGO}\par}\vspace{1.8cm}
+{\Huge\bfseries\color{navy} ZINTEGROWANY SYSTEM\\[0.3cm] OBSŁUGI LOTNISKA\par}\vspace{1cm}
+{\LARGE Podział zadań i harmonogram\par}\vfill
+\begin{tabular}{rl}
+\textbf{Etap:} & Projekt -- Spotkanie 2\\
+\textbf{Prowadzący:} & Dariusz Dorota\\
+\textbf{Kierownik zespołu:} & Szymon Kaletka\\
+\textbf{Członkowie zespołu:} & Kacper Putyra, Daniel Ziobroń, Kacper Madziar,\\
+& Karol Wójcik, Paweł Śmietana, Radosław Podgórski\\
+\textbf{Data spotkania:} & 31 grudnia 2026 r.\\
+\textbf{Termin wykonania:} & 10 stycznia 2027 r.\\
+\end{tabular}\vfill{\large 2026\par}
+\end{titlepage}
+
+\section{Ustalenia}
+Kierownik projektu rozdzielił prace nad modułami, wyznaczył termin i określił kolejność ich wykonania.
+\begin{itemize}
+\item Każda osoba odpowiada za przydzieloną część systemu i pracuje na własnej gałęzi w repozytorium.
+\item \textbf{Wszyscy kończą swoje moduły do 10 stycznia 2027 r.}
+\item Prace trwają równolegle. Kolejność z rozdziału~\ref{sec:kolejnosc} wskazuje, które moduły są najpilniejsze i w jakiej kolejności je łączymy.
+\end{itemize}
+Podział odpowiada zatwierdzonemu WBS z Laboratorium 4.
+
+\subsection*{Stan w dniu spotkania}
+\begin{itemize}
+\item Gotowe i dostępne w głównej gałęzi: szkielet aplikacji, baza danych z danymi demonstracyjnymi, logowanie oraz panel dyrektora z raportami.
+\item CORE: pierwszy etap (dziennik zdarzeń i ustawienia) jest na gałęzi \texttt{modul/core} i czeka na poprawki po przeglądzie.
+\item Każdy moduł ma tymczasową implementację swojego interfejsu. Dzięki temu nikt nie musi czekać na ukończenie pracy innej osoby.
+\end{itemize}
+
+\section{Kto co robi}
+Czas w ostatniej kolumnie pochodzi z WBS fazowego (zadania F4.2--F4.9). Jeden dzień oznacza 8 godzin pracy.
+{\small
+\begin{longtable}{P{3.4cm}P{4.1cm}P{6.8cm}P{1.1cm}}
+\caption{Podział zadań}\label{tab:podzial}\\\toprule
+\nag{Osoba} & \nag{Moduł} & \nag{Zakres} & \nag{Czas}\\\midrule\endfirsthead
+\toprule\nag{Osoba} & \nag{Moduł} & \nag{Zakres} & \nag{Czas}\\\midrule\endhead
+\bottomrule\endfoot
+Radosław Podgórski & M1 Loty i ATC & Flota i przewoźnicy, rozkład i historia lotów, przydziały zasobów i zgody ATC. & 7 dni\\
+Kacper Putyra & M2 Portal i sprzedaż & Wyszukiwarka i profil pasażera, rezerwacje, płatności i bilety. & 8 dni\\
+Paweł Śmietana & M3 Odprawa i terminal & Odprawa i wybór foteli, karty pokładowe i boarding, stanowiska, bramki i tablice. & 7 dni\\
+Kacper Madziar & M4 Bagaż i obsługa naziemna & Nadanie i etykieta bagażu, śledzenie i sprawy bagażowe, obsługa samolotu na ziemi. & 6 dni\\
+Daniel Ziobroń & M5 Personel i infrastruktura & Kadry, kwalifikacje i grafiki, zadania i sprzątanie, wyposażenie, przeglądy i usterki. & 6 dni\\
+Karol Wójcik & CORE & Dziennik i ustawienia, konta i role, powiadomienia. & 5 dni\\
+Karol Wójcik & M6 Bezpieczeństwo i usługi & Incydenty, przepustki i interwencje, usługi i parking, reklamacje i rzeczy znalezione. & 6 dni\\
+Szymon Kaletka & Panel dyrektora, koordynacja & Pulpit i raporty (wykonane), sprawdzanie i łączenie pracy zespołu, zmiany w plikach wspólnych. & 4 dni\\
+\end{longtable}}
+
+\section{Kolejność wykonywania}\label{sec:kolejnosc}
+Kolejność wynika z tego, ile modułów korzysta z danej części. W tej samej kolejności łączymy ukończone etapy z główną gałęzią.
+\begin{table}[H]\centering
+\caption{Kolejność modułów}\label{tab:kolejnosc}
+\begin{tabular}{P{0.8cm}P{5.0cm}P{9.5cm}}\toprule
+\nag{Nr} & \nag{Moduł} & \nag{Powód}\\\midrule
+1 & CORE (Karol Wójcik) & Konta, role, dziennik i powiadomienia są potrzebne wszystkim modułom.\\
+2 & M5 (Daniel Ziobroń)\newline M1 (Radosław Podgórski) & Z danych o lotach i personelu korzysta większość pozostałych modułów. Oba powstają równolegle.\\
+3 & M2 (Kacper Putyra) & Rezerwacja wymaga lotów. Z rezerwacji korzystają odprawa i bagaż.\\
+4 & M3 (Paweł Śmietana) & Odprawa wymaga lotu i potwierdzonej rezerwacji.\\
+5 & M4 (Kacper Madziar) & Nadanie bagażu wymaga rezerwacji i ukończonej odprawy.\\
+6 & M6 (Karol Wójcik) & Powstaje po CORE i korzysta z danych pozostałych modułów.\\\bottomrule
+\end{tabular}\end{table}
+
+\section{Harmonogram}
+Wiążący jest termin końcowy, \textbf{10 stycznia 2027 r.} Daty etapów są orientacyjne i pomagają wcześnie zauważyć opóźnienie.
+\begin{table}[H]\centering
+\caption{Orientacyjne daty ukończenia etapów (styczeń 2027 r.)}\label{tab:terminy}
+\begin{tabular}{P{3.6cm}P{3.9cm}P{3.9cm}P{4.0cm}}\toprule
+\nag{Moduł} & \nag{Etap 1} & \nag{Etap 2} & \nag{Etap 3}\\\midrule
+CORE & 1.01 Dziennik i ustawienia & 3.01 Konta i role & 5.01 Powiadomienia\\
+M1 Loty i ATC & 2.01 Flota i przewoźnicy & 5.01 Rozkład i historia lotu & 8.01 Zasoby i zgody ATC\\
+M5 Personel & 2.01 Kadry i grafiki & 5.01 Zadania i sprzątanie & 8.01 Wyposażenie i usterki\\
+M2 Portal i sprzedaż & 3.01 Wyszukiwarka i profil & 6.01 Rezerwacje & 9.01 Płatności i bilety\\
+M3 Odprawa i terminal & 3.01 Odprawa i fotele & 6.01 Karty i boarding & 9.01 Stanowiska, bramki i tablice\\
+M4 Bagaż & 4.01 Nadanie i etykieta & 7.01 Śledzenie i sprawy & 10.01 Obsługa samolotu\\
+M6 Bezpieczeństwo & 7.01 Incydenty i przepustki & 9.01 Usługi i parking & 10.01 Reklamacje i rzeczy znalezione\\\bottomrule
+\end{tabular}\end{table}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1.13cm,y=.62cm,font=\small]
+\foreach \d in {1,...,10}{\node at (\d-.5,.75) {\d};}
+\foreach \d in {0,...,10}{\draw[gray!45] (\d,.35)--(\d,-6.45);}
+\foreach \n/\y in {CORE/0,M1/-1,M5/-2,M2/-3,M3/-4,M4/-5,M6/-6}{\node[anchor=east] at (-.15,\y) {\n};}
+\foreach \y/\a/\b/\e/\k in {0/0/1/1/navy,0/1/3/2/navy!75,0/3/5/3/navy!55,
+-1/0/2/1/navy,-1/2/5/2/navy!75,-1/5/8/3/navy!55,-2/0/2/1/navy,-2/2/5/2/navy!75,-2/5/8/3/navy!55,
+-3/0/3/1/navy,-3/3/6/2/navy!75,-3/6/9/3/navy!55,-4/0/3/1/navy,-4/3/6/2/navy!75,-4/6/9/3/navy!55,
+-5/0/4/1/navy,-5/4/7/2/navy!75,-5/7/10/3/navy!55,-6/5/7/1/navy,-6/7/9/2/navy!75,-6/9/10/3/navy!55}
+{\fill[\k] (\a+.03,\y-.3) rectangle (\b-.03,\y+.3);\node[white,font=\footnotesize\bfseries] at ({(\a+\b)/2},\y) {\e};}
+\end{tikzpicture}
+\caption{Etapy 1--3 w dniach 1--10 stycznia 2027 r.}\label{fig:gantt}
+\end{figure}
+
+\subsection*{Czas pracy i ryzyko}
+Od 1 do 10 stycznia jest 10 dni kalendarzowych, w tym dni wolne od zajęć. Moduły M1--M5 wymagają według WBS od 48 do 64 godzin, czyli średnio około 5--6,5 godziny dziennie. Największy zakres ma Karol Wójcik: CORE i M6 to razem 11 dni, z czego część CORE jest już wykonana. To najbardziej zagrożona część planu.
+
+Jeśli komuś zabraknie czasu, zgłasza to kierownikowi od razu. Zgodnie z analizą techniczną najpierw wykonujemy wymagania o wysokim priorytecie, a usługi dodatkowe później.
+
+\section{Zasady pracy}
+\begin{enumerate}
+\item Każdy pracuje na gałęzi swojego modułu i ze swojego konta GitHub.
+\item Po każdym etapie autor otwiera pull request do gałęzi \texttt{main}. Kierownik sprawdza go i łączy.
+\item Etap jest gotowy, gdy aplikacja działa, testy przechodzą, a autor potrafi omówić swój kod.
+\item Zmiany w plikach wspólnych wykonuje kierownik po zgłoszeniu przez zespół.
+\end{enumerate}
+Szczegóły są w pliku \texttt{docs/ZASADY-WSPOLPRACY.md} w repozytorium.
+
+\section{Po 10 stycznia}
+Po ukończeniu modułów zespół przechodzi do następnych faz WBS: integracji (F5), testów systemowych (F6) oraz wdrożenia demonstracyjnego i odbioru (F7). WBS fazowy podawał przykładowy start projektu 11 stycznia 2027 r. Dla prac nad modułami obowiązuje termin ustalony na tym spotkaniu.
+\end{document}
